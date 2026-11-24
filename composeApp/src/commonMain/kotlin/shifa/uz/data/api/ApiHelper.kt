@@ -128,6 +128,7 @@ private val ENDPOINT_WORDS =
         "auth", "login", "check-identifier", "send-email-otp", "send-sms-otp", "register-patient",
         "create-patient-for-doctor", "send-forgot-password-otp", "forgot-password-reset", "reset-password",
         "change-password", "patients", "me", "profile", "photo", "delete-account", "request", "confirm", "fcm-token",
+        "wearable-samples",
         "appointments", "submit-signature", "review", "tasks", "my-tasks", "check-ins", "check-in", "notifications",
         "page", "unread", "count", "read-all", "read", "documents", "public", "doctors", "reviews", "locations",
         "schedule", "available", "copilot", "stream", "transcribe", "messages", "conversations", "send", "search",

@@ -406,6 +406,7 @@
     <string name="failedToSubmit">Failed to submit</string>
     <string name="failedToUpdateProfile">Failed to update profile</string>
     <string name="failedToUploadImage">Failed to upload image</string>
+    <string name="failedToSyncHealth">Failed to sync health data</string>
     <string name="failedToUploadPhoto">Failed to upload photo</string>
     <string name="female">Female</string>
     <string name="file">File</string>
@@ -715,6 +716,13 @@
     <string name="shifaAiDisclaimer">Shifa AI provides general information only. It is not a substitute for professional medical advice, diagnosis, or treatment.</string>
     <string name="shifaAiTitle">Shifa AI</string>
     <string name="shareUsageData">Share usage data</string>
+    <string name="syncNow">Sync now</string>
+    <string name="healthSyncing">Syncing health data…</string>
+    <string name="healthSyncDone">Health data synced</string>
+    <string name="healthSyncNone">No new health data</string>
+    <string name="healthSyncDenied">Allow heart rate, steps and sleep to sync</string>
+    <string name="healthSyncUnavailable">Health data is not available on this phone</string>
+    <string name="healthSyncFailed">Could not read health data</string>
     <string name="showPassword">Show password</string>
     <string name="signAppointmentSummary">Sign Appointment Summary</string>
     <string name="signIn">Sign In</string>

@@ -406,6 +406,7 @@
     <string name="failedToSubmit">Übermitteln fehlgeschlagen</string>
     <string name="failedToUpdateProfile">Profil konnte nicht aktualisiert werden</string>
     <string name="failedToUploadImage">Bild konnte nicht hochgeladen werden</string>
+    <string name="failedToSyncHealth">Gesundheitsdaten konnten nicht synchronisiert werden</string>
     <string name="failedToUploadPhoto">Foto konnte nicht hochgeladen werden</string>
     <string name="female">Weiblich</string>
     <string name="file">Datei</string>
@@ -715,6 +716,13 @@
     <string name="shifaAiDisclaimer">Shifa AI bietet nur allgemeine Informationen. Es ersetzt keine professionelle medizinische Beratung, Diagnose oder Behandlung.</string>
     <string name="shifaAiTitle">Shifa AI</string>
     <string name="shareUsageData">Nutzungsdaten teilen</string>
+    <string name="syncNow">Jetzt synchronisieren</string>
+    <string name="healthSyncing">Gesundheitsdaten werden synchronisiert…</string>
+    <string name="healthSyncDone">Gesundheitsdaten synchronisiert</string>
+    <string name="healthSyncNone">Keine neuen Gesundheitsdaten</string>
+    <string name="healthSyncDenied">Erlauben Sie Herzfrequenz, Schritte und Schlaf zum Synchronisieren</string>
+    <string name="healthSyncUnavailable">Gesundheitsdaten sind auf diesem Telefon nicht verfügbar</string>
+    <string name="healthSyncFailed">Gesundheitsdaten konnten nicht gelesen werden</string>
     <string name="showPassword">Passwort anzeigen</string>
     <string name="signAppointmentSummary">Terminzusammenfassung unterschreiben</string>
     <string name="signIn">Anmelden</string>

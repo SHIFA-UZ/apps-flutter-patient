@@ -13,6 +13,7 @@ data class ProfileUiState(
     val profile: PatientProfile? = null,
     val language: AppLanguage = AppLanguage.English,
     val isLoading: Boolean = false,
+    val isSyncing: Boolean = false,
     val isUploading: Boolean = false,
     val isRequestingDeletion: Boolean = false,
     /** Profile → Settings → "Share usage data" (docs/posthog/privacy.md §4); off is the analytics opt-out. */

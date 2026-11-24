@@ -41,6 +41,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.daily.client) // video calls (06 §3.6)
             implementation(libs.posthog.android) // analytics (docs/posthog)
+            implementation(libs.androidx.health.connect) // watch health sync (Health Connect)
         }
 
         androidUnitTest.dependencies {

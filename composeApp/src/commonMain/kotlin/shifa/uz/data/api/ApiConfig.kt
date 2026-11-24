@@ -23,6 +23,7 @@ object ApiConfig {
         const val DELETE_ACCOUNT_CONFIRM = "patients/me/delete-account/confirm"
         const val DELETE_ACCOUNT_SMS_CODE = "patients/me/delete-account/sms-code"
         const val FCM_TOKEN = "patients/me/fcm-token"
+        const val WEARABLE_SAMPLES = "patients/me/wearable-samples"
         const val APPOINTMENTS = "patients/me/appointments"
         const val MY_TASKS = "tasks/my-tasks"
         const val NOTIFICATIONS = "notifications"

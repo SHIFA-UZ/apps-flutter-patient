@@ -165,6 +165,14 @@ The full plan is in [payment-flow.md](payment-flow.md).
 
 **Until then:** the app guesses: a document uploaded by a doctor (`creatorLabel` is the doctor's name) on the day of a visit with that doctor belongs to that visit. Documents with no match show no card.
 
+## 16. Wearable samples
+
+**Contract (backend PR 105):** `POST /api/patients/me/wearable-samples` with the patient JWT. The body is a JSON array. Each item is `{ type, value, unit, startTime, endTime, source }` where `type` is `HEART_RATE`, `STEPS` or `SLEEP` and `source` is `apple_health` or `health_connect`. The response is `{ received, inserted, updated }`. At most 10000 items. A repeated patient + type + startTime + source updates the row.
+
+**App:** Profile → Sync now reads Apple Health (HealthKit) or Health Connect and posts that array. The path in code is `patients/me/wearable-samples` because the base URL already ends in `/api/`.
+
+**Until PR 105 is on the server the build talks to:** Sync now gets the generic failure and keeps the samples to send again.
+
 ## Questions to confirm (15 §6.4)
 
 - Whether the error shape is the same across all controllers (see #4).

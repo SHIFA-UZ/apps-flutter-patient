@@ -150,6 +150,7 @@ class DemoBackend(
             request.method == HttpMethod.Patch && path == Endpoints.PROFILE -> data.updateProfile(body)
             post && path == Endpoints.PATIENT_PHOTO -> ok(obj("photoUrl" to DEMO_PHOTO))
             request.method == HttpMethod.Put && path == Endpoints.FCM_TOKEN -> ok(JsonObject(emptyMap()))
+            post && path == Endpoints.WEARABLE_SAMPLES -> ok(obj("received" to 0, "inserted" to 0, "updated" to 0))
             get && path == Endpoints.APPOINTMENTS -> ok(JsonArray(data.appointments))
             post && path == Endpoints.APPOINTMENTS -> data.book(body)
             get && p.size == 4 && path.startsWith("${Endpoints.APPOINTMENTS}/") -> data.appointment(p[3])

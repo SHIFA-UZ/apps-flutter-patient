@@ -59,6 +59,7 @@ class ApiHelperTest {
         assertThat(endpointTemplate("/api/public/doctors/3fa85f64-5717-4562-b3fc-2c963f66afa6"))
             .isEqualTo("public/doctors/{id}")
         assertThat(endpointTemplate("/api/notifications/page")).isEqualTo("notifications/page")
+        assertThat(endpointTemplate("/api/patients/me/wearable-samples")).isEqualTo("patients/me/wearable-samples")
         assertThat(endpointTemplate("/api/files/Aziz.pdf")).isEqualTo("{id}/{id}")
     }
 

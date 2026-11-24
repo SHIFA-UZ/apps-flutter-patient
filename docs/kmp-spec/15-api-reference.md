@@ -246,7 +246,7 @@ Legend: Auth ✔ means a Bearer token is sent. Auth ✘ means no token. "public+
 | A9 | POST | `/auth/send-forgot-password-otp` | ✘ | `auth_repository.dart:404` | Send forgot-password OTP |
 | A10 | POST | `/auth/forgot-password-reset` | ✘ | `auth_repository.dart:380`, `:428`, `:458` | Reset password with OTP and log in |
 
-### 2.2 Profile, account, device (7)
+### 2.2 Profile, account, device (8)
 
 | # | Method | Path | Auth | Call site | Purpose |
 |---|---|---|---|---|---|
@@ -257,6 +257,7 @@ Legend: Auth ✔ means a Bearer token is sent. Auth ✘ means no token. "public+
 | P5 | POST | `/patients/me/delete-account/request` | ✔ | `features/profile/data/account_deletion_repository.dart:36` | Start account deletion and get a challenge |
 | P6 | POST | `/patients/me/delete-account/confirm` | ✔ | `account_deletion_repository.dart:64` | Confirm deletion with email OTP |
 | P7 | PUT | `/patients/me/fcm-token` | ✔ | `features/notifications/data/notifications_repository.dart:83` | Register the FCM token; an empty string clears it on logout |
+| P8 | POST | `/patients/me/wearable-samples` | ✔ | `data/health/HealthRepository.kt` | Upload heart rate, steps and sleep from Apple Health or Health Connect |
 
 ### 2.3 Doctors, public directory (5)
 
@@ -536,6 +537,13 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Req**: `{ "fcmToken": "<FCM registration token>" | "" }`.
 - **Res**: ignored. Errors are only logged.
 - Registration is skipped when Firebase failed to initialise.
+
+#### P8 `POST /patients/me/wearable-samples`
+- **Caller**: `data/health/HealthRepository.kt` (Profile → Sync now). Not in the Flutter app. The backend contract is [backend PR 105](https://github.com/SHIFA-UZ/backend-kotlin-shifa/pull/105).
+- **Auth**: the patient JWT, same as the other `/patients/me/` calls.
+- **Req**: a JSON array, at most 10000 items. Each item: `{ "type": "HEART_RATE" | "STEPS" | "SLEEP", "value": number >= 0, "unit": string (max 32), "startTime": ISO-8601, "endTime": ISO-8601, "source": "apple_health" | "health_connect" }`. `endTime` may equal `startTime` and must not be earlier. The app sends `bpm`, `count` and `min`.
+- **Res 200**: `{ "received": number, "inserted": number, "updated": number }`. The same patient, type, startTime and source updates the stored row instead of inserting another.
+- The app reads the last 7 days on the first sync, then only samples that start after the last successful upload. One tap sends at most 1000 samples. No background sync.
 
 ### 3.3 Doctors (public directory)
 

@@ -16,6 +16,7 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.Instant
 import kotlinx.serialization.json.Json
 import org.junit.Test
 import shifa.composeapp.generated.resources.Res
@@ -29,6 +30,7 @@ import shifa.uz.data.api.NO_TOKEN_RECEIVED
 import shifa.uz.data.api.SMS_COULD_NOT_BE_SENT
 import shifa.uz.data.api.createHttpClient
 import shifa.uz.data.api.toUserMessage
+import shifa.uz.data.health.HealthSyncCursor
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.CopilotChat
 import shifa.uz.data.model.OtpChannel
@@ -334,6 +336,9 @@ class AuthRepositoryTest {
     fun `logout clears the push token, then the session and the Shifa AI chats, even when that call fails`() =
         runTest {
             tokens.token = "t"
+            val cursor = HealthSyncCursor(settings)
+            val now = Instant.parse("2026-11-24T12:00:00Z")
+            cursor.advanceTo(Instant.parse("2026-11-20T00:00:00Z"))
             replyJson(HttpStatusCode.InternalServerError, "{}")
 
             classToTest.logout()
@@ -345,6 +350,7 @@ class AuthRepositoryTest {
             assertThat(tokens.token).isNull()
             assertThat(chats.load()).isEmpty()
             assertThat(analyticsResets).isEqualTo(1)
+            assertThat(cursor.since(now)).isEqualTo(HealthSyncCursor(MapSettings()).since(now))
         }
 
     @Test
