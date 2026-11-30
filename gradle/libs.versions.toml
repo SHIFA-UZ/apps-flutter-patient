@@ -20,6 +20,7 @@ kotlinx-coroutines = "1.7.3"
 kotlinx-datetime = "0.5.0"
 multiplatform-settings = "1.1.1"
 security-crypto = "1.1.0"
+health-connect = "1.1.0"
 compose-material-icons = "1.9.3"
 kamel-image = "0.9.5"
 google-services = "4.4.2"
@@ -73,6 +74,7 @@ multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", vers
 multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
 multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatform-settings" }
 androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "security-crypto" }
+androidx-health-connect = { module = "androidx.health.connect:connect-client", version.ref = "health-connect" }
 
 # Kamel - Async Image Loading
 kamel-image = { module = "media.kamel:kamel-image", version.ref = "kamel-image" }

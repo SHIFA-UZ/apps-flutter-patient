@@ -406,6 +406,7 @@
     <string name="failedToSubmit">Не удалось отправить</string>
     <string name="failedToUpdateProfile">Не удалось обновить профиль</string>
     <string name="failedToUploadImage">Не удалось загрузить изображение</string>
+    <string name="failedToSyncHealth">Не удалось синхронизировать данные о здоровье</string>
     <string name="failedToUploadPhoto">Не удалось загрузить фото</string>
     <string name="female">Женский</string>
     <string name="file">Файл</string>
@@ -715,6 +716,13 @@
     <string name="shifaAiDisclaimer">Shifa AI даёт только общую информацию. Это не замена профессиональной медицинской консультации, диагностики или лечения.</string>
     <string name="shifaAiTitle">Shifa AI</string>
     <string name="shareUsageData">Делиться данными об использовании</string>
+    <string name="syncNow">Синхронизировать</string>
+    <string name="healthSyncing">Синхронизация данных о здоровье…</string>
+    <string name="healthSyncDone">Данные о здоровье синхронизированы</string>
+    <string name="healthSyncNone">Нет новых данных о здоровье</string>
+    <string name="healthSyncDenied">Разрешите пульс, шаги и сон для синхронизации</string>
+    <string name="healthSyncUnavailable">Данные о здоровье недоступны на этом телефоне</string>
+    <string name="healthSyncFailed">Не удалось прочитать данные о здоровье</string>
     <string name="showPassword">Показать пароль</string>
     <string name="signAppointmentSummary">Подписать сводку приёма</string>
     <string name="signIn">Войти</string>

@@ -9,9 +9,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
 import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.deleteAccountNoChannel
+import shifa.composeapp.generated.resources.healthSyncDenied
+import shifa.composeapp.generated.resources.healthSyncDone
+import shifa.composeapp.generated.resources.healthSyncFailed
+import shifa.composeapp.generated.resources.healthSyncNone
+import shifa.composeapp.generated.resources.healthSyncUnavailable
 import shifa.composeapp.generated.resources.languageChanged
 import shifa.composeapp.generated.resources.passwordChangedSuccess
 import shifa.composeapp.generated.resources.profilePhotoUpdatedSuccessfully
@@ -21,6 +27,13 @@ import shifa.uz.data.analytics.AnalyticsSettings
 import shifa.uz.data.analytics.AnalyticsTracker
 import shifa.uz.data.analytics.analyticsReason
 import shifa.uz.data.api.toUserMessage
+import shifa.uz.data.health.HealthRead
+import shifa.uz.data.health.HealthReader
+import shifa.uz.data.health.HealthRepository
+import shifa.uz.data.health.HealthSyncCursor
+import shifa.uz.data.health.healthSyncWindowEnd
+import shifa.uz.data.health.readyToUpload
+import shifa.uz.data.health.unavailableHealthReader
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.model.ProfileUpdate
@@ -29,6 +42,7 @@ import shifa.uz.data.storage.AppLanguage
 import shifa.uz.data.storage.LanguageStorage
 import shifa.uz.data.storage.languageStorage
 import shifa.uz.utils.ImagePickerResult
+import shifa.uz.utils.getCurrentInstant
 
 enum class ProfileEvent { SignedOut, Changed }
 
@@ -39,6 +53,10 @@ class ProfileViewModel(
     private val analytics: AnalyticsTracker = Analytics,
     private val setAnalyticsOptedOut: (Boolean, PatientProfile?) -> Unit = Analytics::setOptedOut,
     private val identify: (PatientProfile) -> Unit = Analytics::identify,
+    private val health: HealthRepository = HealthRepository(),
+    private val healthReader: HealthReader = unavailableHealthReader(),
+    private val healthCursor: HealthSyncCursor = HealthSyncCursor(),
+    private val clock: () -> Instant = ::getCurrentInstant,
 ) : ViewModel() {
     private val _state =
         MutableStateFlow(
@@ -180,4 +198,57 @@ class ProfileViewModel(
     fun closeDeletion() = update { copy(deletion = null) }
 
     fun onPasswordChanged() = update { copy(error = null, notice = Res.string.passwordChangedSuccess) }
+
+    /** Profile → Sync now. One window per tap; nothing runs in the background. */
+    fun syncHealth() {
+        if (_state.value.isSyncing) return
+        update { copy(isSyncing = true, error = null, notice = null) }
+        viewModelScope.launch {
+            val now = clock()
+            val start = healthCursor.since(now)
+            if (start >= now) {
+                update { copy(isSyncing = false, notice = Res.string.healthSyncNone) }
+                return@launch
+            }
+            val end = healthSyncWindowEnd(start, now)
+            when (val read = healthReader.read(start, end)) {
+                HealthRead.Unavailable -> finish(error = Res.string.healthSyncUnavailable)
+                HealthRead.PermissionDenied -> finish(error = Res.string.healthSyncDenied)
+                HealthRead.Failed -> finish(error = Res.string.healthSyncFailed)
+                is HealthRead.Samples -> deliver(read, start, end, now)
+            }
+        }
+    }
+
+    private suspend fun deliver(
+        read: HealthRead.Samples,
+        start: Instant,
+        end: Instant,
+        now: Instant,
+    ) {
+        val batch = read.samples.readyToUpload(start, end)
+        if (batch.samples.isEmpty()) {
+            if (read.more) {
+                finish(error = Res.string.healthSyncFailed)
+            } else {
+                healthCursor.advanceTo(end)
+                finish(notice = if (end >= now) Res.string.healthSyncNone else Res.string.healthSyncDone)
+            }
+            return
+        }
+        health.upload(batch.samples).fold(
+            onSuccess = {
+                // A reader that stopped early must not jump the cursor to the window end.
+                val through = batch.nextStart ?: if (read.more) start else end
+                if (through > start) healthCursor.advanceTo(through)
+                finish(notice = Res.string.healthSyncDone)
+            },
+            onFailure = { finish(error = it.toUserMessage()) },
+        )
+    }
+
+    private fun finish(
+        error: StringResource? = null,
+        notice: StringResource? = null,
+    ) = update { copy(isSyncing = false, error = error, notice = notice) }
 }

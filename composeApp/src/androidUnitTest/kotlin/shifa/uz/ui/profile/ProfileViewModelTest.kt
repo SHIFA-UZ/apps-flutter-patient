@@ -10,28 +10,42 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.Instant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.deleteAccountNoChannel
 import shifa.composeapp.generated.resources.errorSomethingWentWrong
+import shifa.composeapp.generated.resources.failedToSyncHealth
 import shifa.composeapp.generated.resources.failedToUploadPhoto
+import shifa.composeapp.generated.resources.healthSyncDenied
+import shifa.composeapp.generated.resources.healthSyncDone
+import shifa.composeapp.generated.resources.healthSyncNone
 import shifa.composeapp.generated.resources.languageChanged
 import shifa.composeapp.generated.resources.profilePhotoUpdatedSuccessfully
 import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.AnalyticsSettings
 import shifa.uz.data.analytics.RecordingTracker
+import shifa.uz.data.api.FAILED_TO_SYNC_HEALTH
 import shifa.uz.data.api.FAILED_TO_UPLOAD_PHOTO
+import shifa.uz.data.health.HealthRead
+import shifa.uz.data.health.HealthReader
+import shifa.uz.data.health.HealthRepository
+import shifa.uz.data.health.HealthSyncCursor
+import shifa.uz.data.health.unavailableHealthReader
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.DeleteAccountChallenge
+import shifa.uz.data.model.HealthSample
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.model.ProfileUpdate
+import shifa.uz.data.model.WearableSampleSyncResult
 import shifa.uz.data.profile.ProfileRepository
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.data.storage.LanguageStorage
@@ -61,11 +75,25 @@ class ProfileViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun create() {
+    private fun create(
+        health: HealthRepository = mock(),
+        reader: HealthReader = unavailableHealthReader(),
+        cursor: HealthSyncCursor = HealthSyncCursor(MapSettings()),
+        now: Instant = Instant.parse("2026-11-24T12:00:00Z"),
+    ) {
         classToTest =
-            ProfileViewModel(profile, languages, analyticsSettings, tracker, { out, p -> optOuts += out to p }) {
-                identified += it
-            }
+            ProfileViewModel(
+                profile,
+                languages,
+                analyticsSettings,
+                tracker,
+                { out, p -> optOuts += out to p },
+                { identified += it },
+                health,
+                reader,
+                cursor,
+                { now },
+            )
     }
 
     private val state get() = classToTest.state.value
@@ -244,4 +272,93 @@ class ProfileViewModelTest {
             assertThat(state.isRequestingDeletion).isFalse()
             assertThat(state.deletion).isEqualTo(challenge)
         }
+
+    @Test
+    fun `sync now uploads the samples and moves the cursor to the end of the window`() =
+        runTest {
+            val health = mock<HealthRepository>()
+            val cursor = HealthSyncCursor(MapSettings())
+            val now = Instant.parse("2026-11-24T12:00:00Z")
+            val sample =
+                HealthSample("HEART_RATE", 72.0, "bpm", "2026-11-20T01:00:00Z", "2026-11-20T01:00:00Z", "apple_health")
+            wheneverBlocking { health.upload(any()) } doReturn
+                Result.success(WearableSampleSyncResult(received = 1, inserted = 1, updated = 0))
+            create(
+                health = health,
+                reader = FakeHealthReader(HealthRead.Samples(listOf(sample))),
+                cursor = cursor,
+                now = now,
+            )
+            advanceUntilIdle()
+
+            classToTest.syncHealth()
+            advanceUntilIdle()
+
+            verifyBlocking(health) { upload(listOf(sample)) }
+            assertThat(state.isSyncing).isFalse()
+            assertThat(state.notice).isEqualTo(Res.string.healthSyncDone)
+            assertThat(cursor.since(now)).isEqualTo(now)
+        }
+
+    @Test
+    fun `sync now with nothing new says so`() =
+        runTest {
+            val health = mock<HealthRepository>()
+            create(health = health, reader = FakeHealthReader(HealthRead.Samples(emptyList())))
+            advanceUntilIdle()
+
+            classToTest.syncHealth()
+            advanceUntilIdle()
+
+            verifyBlocking(health, never()) { upload(any()) }
+            assertThat(state.notice).isEqualTo(Res.string.healthSyncNone)
+        }
+
+    @Test
+    fun `a denied health permission does not upload`() =
+        runTest {
+            val health = mock<HealthRepository>()
+            create(health = health, reader = FakeHealthReader(HealthRead.PermissionDenied))
+            advanceUntilIdle()
+
+            classToTest.syncHealth()
+            advanceUntilIdle()
+
+            verifyBlocking(health, never()) { upload(any()) }
+            assertThat(state.error).isEqualTo(Res.string.healthSyncDenied)
+        }
+
+    @Test
+    fun `a failed upload keeps the cursor`() =
+        runTest {
+            val health = mock<HealthRepository>()
+            val cursor = HealthSyncCursor(MapSettings())
+            val now = Instant.parse("2026-11-24T12:00:00Z")
+            val sample =
+                HealthSample("STEPS", 100.0, "count", "2026-11-20T01:00:00Z", "2026-11-20T02:00:00Z", "health_connect")
+            wheneverBlocking { health.upload(any()) } doReturn
+                Result.failure(ApiException.ServerError(FAILED_TO_SYNC_HEALTH))
+            create(
+                health = health,
+                reader = FakeHealthReader(HealthRead.Samples(listOf(sample))),
+                cursor = cursor,
+                now = now,
+            )
+            advanceUntilIdle()
+
+            classToTest.syncHealth()
+            advanceUntilIdle()
+
+            assertThat(state.error).isEqualTo(Res.string.failedToSyncHealth)
+            assertThat(cursor.since(now)).isEqualTo(HealthSyncCursor(MapSettings()).since(now))
+        }
+}
+
+private class FakeHealthReader(
+    private val result: HealthRead,
+) : HealthReader {
+    override suspend fun read(
+        start: Instant,
+        end: Instant,
+    ): HealthRead = result
 }

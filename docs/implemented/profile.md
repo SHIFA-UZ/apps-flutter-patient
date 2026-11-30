@@ -32,6 +32,14 @@
 - Phone-only accounts can't delete: without an email the dialog stops with "email required" (14 Q16). The backend team needs to add a phone path.
 - The confirm button is the primary style, not destructive, because the page layout has no destructive option. Not tried against the backend.
 
+## Watch health sync (`data/health/`, Profile → Sync now)
+
+- Manual only. Profile → Settings → Sync now reads heart rate, steps and sleep, then `POST patients/me/wearable-samples` (full path `/api/patients/me/wearable-samples`, the patient JWT, backend PR 105). Nothing syncs in the background.
+- Apple Watch data is read from Apple Health (HealthKit). Wear OS data is read from Health Connect. The app does not talk to the watch over Bluetooth.
+- Each uploaded item is `{ type: HEART_RATE | STEPS | SLEEP, value, unit, startTime, endTime, source }`. `source` is `apple_health` or `health_connect`. Units are `bpm`, `count` and `min`. Steps are one count per hour so phone and watch samples of the same hour are not both sent. Sleep is the asleep intervals, in minutes.
+- The first tap sends the last 7 days. Later taps send samples that start after the last successful upload. One tap sends at most 1000 samples; the rest waits for the next tap. Logout clears that cursor. The response `{ received, inserted, updated }` is not shown; success is "Health data synced".
+- iOS needs the HealthKit entitlement and `NSHealthShareUsageDescription`. The App ID `uz.shifa.patient` has to have HealthKit turned on or the read fails. Android declares `READ_HEART_RATE`, `READ_STEPS` and `READ_SLEEP` and asks for them on the tap. Health Connect is not on Android 8 or older, and the row says so.
+
 ## Debug menu (`ui/debug/DebugScreen.kt`, debug builds only)
 
 - Profile → Settings → "Debug menu", shown only when `isDebugBuild` (`BuildConfig.DEBUG`, `Platform.isDebugBinary`). English only; release builds have no row and ignore the saved demo flag.

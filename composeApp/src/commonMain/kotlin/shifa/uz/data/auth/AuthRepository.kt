@@ -34,6 +34,7 @@ import shifa.uz.data.api.TOO_MANY_REQUESTS
 import shifa.uz.data.api.TOO_MANY_VERIFICATION_REQUESTS
 import shifa.uz.data.api.apiCall
 import shifa.uz.data.api.httpClient
+import shifa.uz.data.health.HealthSyncCursor
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.ChangePasswordRequest
 import shifa.uz.data.model.CheckIdentifierRequest
@@ -64,6 +65,7 @@ class AuthRepository(
     private val copilot: CopilotStorage = CopilotStorage(),
     private val resetAnalytics: () -> Unit = Analytics::reset,
     private val analytics: AnalyticsTracker = Analytics,
+    private val clearHealthSync: () -> Unit = { HealthSyncCursor(settings).clear() },
 ) {
     /** A1. Saves the token on success. */
     suspend fun login(
@@ -201,6 +203,7 @@ class AuthRepository(
                     wiped = tokenStorage.token != null
                     tokenStorage.clear()
                     copilot.clear()
+                    clearHealthSync()
                     if (wiped) resetAnalytics()
                     settings[KEY_HAS_LAUNCHED] = true
                 }
@@ -217,6 +220,7 @@ class AuthRepository(
                 if (rejected is ApiException.Unauthorized) {
                     tokenStorage.clear()
                     copilot.clear()
+                    clearHealthSync()
                     resetAnalytics()
                 }
                 analytics.track(
@@ -252,6 +256,7 @@ class AuthRepository(
         }
         tokenStorage.clear()
         copilot.clear()
+        clearHealthSync()
         Push.opened.value = null // a push tapped for this account is not routed for the next one
         // The analytics identity goes with the session (docs/posthog/events.md §1.2).
         resetAnalytics()

@@ -406,6 +406,7 @@
     <string name="failedToSubmit">Yuborishda xatolik</string>
     <string name="failedToUpdateProfile">Profilni yangilashda xatolik</string>
     <string name="failedToUploadImage">Rasm yuklashda xatolik</string>
+    <string name="failedToSyncHealth">Salomatlik maʼlumotlarini sinxronlab boʻlmadi</string>
     <string name="failedToUploadPhoto">Rasmni yuklashda xatolik</string>
     <string name="female">Ayol</string>
     <string name="file">Fayl</string>
@@ -715,6 +716,13 @@
     <string name="shifaAiDisclaimer">Shifa AI faqat umumiy ma'lumot beradi. U professional tibbiy maslahat, tashxis yoki davolarning o'rnini bosmaydi.</string>
     <string name="shifaAiTitle">Shifa AI</string>
     <string name="shareUsageData">Foydalanish ma'lumotlarini ulashish</string>
+    <string name="syncNow">Hozir sinxronlash</string>
+    <string name="healthSyncing">Salomatlik maʼlumotlari sinxronlanmoqda…</string>
+    <string name="healthSyncDone">Salomatlik maʼlumotlari sinxronlandi</string>
+    <string name="healthSyncNone">Yangi salomatlik maʼlumotlari yoʻq</string>
+    <string name="healthSyncDenied">Sinxronlash uchun yurak urishi, qadamlar va uyquga ruxsat bering</string>
+    <string name="healthSyncUnavailable">Bu telefonda salomatlik maʼlumotlari mavjud emas</string>
+    <string name="healthSyncFailed">Salomatlik maʼlumotlarini oʻqib boʻlmadi</string>
     <string name="showPassword">Parolni ko'rsatish</string>
     <string name="signAppointmentSummary">Qabul xulosasini imzolash</string>
     <string name="signIn">Tizimga kirish</string>

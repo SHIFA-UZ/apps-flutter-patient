@@ -50,6 +50,8 @@ import shifa.composeapp.generated.resources.delete
 import shifa.composeapp.generated.resources.deleteAccount
 import shifa.composeapp.generated.resources.deleteAccountWarning
 import shifa.composeapp.generated.resources.editProfile
+import shifa.composeapp.generated.resources.healthSyncing
+import shifa.composeapp.generated.resources.ic_activity_16
 import shifa.composeapp.generated.resources.ic_camera_8
 import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.composeapp.generated.resources.ic_clock_16
@@ -69,11 +71,14 @@ import shifa.composeapp.generated.resources.selectLanguage
 import shifa.composeapp.generated.resources.settingsTitle
 import shifa.composeapp.generated.resources.shareUsageData
 import shifa.composeapp.generated.resources.signOutConfirm
+import shifa.composeapp.generated.resources.syncNow
 import shifa.composeapp.generated.resources.uploadPhoto
 import shifa.composeapp.generated.resources.uploading
 import shifa.uz.data.analytics.Analytics
 import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.AnalyticsScreen
+import shifa.uz.data.health.BindHealthPermission
+import shifa.uz.data.health.createHealthReader
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.ui.debug.DebugScreen
@@ -117,8 +122,9 @@ fun ProfileScreen(
     onAccountDeleted: () -> Unit,
     onProfileChanged: (PatientProfile) -> Unit,
     onSignedOut: () -> Unit = onLogOut, // P1 answered 401 (events.md §3: `session_expired`, not `profile`)
-    viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
+    viewModel: ProfileViewModel = viewModel { ProfileViewModel(healthReader = createHealthReader()) },
 ) {
+    BindHealthPermission()
     val state by viewModel.state.collectAsState()
     TrackScreen(AnalyticsScreen.Profile)
     val signedOut by rememberUpdatedState(onSignedOut)
@@ -152,6 +158,7 @@ fun ProfileScreen(
         onLogOut = { row("logout") { viewModel.showDialog(ProfileDialog.LogOut) } },
         onDeleteAccount = { row("delete_account") { viewModel.showDialog(ProfileDialog.DeleteAccount) } },
         onShareUsageData = viewModel::setShareUsageData,
+        onSync = { row("health_sync") { viewModel.syncHealth() } },
     )
     state.dialog?.let {
         Dialog(viewModel::dismissDialog) {
@@ -236,6 +243,7 @@ internal fun ProfileContent(
     onDeleteAccount: () -> Unit,
     onDebug: (() -> Unit)? = null, // debug builds only
     onShareUsageData: (Boolean) -> Unit = {},
+    onSync: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -281,6 +289,13 @@ internal fun ProfileContent(
                                     stringResource(Res.string.privacy),
                                     onPrivacy,
                                     icon = Res.drawable.ic_shield_24,
+                                )
+                                ShifaSettingsItem(
+                                    stringResource(
+                                        if (state.isSyncing) Res.string.healthSyncing else Res.string.syncNow,
+                                    ),
+                                    onSync,
+                                    icon = Res.drawable.ic_activity_16,
                                 )
                                 // Not in Figma: the analytics opt-out (docs/posthog/privacy.md §4).
                                 ShifaSettingsItem(

@@ -19,6 +19,7 @@ const val FAILED_TO_CREATE_PATIENT_ACCOUNT = "Failed to create patient account"
 const val COULD_NOT_SEND_VERIFICATION_CODE = "Could not send verification code"
 const val FAILED_TO_RESET_PASSWORD = "Failed to reset password"
 const val FAILED_TO_UPLOAD_PHOTO = "Failed to upload photo"
+const val FAILED_TO_SYNC_HEALTH = "Failed to sync health data"
 const val FAILED_TO_UPDATE_PROFILE = "Failed to update profile"
 const val FAILED_TO_LOAD_PROFILE = "Failed to load profile"
 const val FAILED_TO_CHANGE_PASSWORD = "Failed to change password"
@@ -126,6 +127,7 @@ private val MESSAGES: Map<String, StringResource> =
         // A9. Flutter translated it but its sanitizer dropped it (05 §4.2).
         "No email address on file. Please contact support." to Res.string.errorNoEmailOnFileContactSupport,
         FAILED_TO_UPLOAD_PHOTO to Res.string.failedToUploadPhoto,
+        FAILED_TO_SYNC_HEALTH to Res.string.failedToSyncHealth,
         FAILED_TO_UPDATE_PROFILE to Res.string.failedToUpdateProfile,
         FAILED_TO_CHANGE_PASSWORD to Res.string.errorFailedToChangePassword,
         FAILED_TO_LOAD_DOCTOR to Res.string.failedToLoadDoctor,
