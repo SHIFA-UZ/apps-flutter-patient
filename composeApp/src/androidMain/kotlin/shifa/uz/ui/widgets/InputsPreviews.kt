@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 
 @Preview
 @Composable
@@ -49,6 +50,23 @@ internal fun DropdownPreview() =
         ShifaDropdown("label", options, "Option 2", {}, expanded = true, onExpandedChange = {}, modifier = wide)
         ShifaDropdown("label", options, "Option 2", {}, expanded = false, onExpandedChange = {}, modifier = wide)
         ShifaDropdown("label", options, "Option 1", {}, false, {}, wide, isError = true)
+    }
+
+// UIT B126: a long list scrolls inside the menu instead of growing the page.
+@Preview
+@Composable
+internal fun DropdownLongListPreview() =
+    Gallery {
+        val options = (1..12).map { "Option $it" }
+        ShifaDropdown("label", options, "Option 3", {}, expanded = true, onExpandedChange = {}, Modifier.fillMaxWidth())
+    }
+
+@Preview
+@Composable
+internal fun DateFieldPreview() =
+    Gallery {
+        ShifaDateField("Birth Date", null, {}, Modifier.fillMaxWidth())
+        ShifaDateField("Birth Date", LocalDate(1994, 9, 22), {}, Modifier.fillMaxWidth())
     }
 
 @Preview

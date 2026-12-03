@@ -15,4 +15,9 @@ class ShifaDropdownScreenshotTest {
     fun `all states`() {
         captureRoboImage("screenshots/ShifaDropdown_all_states.png") { DropdownPreview() }
     }
+
+    @Test
+    fun `long list`() {
+        captureRoboImage("screenshots/ShifaDropdown_long_list.png") { DropdownLongListPreview() }
+    }
 }

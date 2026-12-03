@@ -98,7 +98,6 @@ import shifa.composeapp.generated.resources.existingDoctorMessage
 import shifa.composeapp.generated.resources.existingDoctorTitle
 import shifa.composeapp.generated.resources.existingPatientMessage
 import shifa.composeapp.generated.resources.hidePassword
-import shifa.composeapp.generated.resources.ic_calendar_20
 import shifa.composeapp.generated.resources.ic_check_12
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_eye_off_20
@@ -117,7 +116,6 @@ import shifa.composeapp.generated.resources.profileImage
 import shifa.composeapp.generated.resources.resendCode
 import shifa.composeapp.generated.resources.resendCodeIn
 import shifa.composeapp.generated.resources.searchCountry
-import shifa.composeapp.generated.resources.selectDate
 import shifa.composeapp.generated.resources.showPassword
 import shifa.composeapp.generated.resources.smsFailedUseEmailMessage
 import shifa.composeapp.generated.resources.smsUnavailableTitle
@@ -136,6 +134,7 @@ import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.widgets.Banners
+import shifa.uz.ui.widgets.ShifaDateField
 import shifa.uz.ui.widgets.ShifaDropdown
 import shifa.uz.ui.widgets.ShifaInputField
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -151,7 +150,6 @@ import shifa.uz.ui.widgets.ShifaTray
 import shifa.uz.ui.widgets.TrackScreen
 import shifa.uz.utils.Country
 import shifa.uz.utils.countries
-import shifa.uz.utils.formatDate
 import shifa.uz.utils.getCurrentInstant
 import shifa.uz.utils.rememberImagePickerLauncher
 
@@ -308,25 +306,12 @@ internal fun AccountInfoContent(
     ) {
         SubLogo()
         Banners(state.error)
-        Box {
-            ShifaInputField(
-                value = state.birthDate?.let(::formatDate).orEmpty(),
-                onValueChange = {},
-                label = stringResource(Res.string.dateOfBirth),
-                modifier = Modifier.fillMaxWidth(),
-                trailingIcon = {
-                    Icon(painterResource(Res.drawable.ic_calendar_20), null, tint = ShifaColors.Icon.Secondary)
-                },
-            )
-            // Opens the picker instead of the keyboard.
-            val selectDate = stringResource(Res.string.selectDate)
-            Box(
-                Modifier.matchParentSize().clickable(
-                    role = Role.Button,
-                    onClickLabel = selectDate,
-                ) { pickingDate = true },
-            )
-        }
+        ShifaDateField(
+            stringResource(Res.string.dateOfBirth),
+            state.birthDate,
+            { pickingDate = true },
+            Modifier.fillMaxWidth(),
+        )
         // ~250 countries don't fit the inline menu: the closed dropdown opens a searchable tray.
         ShifaDropdown(
             label = stringResource(Res.string.countryOfResidence),

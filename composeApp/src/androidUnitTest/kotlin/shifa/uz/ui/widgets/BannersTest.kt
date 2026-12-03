@@ -1,17 +1,10 @@
 package shifa.uz.ui.widgets
 
-import android.content.ComponentName
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.DisposableEffect
-import androidx.test.core.app.ActivityScenario
 import com.google.common.truth.Truth.assertThat
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import shifa.composeapp.generated.resources.Res
@@ -25,12 +18,6 @@ import java.util.concurrent.TimeUnit
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class BannersTest {
-    @Before
-    fun registerActivity() {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-    }
-
     @Test
     fun `pending and unavailable notices are warnings, confirmations are successes`() {
         assertThat(noticeType(Res.string.comingSoon)).isEqualTo(ShifaBannerType.Warning)
@@ -53,25 +40,19 @@ class BannersTest {
     // The timer runs on the real clock, so this waits it out, then lets the exit animation finish.
     private fun noticeShownAfterWait(stays: Boolean): Boolean {
         var shown = false
-        return ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
-            scenario.onActivity {
-                it.setContent {
-                    PreviewTheme {
-                        Banners(null, Res.string.copied, noticeStays = stays) {
-                            DisposableEffect(Unit) {
-                                shown = true
-                                onDispose { shown = false }
-                            }
-                            "Copied"
-                        }
-                    }
+        return composeInActivity({
+            Banners(null, Res.string.copied, noticeStays = stays) {
+                DisposableEffect(Unit) {
+                    shown = true
+                    onDispose { shown = false }
                 }
+                "Copied"
             }
-            ShadowLooper.idleMainLooper()
+        }) {
             assertThat(shown).isTrue()
             Thread.sleep(NOTICE_MS + 500)
             ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-            shown // read before the activity closes
+            shown
         }
     }
 }

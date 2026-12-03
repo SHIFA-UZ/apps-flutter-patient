@@ -83,7 +83,7 @@ object ShifaDimens {
     val InteractiveChipIconGap = 5.dp
 
     // dropdown
-    val DropdownMenuPaddingBottom = 13.dp
+    val DropdownMenuMaxHeight = 264.dp // 5.5 options of 48 dp: a longer list scrolls, the half row hints at more
 
     // switch
     val SwitchWidth = 40.dp

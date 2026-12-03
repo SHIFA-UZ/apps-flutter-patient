@@ -15,4 +15,9 @@ class ShifaInputFieldScreenshotTest {
     fun `all states`() {
         captureRoboImage("screenshots/ShifaInputField_all_states.png") { InputFieldPreview() }
     }
+
+    @Test
+    fun `date field`() {
+        captureRoboImage("screenshots/ShifaDateField_states.png") { DateFieldPreview() }
+    }
 }

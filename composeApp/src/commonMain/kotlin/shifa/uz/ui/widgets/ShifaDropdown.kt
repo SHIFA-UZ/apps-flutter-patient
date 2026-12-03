@@ -9,17 +9,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.painterResource
 import shifa.composeapp.generated.resources.Res
@@ -37,8 +45,10 @@ import shifa.uz.ui.theme.lineBox
 /**
  * Figma dropdown. Expands inline (the menu pushes content below). As in Figma, the header shows
  * [label] while expanded and the [selected] option once collapsed. Picking an option collapses it.
- * [onSelect] gets the option's index, so two options may share a label.
+ * [onSelect] gets the option's index, so two options may share a label. Options are 48 dp touch targets;
+ * a long list scrolls inside the menu. Back closes an open menu before it leaves the screen.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ShifaDropdown(
     label: String,
@@ -51,6 +61,8 @@ fun ShifaDropdown(
     isError: Boolean = false,
 ) {
     val style = MaterialTheme.typography.bodyLarge
+    BackHandler(expanded) { onExpandedChange(false) }
+    val value = selected.takeUnless { expanded }
     Column(
         if (expanded) {
             modifier
@@ -58,7 +70,6 @@ fun ShifaDropdown(
                 .clip(ShifaRadius.ControlMd)
                 .background(ShifaColors.Bg.Surface)
                 .border(ShifaSize.S2, ShifaColors.Border.Default, ShifaRadius.ControlMd)
-                .padding(bottom = ShifaDimens.DropdownMenuPaddingBottom)
         } else {
             modifier
         },
@@ -73,11 +84,12 @@ fun ShifaDropdown(
                     if (isError) ShifaColors.Border.Error else ShifaColors.Border.Default,
                     ShifaRadius.ControlMd,
                 ).clickable(role = Role.DropdownList) { onExpandedChange(!expanded) }
+                // Once a value shows, the label is only in the semantics: "Gender, Female".
+                .semantics { if (value != null) contentDescription = "$label, $value" }
                 .padding(horizontal = ShifaSpacing.Inset.Sm, vertical = ShifaSpacing.Inset.Xs),
             horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val value = selected.takeUnless { expanded }
             Box(Modifier.weight(1f).height(ShifaSize.S30), contentAlignment = Alignment.CenterStart) {
                 Text(
                     value ?: label,
@@ -95,23 +107,24 @@ fun ShifaDropdown(
             )
         }
         if (expanded) {
-            options.forEachIndexed { i, option ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(option == selected, role = Role.RadioButton) {
-                            onSelect(i)
-                            onExpandedChange(false)
+            Column(Modifier.heightIn(max = ShifaDimens.DropdownMenuMaxHeight).verticalScroll(rememberScrollState())) {
+                options.forEachIndexed { i, option ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .selectable(option == selected, role = Role.RadioButton) {
+                                onSelect(i)
+                                onExpandedChange(false)
+                            }.padding(horizontal = ShifaSpacing.Inset.Sm),
+                        horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (option == selected) {
+                            Icon(painterResource(Res.drawable.ic_check_12), null, tint = ShifaColors.Icon.Brand)
                         }
-                        // Gap above each option is part of its touch target.
-                        .padding(start = ShifaSpacing.Inset.Sm, end = ShifaSpacing.Inset.Sm, top = ShifaSpacing.Gap.Md),
-                    horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (option == selected) {
-                        Icon(painterResource(Res.drawable.ic_check_12), null, tint = ShifaColors.Icon.Brand)
+                        Text(option, Modifier.lineBox(style), style = style, color = ShifaColors.Text.Primary)
                     }
-                    Text(option, Modifier.lineBox(style), style = style, color = ShifaColors.Text.Primary)
                 }
             }
         }
