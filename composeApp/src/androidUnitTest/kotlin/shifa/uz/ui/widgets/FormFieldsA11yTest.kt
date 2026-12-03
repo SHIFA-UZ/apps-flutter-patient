@@ -1,5 +1,7 @@
 package shifa.uz.ui.widgets
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
@@ -9,9 +11,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import shifa.uz.ui.register.CountryTray
 import shifa.uz.ui.register.PasswordChecklist
+import shifa.uz.utils.countries
 
-// UIT B106, B114, B117, B118, B119, B120: the form widgets as Back and screen readers see them.
+// UIT B106, B114, B117, B118, B119, B120, B126, B169: the form widgets as Back and screen readers see them.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class FormFieldsA11yTest {
@@ -101,5 +105,23 @@ class FormFieldsA11yTest {
                 "One special character (!@#$%^&* etc.)" to "Not met",
                 "At most 128 characters" to "Met",
             ).inOrder()
+    }
+
+    @Test
+    fun `dropdown options and country rows are 48 dp touch targets`() {
+        val countries = countries().take(3)
+        val heights =
+            composeInActivity({
+                Column {
+                    ShifaDropdown("Gender", listOf("Male", "Female"), null, {}, true, {})
+                    CountryTray(countries, null, "", {}, {}, {})
+                }
+            }) { activity ->
+                activity.semanticsNodes()
+                    .filter { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton }
+                    .map { it.boundsInRoot.height / activity.resources.displayMetrics.density }
+            }
+        assertThat(heights).hasSize(5)
+        heights.forEach { assertThat(it).isAtLeast(48f) }
     }
 }

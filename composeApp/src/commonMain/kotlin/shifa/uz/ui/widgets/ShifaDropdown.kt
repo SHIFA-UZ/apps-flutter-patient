@@ -112,11 +112,11 @@ fun ShifaDropdown(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .minimumInteractiveComponentSize()
                             .selectable(option == selected, role = Role.RadioButton) {
                                 onSelect(i)
                                 onExpandedChange(false)
-                            }.padding(horizontal = ShifaSpacing.Inset.Sm),
+                            }.minimumInteractiveComponentSize()
+                            .padding(horizontal = ShifaSpacing.Inset.Sm),
                         horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

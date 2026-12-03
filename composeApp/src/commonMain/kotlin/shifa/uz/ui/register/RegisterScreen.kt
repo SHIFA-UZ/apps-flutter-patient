@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -685,6 +686,7 @@ internal fun CountryTray(
                 Modifier
                     .fillMaxWidth()
                     .selectable(country == selected, role = Role.RadioButton) { onPick(country) }
+                    .minimumInteractiveComponentSize()
                     .padding(horizontal = ShifaSpacing.Inset.Sm, vertical = ShifaSpacing.Inset.Xs),
                 horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
                 verticalAlignment = Alignment.CenterVertically,
