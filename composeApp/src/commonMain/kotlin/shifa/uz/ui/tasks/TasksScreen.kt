@@ -74,6 +74,7 @@ fun TasksScreen(
         },
         viewModel::refresh,
         onTask,
+        viewModel::clearNotice,
     )
 }
 
@@ -87,6 +88,7 @@ internal fun TasksContent(
     onTab: (TasksTab) -> Unit = {},
     onRefresh: () -> Unit = {},
     onTask: (RemoteCareTask) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -118,7 +120,7 @@ internal fun TasksContent(
                     .padding(ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
             ) {
-                Banners(state.error, state.notice)
+                Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                 // Figma: the Completed cards have no progress bar.
                 HomeSection(
                     null,

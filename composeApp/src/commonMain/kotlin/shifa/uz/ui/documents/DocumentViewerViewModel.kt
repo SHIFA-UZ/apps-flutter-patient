@@ -157,6 +157,8 @@ class DocumentViewerViewModel(
         }
     }
 
+    fun clearNotice() = update { copy(notice = null) }
+
     fun askDelete() = update { copy(confirmDelete = true) }
 
     fun dismissDelete() {
