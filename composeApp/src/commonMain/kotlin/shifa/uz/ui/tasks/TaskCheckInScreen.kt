@@ -60,7 +60,6 @@ import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.data.model.TaskCheckIn
 import shifa.uz.ui.home.TaskCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.tasks.TaskCheckInUiState.Companion.BOOLEAN
 import shifa.uz.ui.tasks.TaskCheckInUiState.Companion.NUMERIC
 import shifa.uz.ui.theme.ShifaColors
@@ -69,6 +68,7 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaBanner
 import shifa.uz.ui.widgets.ShifaBannerType
 import shifa.uz.ui.widgets.ShifaCalendarCard

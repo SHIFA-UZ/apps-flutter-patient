@@ -70,13 +70,13 @@ import shifa.composeapp.generated.resources.videoAppointment
 import shifa.composeapp.generated.resources.waitingForDoctorToStart
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.Appointment
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaShadow
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaDoctorCard
 import shifa.uz.ui.widgets.ShifaDoctorCardType
 import shifa.uz.ui.widgets.ShifaPageElement

@@ -15,7 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.ic_alert_circle_16
+import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
@@ -55,4 +60,14 @@ fun ShifaBanner(
         Icon(painterResource(icon), contentDescription = null, tint = type.tint)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = ShifaColors.Text.Primary)
     }
+}
+
+/** A screen's error and success notice, stacked. */
+@Composable
+internal fun Banners(
+    error: StringResource?,
+    notice: StringResource? = null,
+) {
+    error?.let { ShifaBanner(stringResource(it), Res.drawable.ic_alert_circle_16, ShifaBannerType.Error) }
+    notice?.let { ShifaBanner(stringResource(it), Res.drawable.ic_check_circle_16, ShifaBannerType.Success) }
 }

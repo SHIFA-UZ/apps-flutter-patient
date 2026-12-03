@@ -78,13 +78,13 @@ import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.ui.debug.DebugScreen
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.CardTitle
 import shifa.uz.ui.widgets.ShifaAvatar
 import shifa.uz.ui.widgets.ShifaBanner

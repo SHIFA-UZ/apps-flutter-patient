@@ -33,9 +33,9 @@ import shifa.uz.data.analytics.analyticsName
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.ui.home.HomeSection
 import shifa.uz.ui.home.TaskCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType

@@ -14,9 +14,9 @@ import shifa.composeapp.generated.resources.deleteAccountVerifyTitle
 import shifa.composeapp.generated.resources.otpSentToPhone
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.DeleteAccountChallenge
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.CodeEntry
 import shifa.uz.ui.register.RegisterPage
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.TrackScreen
 
 /** 14 §3.5 (no Figma): the registration code page. */

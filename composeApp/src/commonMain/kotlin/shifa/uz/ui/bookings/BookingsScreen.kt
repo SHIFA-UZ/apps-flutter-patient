@@ -44,9 +44,9 @@ import shifa.uz.ui.home.DoctorCard
 import shifa.uz.ui.home.HOME_ITEMS
 import shifa.uz.ui.home.HomeSection
 import shifa.uz.ui.home.slot
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaAppointmentStatus
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip

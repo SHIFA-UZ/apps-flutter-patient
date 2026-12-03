@@ -62,7 +62,6 @@ import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.ui.navigation.ComingSoon
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.BirthDatePicker
 import shifa.uz.ui.register.Field
 import shifa.uz.ui.theme.ShifaColors
@@ -71,6 +70,7 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaShadow
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaAvatar
 import shifa.uz.ui.widgets.ShifaDropdown

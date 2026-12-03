@@ -78,13 +78,13 @@ import shifa.uz.ui.documents.DocumentDisplayCard
 import shifa.uz.ui.home.TaskCard
 import shifa.uz.ui.home.UpcomingCard
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.tasks.TaskCheckInTray
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.theme.lineBox
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.LocalCardOnSurface
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaCarousel

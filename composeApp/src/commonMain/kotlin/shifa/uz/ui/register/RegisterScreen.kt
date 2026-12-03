@@ -98,10 +98,8 @@ import shifa.composeapp.generated.resources.existingDoctorMessage
 import shifa.composeapp.generated.resources.existingDoctorTitle
 import shifa.composeapp.generated.resources.existingPatientMessage
 import shifa.composeapp.generated.resources.hidePassword
-import shifa.composeapp.generated.resources.ic_alert_circle_16
 import shifa.composeapp.generated.resources.ic_calendar_20
 import shifa.composeapp.generated.resources.ic_check_12
-import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_eye_off_20
 import shifa.composeapp.generated.resources.ic_upload_22
@@ -137,8 +135,7 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
-import shifa.uz.ui.widgets.ShifaBanner
-import shifa.uz.ui.widgets.ShifaBannerType
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaDropdown
 import shifa.uz.ui.widgets.ShifaInputField
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -524,15 +521,6 @@ internal fun SubLogo() {
             tint = ShifaColors.Icon.Brand,
         )
     }
-}
-
-@Composable
-internal fun Banners(
-    error: StringResource?,
-    notice: StringResource? = null,
-) {
-    error?.let { ShifaBanner(stringResource(it), Res.drawable.ic_alert_circle_16, ShifaBannerType.Error) }
-    notice?.let { ShifaBanner(stringResource(it), Res.drawable.ic_check_circle_16, ShifaBannerType.Success) }
 }
 
 @Composable

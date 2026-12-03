@@ -19,11 +19,11 @@ import shifa.composeapp.generated.resources.currentPassword
 import shifa.composeapp.generated.resources.newPassword
 import shifa.composeapp.generated.resources.save
 import shifa.uz.data.analytics.AnalyticsScreen
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.Field
 import shifa.uz.ui.register.PasswordChecklist
 import shifa.uz.ui.register.PasswordEye
 import shifa.uz.ui.register.RegisterPage
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.TrackScreen
 
 /** 14 §3.4 (no Figma): the registration form layout. */
