@@ -109,7 +109,9 @@ internal fun RescheduleContent(
         ShifaPageElement(ShifaPageElementType.Header) {
             ShifaSubHeader(stringResource(Res.string.rescheduleAppointment), onBack = onBack)
         }
-        ShifaPageElement(ShifaPageElementType.FlexHeader) { DoctorHeaderCard(state.doctor, now) }
+        ShifaPageElement(ShifaPageElementType.FlexHeader) {
+            DoctorHeaderCard(state.doctor, now, showAvailability = false)
+        }
         Column(
             Modifier
                 .weight(1f)

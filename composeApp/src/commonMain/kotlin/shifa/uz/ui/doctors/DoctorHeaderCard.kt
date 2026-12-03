@@ -17,6 +17,7 @@ import shifa.uz.utils.practiceZone
 /**
  * The full doctor card with its Clinic / Online tags (07 §4.1). No Nearby tag: the app has no Near me (the user's call).
  * The flex header of Appointment Details and Doctor Profile (no shadow), and the Bookings tab's search results (Figma 1653:12376).
+ * [showAvailability]: the doctor's next free slot; off on a screen about one appointment, where it read as its time.
  */
 @Composable
 internal fun DoctorHeaderCard(
@@ -24,6 +25,7 @@ internal fun DoctorHeaderCard(
     now: Instant,
     onClick: (() -> Unit)? = null,
     shadow: Boolean = false,
+    showAvailability: Boolean = true,
 ) {
     val inPerson = doctor.offersInPerson
     val online = doctor.offersOnline
@@ -33,7 +35,10 @@ internal fun DoctorHeaderCard(
         avatarUrl = doctor.photoUrl,
         verified = doctor.isVerified,
         rating = doctor.ratingText,
-        availability = parseInstant(doctor.nextAvailableStartAt)?.let { slot(it, now, practiceZone(doctor.timeZone)) },
+        availability =
+            parseInstant(doctor.nextAvailableStartAt)
+                ?.takeIf { showAvailability }
+                ?.let { slot(it, now, practiceZone(doctor.timeZone)) },
         tags =
             if (inPerson || online) {
                 {

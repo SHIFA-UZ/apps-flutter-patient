@@ -139,7 +139,12 @@ internal fun LiveAppointmentContent(
             ShifaSubHeader(stringResource(Res.string.liveAppointment), onBack = onBack)
         }
         ShifaPageElement(ShifaPageElementType.FlexHeader) {
-            DoctorHeaderCard(doctor, state.now, onClick = { onDoctor(doctor) }.takeIf { doctor.id.isNotBlank() })
+            DoctorHeaderCard(
+                doctor,
+                state.now,
+                onClick = { onDoctor(doctor) }.takeIf { doctor.id.isNotBlank() },
+                showAvailability = false,
+            )
         }
         Column(
             Modifier
