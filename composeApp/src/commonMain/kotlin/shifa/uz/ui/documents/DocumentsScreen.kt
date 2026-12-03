@@ -189,11 +189,13 @@ fun DocumentsScreen(
         viewModel.signedOut.collect { signedOut() }
     }
     var tray by rememberSaveable { mutableStateOf(false) }
+    val photo = stringResource(Res.string.photo)
     val takePhoto =
         rememberCameraLauncher({ viewModel.showError(Res.string.cameraPermissionDenied) }) {
-            it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera") }
+            it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera", photo) }
         }
-    val pickPhoto = rememberImagePickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "photo") } }
+    val pickPhoto =
+        rememberImagePickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "photo", photo) } }
     val pickFile = rememberDocumentPickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "file") } }
     DocumentsContent(
         state,

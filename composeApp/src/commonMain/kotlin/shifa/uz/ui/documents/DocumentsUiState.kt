@@ -45,6 +45,7 @@ data class UploadDraft(
     val fileName: String,
     val bytes: ByteArray,
     val title: String,
+    val defaultTitle: String = title, // what pick() titled it; a different title is the user's
     val category: String? = null,
     val source: String = "file", // how the file was picked (events.md §8)
     val titleMissing: Boolean = false,

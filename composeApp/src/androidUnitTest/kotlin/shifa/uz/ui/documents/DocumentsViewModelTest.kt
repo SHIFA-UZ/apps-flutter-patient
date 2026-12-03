@@ -126,6 +126,16 @@ class DocumentsViewModelTest {
     }
 
     @Test
+    fun `a photo is titled Photo and the date, not the picker's name, and Change still replaces it`() {
+        classToTest.pick("20.jpg", byteArrayOf(1), "photo", "Photo")
+        assertThat(state.draft?.title).matches("Photo \\d{2}\\.\\d{2}\\.\\d{4}")
+        assertThat(state.draft?.fileName).isEqualTo("20.jpg")
+
+        classToTest.pick("Blood panel.pdf", byteArrayOf(2), "file", "Photo")
+        assertThat(state.draft?.title).isEqualTo("Blood panel")
+    }
+
+    @Test
     fun `the same category again clears it`() {
         classToTest.pick("a.pdf", byteArrayOf(1))
 

@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.documentDeleted
@@ -24,11 +26,10 @@ import shifa.uz.data.api.toUserMessage
 import shifa.uz.data.documents.DocumentsRepository
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.PatientDocument
+import shifa.uz.utils.formatDate
 import shifa.uz.utils.getCurrentInstant
 
 private val EXTENSION = Regex("\\.(pdf|jpe?g|png|gif|webp|heic)$", RegexOption.IGNORE_CASE)
-
-private fun defaultTitle(fileName: String) = fileName.replace(EXTENSION, "")
 
 class DocumentsViewModel(
     private val documents: DocumentsRepository = DocumentsRepository(),
@@ -82,18 +83,29 @@ class DocumentsViewModel(
         analytics.track(AnalyticsEvent.DocumentsFiltered(category ?: "all", _state.value.shown.size))
     }
 
-    /** A picked file opens the popup, or replaces the popup's file ("Change"). A title the user typed is kept. */
+    /**
+     * A picked file opens the popup, or replaces the popup's file ("Change"). A title the user typed is kept. A file is
+     * titled by its name; a photo by [photoWord] ("Photo" in the app's language) and today's date, as the pickers name
+     * photos "20.jpg" (Android's photo picker: the media id) or "photo.jpg".
+     */
     fun pick(
         fileName: String,
         bytes: ByteArray,
         source: String = "file", // `camera` / `photo` / `file` (events.md §8)
+        photoWord: String? = null,
     ) {
         val draft = _state.value.draft
         if (_state.value.isUploading) return
         analytics.track(
             if (draft == null) AnalyticsEvent.DocumentUploadStarted(source) else AnalyticsEvent.DocumentUploadChanged,
         )
-        val title = draft?.title?.takeIf { it != defaultTitle(draft.fileName) } ?: defaultTitle(fileName)
+        val defaultTitle =
+            if (source != "file" && photoWord != null) {
+                "$photoWord ${formatDate(getCurrentInstant().toLocalDateTime(TimeZone.currentSystemDefault()).date)}"
+            } else {
+                fileName.replace(EXTENSION, "")
+            }
+        val title = draft?.title?.takeIf { it != draft.defaultTitle } ?: defaultTitle
         update {
             copy(
                 draft =
@@ -101,9 +113,10 @@ class DocumentsViewModel(
                         fileName = fileName,
                         bytes = bytes,
                         title = title,
+                        defaultTitle = defaultTitle,
                         error = null,
                         source = source,
-                    ) ?: UploadDraft(fileName, bytes, title, source = source),
+                    ) ?: UploadDraft(fileName, bytes, title, defaultTitle, source = source),
                 error = null,
                 notice = null,
             )
@@ -149,7 +162,7 @@ class DocumentsViewModel(
                             fileType = fileType(draft.fileName.substringAfterLast('.', "")),
                             category = draft.category ?: "none",
                             sizeKbBucket = sizeKbBucket(draft.bytes.size.toLong()),
-                            titleEdited = title != defaultTitle(draft.fileName),
+                            titleEdited = title != draft.defaultTitle,
                             at = getCurrentInstant().toString(),
                         ),
                     )
