@@ -20,7 +20,7 @@ Page backgrounds: tab pages are surface; every page outside the tab bar is canva
 | ShifaButtons | `ShifaPrimaryButton`, `ShifaSecondaryButton`, `ShifaTertiaryButton`, `ShifaActionButton` (pill), `ShifaIconButton` (`1572:13829`: 42 round, an 18 icon in 12 padding; secondary is canvas with a dark, grey or red icon; `shadow = false` in the chat tray) |
 | ShifaInputField | `ShifaInputField` (`clearable` hides the X; `trailingIcon` replaces it, e.g. the password eye) |
 | ShifaSearchField, ShifaDropdown, ShifaSwitch | `ShifaSearchField`, `ShifaDropdown` (opens inline; `onSelect` gets the index, so labels may repeat), `ShifaSwitch` |
-| ShifaChips | `ShifaChip` (filter / slot, padding 16 × 8 on both, `1585:12641`), `ShifaChipGrid` (4 columns), `ShifaCarousel` |
+| ShifaChips | `ShifaChip` (filter / slot, padding 16 × 8 on both, `1585:12641`), `ShifaChipGrid` (4 columns), `ShifaCarousel` (in a page element it scrolls under the 16 gutter to the screen edge; `edgeToEdge = false` keeps a carousel inside a card to its padding). A chip that becomes selected scrolls fully into view |
 | ShifaCalendarCard | `ShifaCalendarCard` (`1662:18317`): calendar-card, a month toggle and date-bubbles (non-month / default / disabled / filled); a null arrow callback hides it |
 | ShifaRating | `ShifaRating`: five stars, the rating filled amber; tappable with `onRate` (review tray, `1887:19946`) |
 | ShifaReviewCard | `ShifaReviewCard` (`1655:16298`): doctor-card, review type: avatar, name, date, stars, comment |
