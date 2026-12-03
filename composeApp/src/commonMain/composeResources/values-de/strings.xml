@@ -114,7 +114,7 @@
     <string name="close">Schließen</string>
     <string name="codeExpiresIn">Code läuft ab in %1$s</string>
     <string name="codeNotReceivedEmail">Keinen Code erhalten? Prüfen Sie die eingegebene E-Mail.</string>
-    <string name="codeNotReceivedPhone">Keinen Code erhalten? Prüfen Sie die eingegebene Telefonnummer.</string>
+    <string name="codeNotReceivedPhone">Keinen Code erhalten? Prüfen Sie die eingegebene Telefonnummer oder die E-Mail Ihres Kontos.</string>
     <string name="codeSentAgain">Bestätigungscode erneut gesendet</string>
     <string name="comingSoon">Demnächst</string>
     <string name="comment">Kommentar</string>

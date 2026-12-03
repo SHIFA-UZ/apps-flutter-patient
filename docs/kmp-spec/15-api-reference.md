@@ -475,11 +475,12 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Req**: `{ "identifier": "<email or phone, trimmed>", "app": "patient" }`.
 - **Res 200**: `{ "channel": "sms" | "email" }`, default `email`.
 - **Since UIT B101** (backend 2026-12): every identifier gets the same answer, so an unknown one goes on to the code
-  screen too (the screen hints "Didn't get a code? Check the email / phone number you entered."). The channel follows
-  what was typed: an Uzbek mobile number gets an SMS (`sms`; `email` only when the SMS provider fails and the account
-  has an email), anything else the account's email (`email`). Disabled accounts and accounts without the patient side
-  get no code. The 404 `No account found` and 400 `No email address on file…` answers are gone. Past the hourly cap:
-  429 (email) or 503 (SMS), for every identifier.
+  screen too (the screen hints "Didn't get a code? Check the email you entered." or "…the phone number you entered,
+  or the email on your account."). The channel follows what was typed: an Uzbek mobile number gets `sms` (when the SMS
+  provider refuses the text, the code goes to the account's email in the background, without a different answer; A10
+  with `phone` + `smsOtp` accepts that code too), anything else `email` (the account's email). Disabled accounts and
+  accounts without the patient side get no code. The 404 `No account found` and 400 `No email address on file…`
+  answers are gone. Past the hourly cap: 429 (email, or a foreign number) or 503 (Uzbek number), for every identifier.
 - **Quirk**: the client stores `email = identifier` when the channel is `email`, and `phone = identifier` when it is `sms`. If a phone identifier comes back with `channel: "email"`, the phone string ends up in the `email` field of A10. The backend needs exactly that: A10 reads `email` + `emailOtp` (and finds a phone in `email`) or `phone` + `smsOtp`, nothing else.
 
 #### A10 `POST /auth/forgot-password-reset`

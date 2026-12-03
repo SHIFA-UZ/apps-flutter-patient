@@ -114,7 +114,7 @@
     <string name="close">Close</string>
     <string name="codeExpiresIn">Code expires in %1$s</string>
     <string name="codeNotReceivedEmail">Didn't get a code? Check the email you entered.</string>
-    <string name="codeNotReceivedPhone">Didn't get a code? Check the phone number you entered.</string>
+    <string name="codeNotReceivedPhone">Didn't get a code? Check the phone number you entered, or the email on your account.</string>
     <string name="codeSentAgain">Verification code sent again</string>
     <string name="comingSoon">Coming soon</string>
     <string name="comment">Comment</string>

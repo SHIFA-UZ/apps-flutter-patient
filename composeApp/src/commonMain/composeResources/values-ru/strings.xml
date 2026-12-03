@@ -114,7 +114,7 @@
     <string name="close">Закрыть</string>
     <string name="codeExpiresIn">Код истекает через %1$s</string>
     <string name="codeNotReceivedEmail">Не пришёл код? Проверьте введённый email.</string>
-    <string name="codeNotReceivedPhone">Не пришёл код? Проверьте введённый номер телефона.</string>
+    <string name="codeNotReceivedPhone">Не пришёл код? Проверьте введённый номер телефона или email вашего аккаунта.</string>
     <string name="codeSentAgain">Код подтверждения отправлен снова</string>
     <string name="comingSoon">Скоро</string>
     <string name="comment">Комментарий</string>

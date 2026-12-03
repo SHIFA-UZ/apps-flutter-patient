@@ -114,7 +114,7 @@
     <string name="close">Yopish</string>
     <string name="codeExpiresIn">Kod %1$s da tugaydi</string>
     <string name="codeNotReceivedEmail">Kod kelmadimi? Kiritilgan emailni tekshiring.</string>
-    <string name="codeNotReceivedPhone">Kod kelmadimi? Kiritilgan telefon raqamini tekshiring.</string>
+    <string name="codeNotReceivedPhone">Kod kelmadimi? Kiritilgan telefon raqamini yoki hisobingizdagi emailni tekshiring.</string>
     <string name="codeSentAgain">Tasdiqlash kodi qayta yuborildi</string>
     <string name="comingSoon">Tez orada</string>
     <string name="comment">Izoh</string>
