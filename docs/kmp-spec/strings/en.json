@@ -450,6 +450,7 @@
   "incorrectPin": "Incorrect PIN",
   "information": "Information",
   "invalidEmail": "Please enter a valid email address",
+  "invalidEmailOrPhone": "Please enter a valid email or phone number",
   "invalidPhone": "Please enter a valid phone number",
   "invalidVerificationCode": "Invalid or expired code",
   "isTyping": "is typing",

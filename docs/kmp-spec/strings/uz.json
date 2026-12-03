@@ -451,6 +451,7 @@
   "incorrectPin": "Noto'g'ri PIN-kod",
   "information": "Ma'lumot",
   "invalidEmail": "Iltimos, to'g'ri email manzil kiriting",
+  "invalidEmailOrPhone": "Iltimos, to'g'ri email yoki telefon raqam kiriting",
   "invalidPhone": "Iltimos, to'g'ri telefon raqam kiriting",
   "invalidVerificationCode": "Noto'g'ri yoki muddati o'tgan kod",
   "isTyping": "yozmoqda",

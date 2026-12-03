@@ -5,7 +5,7 @@ import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.emailOrPhoneRequired
 import shifa.composeapp.generated.resources.invalidEmail
-import shifa.composeapp.generated.resources.invalidPhone
+import shifa.composeapp.generated.resources.invalidEmailOrPhone
 import shifa.uz.data.auth.effectivePhone
 import shifa.uz.data.model.OtpChannel
 import shifa.uz.ui.register.confirmPasswordError
@@ -42,7 +42,8 @@ data class ForgotPasswordUiState(
         when {
             identifier.isBlank() -> Res.string.emailOrPhoneRequired
             isEmail -> Res.string.invalidEmail.takeUnless { isValidEmail(normalizedIdentifier) }
-            else -> Res.string.invalidPhone.takeIf { normalizedIdentifier.isEmpty() }
+            // No @, so either was meant: a mistyped email isn't "a phone number".
+            else -> Res.string.invalidEmailOrPhone.takeIf { normalizedIdentifier.isEmpty() }
         }
     val passwordError: StringResource? get() = passwordError(password)
     val confirmPasswordError: StringResource? get() = confirmPasswordError(password, confirmPassword)

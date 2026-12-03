@@ -63,7 +63,7 @@
 ## Forgot password (`ui/forgotpassword/`, AUTH-06)
 
 - No Figma frames: the three steps (05 §3.7–3.9) reuse the register page layout, sub-logo, fields, banners, code entry and password checklist.
-- Step 1: email or phone. Emails are lowercased, phones normalized like Login. Both are validated before sending (Flutter sent anything non-empty, Q8). Send calls A9 with `identifier` and `app=patient`; the reply's `channel` (default email) picks the message: SMS, "sent to <email>", or "sent to the email on your account" for a phone.
+- Step 1: email or phone. Emails are lowercased, phones normalized like Login. Both are validated before sending (Flutter sent anything non-empty, Q8); without an @ the error asks for "a valid email or phone number", since either may have been meant. Send calls A9 with `identifier` and `app=patient`; the reply's `channel` (default email) picks the message: SMS, "sent to <email>", or "sent to the email on your account" for a phone.
 - Step 2: 6 digits, a 60 s resend cooldown, and a 10:00 `m:ss` expiry countdown that turns red in the last minute (display only). There is no verify call, so the code is only checked by A10.
 - Step 3: new password with the register checklist and rules, plus confirm. The password is sent as typed (Flutter trimmed it here, Q10).
 - A10 sends the pair the channel asks for: `phone` + `smsOtp`, or `email` + `emailOtp`. A phone whose code went to the account's email is sent as `email`: the backend accepts only these two pairs and looks a phone up in `email` (checked against `AuthController` 2026-11-10; phone + `emailOtp` answered 400). The returned token is saved and the app goes to Home.

@@ -258,6 +258,7 @@
   "hello": "Hallo",
   "howWasYourExperience": "Wie war Ihre Erfahrung?",
   "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+  "invalidEmailOrPhone": "Bitte geben Sie eine gültige E-Mail-Adresse oder Telefonnummer ein",
   "invalidPhone": "Bitte geben Sie eine gültige Telefonnummer ein",
   "invalidVerificationCode": "Ungültiger oder abgelaufener Code",
   "joinVideoCall": "Videoanruf beitreten",

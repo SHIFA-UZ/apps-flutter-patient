@@ -475,6 +475,7 @@
     <string name="information">Информация</string>
     <string name="invalidEmail">Пожалуйста, введите действительный адрес электронной почты</string>
     <string name="invalidPhone">Пожалуйста, введите действительный номер телефона</string>
+    <string name="invalidEmailOrPhone">Пожалуйста, введите действительный email или номер телефона</string>
     <string name="invalidVerificationCode">Неверный или истёкший код</string>
     <string name="isTyping">печатает</string>
     <string name="join">Присоединиться</string>

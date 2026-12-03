@@ -475,6 +475,7 @@
     <string name="information">Information</string>
     <string name="invalidEmail">Please enter a valid email address</string>
     <string name="invalidPhone">Please enter a valid phone number</string>
+    <string name="invalidEmailOrPhone">Please enter a valid email or phone number</string>
     <string name="invalidVerificationCode">Invalid or expired code</string>
     <string name="isTyping">is typing</string>
     <string name="join">Join</string>

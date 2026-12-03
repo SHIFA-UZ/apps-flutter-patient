@@ -475,6 +475,7 @@
     <string name="information">Ma'lumot</string>
     <string name="invalidEmail">Iltimos, to'g'ri email manzil kiriting</string>
     <string name="invalidPhone">Iltimos, to'g'ri telefon raqam kiriting</string>
+    <string name="invalidEmailOrPhone">Iltimos, to'g'ri email yoki telefon raqam kiriting</string>
     <string name="invalidVerificationCode">Noto'g'ri yoki muddati o'tgan kod</string>
     <string name="isTyping">yozmoqda</string>
     <string name="join">Qo'shilish</string>

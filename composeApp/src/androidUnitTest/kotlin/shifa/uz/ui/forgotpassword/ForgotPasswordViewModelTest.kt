@@ -26,7 +26,7 @@ import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.codeSentAgain
 import shifa.composeapp.generated.resources.emailOrPhoneRequired
 import shifa.composeapp.generated.resources.errorFailedToResetPassword
-import shifa.composeapp.generated.resources.invalidPhone
+import shifa.composeapp.generated.resources.invalidEmailOrPhone
 import shifa.composeapp.generated.resources.invalidVerificationCode
 import shifa.composeapp.generated.resources.passwordsDoNotMatch
 import shifa.uz.data.analytics.AnalyticsEvent
@@ -97,7 +97,7 @@ class ForgotPasswordViewModelTest {
             classToTest.onIdentifierChange("ali99")
             classToTest.next()
             runCurrent()
-            assertThat(state.identifierError).isEqualTo(Res.string.invalidPhone)
+            assertThat(state.identifierError).isEqualTo(Res.string.invalidEmailOrPhone)
             verifyBlocking(auth, never()) { sendForgotPasswordOtp(any()) }
         }
 
