@@ -131,7 +131,7 @@ class DocumentsViewModelTest {
         assertThat(state.draft?.title).matches("Photo \\d{2}\\.\\d{2}\\.\\d{4}")
         assertThat(state.draft?.fileName).isEqualTo("20.jpg")
 
-        classToTest.pick("Blood panel.pdf", byteArrayOf(2), "file", "Photo")
+        classToTest.pick("Blood panel.pdf", byteArrayOf(2), "file")
         assertThat(state.draft?.title).isEqualTo("Blood panel")
     }
 

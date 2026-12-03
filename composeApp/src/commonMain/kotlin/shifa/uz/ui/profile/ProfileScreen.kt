@@ -105,23 +105,8 @@ import shifa.uz.utils.rememberInAppBrowser
 
 private enum class ProfilePage { Edit, ChangePassword, Debug }
 
-private const val PRIVACY_URL = "https://shifa.uz/#privacy"
-
-/**
- * The site reads its language from `?lang=`, else guesses it from the visitor's IP: a shifa.uz page gets the
- * app's [lang], before the `#fragment` (`https://shifa.uz/?lang=en#privacy`). Other sites, and a link that
- * already names a language, stay as they are.
- */
-internal fun legalUrl(
-    url: String,
-    lang: String,
-): String {
-    val page = url.substringBefore('#')
-    val host = page.substringAfter("://").substringBefore('/').substringBefore('?')
-    if ((host != "shifa.uz" && !host.endsWith(".shifa.uz")) || Regex("[?&]lang=").containsMatchIn(page)) return url
-    val query = "${if ('?' in page) "&" else "?"}lang=$lang"
-    return page + query + url.removePrefix(page)
-}
+// The site reads its language from `?lang=`, else guesses it from the visitor's IP.
+private const val PRIVACY_URL = "https://shifa.uz/?lang="
 
 /** 14 §3.1: the menu, its dialogs, and the pages it opens. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -160,7 +145,7 @@ fun ProfileScreen(
         onPrivacy = {
             row("privacy") {
                 Analytics.track(AnalyticsEvent.PrivacyPolicyOpened)
-                openUrl(legalUrl(PRIVACY_URL, state.language.code))
+                openUrl("$PRIVACY_URL${state.language.code}#privacy")
             }
         },
         onDebug = { row("debug") { page = ProfilePage.Debug } }.takeIf { isDebugBuild },

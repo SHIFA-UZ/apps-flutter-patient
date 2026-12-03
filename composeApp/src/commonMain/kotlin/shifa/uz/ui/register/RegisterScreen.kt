@@ -571,7 +571,7 @@ internal fun PasswordChecklist(password: String) {
     val met = stringResource(Res.string.passwordRequirementMet)
     val notMet = stringResource(Res.string.passwordRequirementNotMet)
     Column(Modifier.fillMaxWidth().padding(horizontal = ShifaSpacing.Inset.Sm)) {
-        (PasswordRule.entries - PasswordRule.MaxLength + PasswordRule.MaxLength).forEach { rule ->
+        PasswordRule.entries.sortedBy { it == PasswordRule.MaxLength }.forEach { rule ->
             val passes = rule.passes(password)
             Row(
                 Modifier.semantics(mergeDescendants = true) { stateDescription = if (passes) met else notMet },

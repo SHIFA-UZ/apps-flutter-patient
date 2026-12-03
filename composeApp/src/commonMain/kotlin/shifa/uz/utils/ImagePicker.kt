@@ -34,6 +34,6 @@ expect fun rememberImagePickerLauncher(onImageSelected: (ImagePickerResult?) -> 
 /** A JPEG from the camera, upright. Null when cancelled or there's no camera; [onDenied] when camera access is denied. */
 @Composable
 expect fun rememberCameraLauncher(
-    onDenied: () -> Unit = {},
+    onDenied: () -> Unit,
     onPhotoTaken: (ImagePickerResult?) -> Unit,
 ): () -> Unit

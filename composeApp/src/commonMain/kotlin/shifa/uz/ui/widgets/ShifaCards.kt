@@ -496,8 +496,8 @@ fun ShifaReviewCard(
 }
 
 /**
- * Figma display-card, type settings: a plain row, no card chrome. [trailing] replaces the chevron. [checked]: a
- * switch row, one "title, switch, on" target that calls [onClick] to toggle.
+ * Figma display-card, type settings: a plain row, no card chrome. [checked]: a switch instead of the chevron, one
+ * "title, switch, on" target that calls [onClick] to toggle.
  */
 @Composable
 fun ShifaSettingsItem(
@@ -507,7 +507,6 @@ fun ShifaSettingsItem(
     icon: DrawableResource? = null,
     destructive: Boolean = false,
     checked: Boolean? = null,
-    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier
@@ -525,11 +524,7 @@ fun ShifaSettingsItem(
         val tint = if (destructive) ShifaColors.Icon.Error else ShifaColors.Icon.Primary
         icon?.let { Icon(painterResource(it), null, tint = tint) }
         CardTitle(title, Modifier.weight(1f), if (destructive) ShifaColors.Text.Error else ShifaColors.Text.Primary)
-        when {
-            trailing != null -> trailing()
-            checked != null -> ShifaSwitch(checked, onCheckedChange = null, label = null)
-            else -> Chevron()
-        }
+        if (checked != null) ShifaSwitch(checked, onCheckedChange = null, label = null) else Chevron()
     }
 }
 

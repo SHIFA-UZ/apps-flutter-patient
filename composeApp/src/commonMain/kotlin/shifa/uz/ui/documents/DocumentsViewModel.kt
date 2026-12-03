@@ -100,7 +100,7 @@ class DocumentsViewModel(
             if (draft == null) AnalyticsEvent.DocumentUploadStarted(source) else AnalyticsEvent.DocumentUploadChanged,
         )
         val defaultTitle =
-            if (source != "file" && photoWord != null) {
+            if (photoWord != null) {
                 "$photoWord ${formatDate(getCurrentInstant().toLocalDateTime(TimeZone.currentSystemDefault()).date)}"
             } else {
                 fileName.replace(EXTENSION, "")
