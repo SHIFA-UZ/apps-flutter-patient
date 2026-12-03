@@ -501,7 +501,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   }
   ```
 - **Res 200**: the updated PatientProfile (§5.1).
-- **Clearing**: an omitted key leaves the stored value unchanged, so the KMP edit form sends a cleared `address` or `locationStreetAddress` as `""` (the backend stores it and returns `""`, read the same as no value).
+- **Clearing**: an omitted key leaves the stored value unchanged, so the KMP edit form sends a cleared `address` or `locationStreetAddress` as `""` (the backend clears it; older backends stored `""`, read the same as no value).
 - **No `phone`**: the backend's request has no such key and ignores one (checked 2026-11-10), so the app shows the phone read-only and does not send it.
 - **Asymmetry**: the client sends `firstName` and `lastName`, but the response is parsed only for `fullName`.
 - Location fields come from Google reverse geocoding (§4.1). `address` is a formatted string built on the client.
