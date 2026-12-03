@@ -596,7 +596,9 @@
     <string name="passwordRequirementDigit">Одна цифра</string>
     <string name="passwordRequirementLowercase">Одна строчная буква</string>
     <string name="passwordRequirementMaxLength">Не более 128 символов</string>
+    <string name="passwordRequirementMet">Выполнено</string>
     <string name="passwordRequirementMinLength">Не менее 8 символов</string>
+    <string name="passwordRequirementNotMet">Не выполнено</string>
     <string name="passwordRequirementSpecialChar">Один спецсимвол (!@#$%^&amp;* и т. д.)</string>
     <string name="passwordRequirementUppercase">Одна заглавная буква</string>
     <string name="passwordResetSuccess">Пароль успешно сброшен.</string>

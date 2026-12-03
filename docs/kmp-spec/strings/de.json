@@ -333,6 +333,8 @@
   "other": "Andere",
   "otpSentToEmail": "Ein 6-stelliger Code wurde an {email} gesendet. Prüfen Sie Ihren Posteingang.",
   "password": "Passwort",
+  "passwordRequirementMet": "Erfüllt",
+  "passwordRequirementNotMet": "Nicht erfüllt",
   "passwordTooShort": "Passwort muss mindestens 6 Zeichen lang sein",
   "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
   "past": "Vergangen",

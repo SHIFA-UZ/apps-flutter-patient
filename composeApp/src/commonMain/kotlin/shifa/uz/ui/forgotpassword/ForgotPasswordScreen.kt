@@ -145,7 +145,7 @@ internal fun ForgotPasswordContent(
                     transformation,
                     eye,
                 )
-                if (state.password.isNotEmpty()) PasswordChecklist(state.password)
+                PasswordChecklist(state.password)
                 Field(
                     state.confirmPassword,
                     onConfirmPasswordChange,

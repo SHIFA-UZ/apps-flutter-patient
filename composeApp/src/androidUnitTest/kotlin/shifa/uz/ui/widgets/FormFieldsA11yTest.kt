@@ -1,6 +1,7 @@
 package shifa.uz.ui.widgets
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import com.google.common.truth.Truth.assertThat
 import kotlinx.datetime.LocalDate
@@ -8,8 +9,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import shifa.uz.ui.register.PasswordChecklist
 
-// UIT B106, B114, B117, B118, B119: the form widgets as Back and screen readers see them.
+// UIT B106, B114, B117, B118, B119, B120: the form widgets as Back and screen readers see them.
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
 class FormFieldsA11yTest {
@@ -75,5 +77,29 @@ class FormFieldsA11yTest {
                 }
             }
         assertThat(toggles).containsExactly("Share usage data" to ToggleableState.On)
+    }
+
+    @Test
+    fun `the password checklist waits for input, then says which rules are met`() {
+        val empty = composeInActivity({ PasswordChecklist("") }) { it.semanticsNodes().size }
+        assertThat(empty).isEqualTo(1) // the root alone
+
+        val states =
+            composeInActivity({ PasswordChecklist("abc") }) { activity ->
+                activity.semanticsNodes().mapNotNull { node ->
+                    node.config.getOrNull(SemanticsProperties.StateDescription)?.let {
+                        node.config[SemanticsProperties.Text].joinToString() to it
+                    }
+                }
+            }
+        assertThat(states)
+            .containsExactly(
+                "At least 8 characters" to "Not met",
+                "One uppercase letter" to "Not met",
+                "One lowercase letter" to "Met",
+                "One number" to "Not met",
+                "One special character (!@#$%^&* etc.)" to "Not met",
+                "At most 128 characters" to "Met",
+            ).inOrder()
     }
 }

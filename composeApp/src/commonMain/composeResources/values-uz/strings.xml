@@ -596,7 +596,9 @@
     <string name="passwordRequirementDigit">Kamida bitta raqam</string>
     <string name="passwordRequirementLowercase">Kamida bitta kichik harf</string>
     <string name="passwordRequirementMaxLength">128 belgidan oshmasligi kerak</string>
+    <string name="passwordRequirementMet">Bajarildi</string>
     <string name="passwordRequirementMinLength">Kamida 8 belgi</string>
+    <string name="passwordRequirementNotMet">Bajarilmadi</string>
     <string name="passwordRequirementSpecialChar">Kamida bitta maxsus belgi (!@#$%^&amp;* va hokazo)</string>
     <string name="passwordRequirementUppercase">Kamida bitta bosh harf</string>
     <string name="passwordResetSuccess">Parol muvaffaqiyatli tiklandi.</string>

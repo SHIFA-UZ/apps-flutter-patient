@@ -58,6 +58,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -102,6 +104,7 @@ import shifa.composeapp.generated.resources.ic_check_12
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_eye_off_20
 import shifa.composeapp.generated.resources.ic_upload_22
+import shifa.composeapp.generated.resources.ic_x_12
 import shifa.composeapp.generated.resources.img_login_hero
 import shifa.composeapp.generated.resources.img_logo
 import shifa.composeapp.generated.resources.invalidEmail
@@ -111,6 +114,8 @@ import shifa.composeapp.generated.resources.ok
 import shifa.composeapp.generated.resources.otpSentToEmail
 import shifa.composeapp.generated.resources.otpSentToPhone
 import shifa.composeapp.generated.resources.password
+import shifa.composeapp.generated.resources.passwordRequirementMet
+import shifa.composeapp.generated.resources.passwordRequirementNotMet
 import shifa.composeapp.generated.resources.phoneNumber
 import shifa.composeapp.generated.resources.profileImage
 import shifa.composeapp.generated.resources.resendCode
@@ -269,7 +274,7 @@ internal fun CreateAccountContent(
             passwordTransformation,
             eye,
         )
-        if (state.password.isNotEmpty()) PasswordChecklist(state.password)
+        PasswordChecklist(state.password)
         Field(
             state.confirmPassword,
             onConfirmPasswordChange,
@@ -551,18 +556,22 @@ internal fun PasswordEye(
     tint = ShifaColors.Icon.Secondary,
 )
 
-// 05 §3.3: shown once the password is non-empty. No Figma component.
+// 05 §3.3: shown once the password is non-empty, a tick or a cross per rule, MaxLength last. No Figma component.
 @Composable
 internal fun PasswordChecklist(password: String) {
+    if (password.isEmpty()) return
+    val met = stringResource(Res.string.passwordRequirementMet)
+    val notMet = stringResource(Res.string.passwordRequirementNotMet)
     Column(Modifier.fillMaxWidth().padding(horizontal = ShifaSpacing.Inset.Sm)) {
-        PasswordRule.entries.forEach { rule ->
+        (PasswordRule.entries - PasswordRule.MaxLength + PasswordRule.MaxLength).forEach { rule ->
             val passes = rule.passes(password)
             Row(
+                Modifier.semantics(mergeDescendants = true) { stateDescription = if (passes) met else notMet },
                 horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painterResource(Res.drawable.ic_check_12),
+                    painterResource(if (passes) Res.drawable.ic_check_12 else Res.drawable.ic_x_12),
                     null,
                     tint = if (passes) ShifaColors.Icon.Brand else ShifaColors.Icon.Disabled,
                 )

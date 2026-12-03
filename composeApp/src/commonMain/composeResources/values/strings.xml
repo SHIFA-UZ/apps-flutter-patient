@@ -596,7 +596,9 @@
     <string name="passwordRequirementDigit">One number</string>
     <string name="passwordRequirementLowercase">One lowercase letter</string>
     <string name="passwordRequirementMaxLength">At most 128 characters</string>
+    <string name="passwordRequirementMet">Met</string>
     <string name="passwordRequirementMinLength">At least 8 characters</string>
+    <string name="passwordRequirementNotMet">Not met</string>
     <string name="passwordRequirementSpecialChar">One special character (!@#$%^&amp;* etc.)</string>
     <string name="passwordRequirementUppercase">One uppercase letter</string>
     <string name="passwordResetSuccess">Password reset successfully.</string>
