@@ -148,7 +148,6 @@ class AuthRepositoryTest {
             val response = classToTest.checkIdentifier("+998901234567", null).getOrThrow()
 
             assertThat(response.type).isEqualTo("doctor")
-            assertThat(response.firstName).isEqualTo("Aziz")
             assertThat(request.url.encodedPath).isEqualTo("/api/auth/check-identifier")
             assertThat(requestJson).isEqualTo(Json.parseToJsonElement("""{"phone":"+998901234567"}"""))
         }

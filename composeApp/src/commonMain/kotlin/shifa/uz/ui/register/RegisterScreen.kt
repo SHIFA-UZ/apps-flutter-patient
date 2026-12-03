@@ -748,10 +748,10 @@ internal fun RegisterDialogContent(
         ) {
             ShifaPrimaryButton(stringResource(Res.string.ok), onDismiss, Modifier.fillMaxWidth())
         }
-    is RegisterDialog.ExistingDoctor ->
+    RegisterDialog.ExistingDoctor ->
         MessagePopUp(
             stringResource(Res.string.existingDoctorTitle),
-            stringResource(Res.string.existingDoctorMessage, dialog.name),
+            stringResource(Res.string.existingDoctorMessage),
             onDismiss,
         ) {
             ShifaPrimaryButton(

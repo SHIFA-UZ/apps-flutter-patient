@@ -203,11 +203,11 @@ class RegisterViewModelTest {
     fun `an existing doctor goes straight to the email code and links a patient account`() =
         runTest {
             wheneverBlocking { auth.checkIdentifier(anyOrNull(), anyOrNull()) } doReturn
-                Result.success(CheckIdentifierResponse("doctor", "Aziz", "Karimov"))
+                Result.success(CheckIdentifierResponse("doctor"))
             fillAccount(email = "doc@shifa.uz")
             classToTest.next()
             advanceUntilIdle()
-            assertThat(state.dialog).isEqualTo(RegisterDialog.ExistingDoctor("Aziz Karimov"))
+            assertThat(state.dialog).isEqualTo(RegisterDialog.ExistingDoctor)
 
             classToTest.onCreatePatientAccount()
             runCurrent()

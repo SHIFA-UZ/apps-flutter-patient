@@ -96,7 +96,6 @@ private val MESSAGES: Map<String, StringResource> =
         "Current password is incorrect" to Res.string.errorCurrentPasswordIncorrect,
         INVALID_CREDENTIALS to Res.string.errorInvalidCredentials,
         "Account is locked" to Res.string.errorAccountLocked,
-        "Invalid credentials - password mismatch" to Res.string.errorInvalidCredentialsPasswordMismatch,
         "You need to create a patient account first. Use Create Account in the patient app and link your " +
             "doctor account." to
             Res.string.errorCreatePatientAccountFirst,

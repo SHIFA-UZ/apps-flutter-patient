@@ -493,7 +493,6 @@ Username is required
 Password is required
 Invalid credentials
 Account is locked
-Invalid credentials - password mismatch
 You need to create a patient account first. Use Create Account in the patient app and link your doctor account.
 Phone verification not configured
 Invalid or expired phone verification
@@ -621,7 +620,6 @@ Steps:
 | Password is required | errorPasswordRequired |
 | Invalid credentials | errorInvalidCredentials |
 | Account is locked | errorAccountLocked |
-| Invalid credentials - password mismatch | errorInvalidCredentialsPasswordMismatch |
 | You need to create a patient account first. Use Create Account in the patient app and link your doctor account. | errorCreatePatientAccountFirst |
 | Phone verification not configured | errorPhoneVerificationNotConfigured |
 | Invalid or expired phone verification | errorInvalidOrExpiredPhoneVerification |

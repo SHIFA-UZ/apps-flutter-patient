@@ -96,6 +96,6 @@ internal fun RegisterCountryTrayPreview() =
 internal fun RegisterDialogsPreview() =
     Gallery(background = ShifaColors.Bg.Canvas) {
         RegisterDialogContent(RegisterDialog.ExistingPatient, "", false, {}, {}, {}, {})
-        RegisterDialogContent(RegisterDialog.ExistingDoctor("Aziz Karimov"), "", false, {}, {}, {}, {})
+        RegisterDialogContent(RegisterDialog.ExistingDoctor, "", false, {}, {}, {}, {})
         RegisterDialogContent(RegisterDialog.EmailFallback, "ali@", true, {}, {}, {}, {})
     }

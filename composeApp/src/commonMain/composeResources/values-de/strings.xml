@@ -335,8 +335,7 @@
     <string name="errorFailedToSendSmsCode">SMS-Code konnte nicht gesendet werden</string>
     <string name="errorFailedToSendVerificationCode">Bestätigungscode konnte nicht gesendet werden</string>
     <string name="errorFirebaseVerificationNotConfigured">Firebase-Verifizierung nicht konfiguriert</string>
-    <string name="errorInvalidCredentials">Kein Konto mit dieser Telefonnummer oder E-Mail gefunden. Prüfen Sie Ihre Eingabe oder erstellen Sie ein Konto.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Falsches Passwort. Bitte erneut versuchen oder Passwort zurücksetzen.</string>
+    <string name="errorInvalidCredentials">Telefonnummer, E-Mail oder Passwort ist falsch. Bitte erneut versuchen oder Passwort zurücksetzen.</string>
     <string name="errorInvalidKey">Ungültiger Schlüssel</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Ungültiger oder abgelaufener E-Mail-Bestätigungscode</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Ungültige oder abgelaufene Telefonverifizierung</string>
@@ -396,7 +395,7 @@
     <string name="errorVideoCallPaymentRequired">Vor dem Beitritt zu dieser Videosprechstunde ist eine Zahlung erforderlich.</string>
     <string name="errorYourAccountHasBeenBlocked">Ihr Konto wurde gesperrt</string>
     <string name="exampleValue">z. B. 120/80</string>
-    <string name="existingDoctorMessage">Sie haben bereits ein Arztkonto für %1$s. Bestätigen Sie unten, um Ihr Patientenkonto zu erstellen.</string>
+    <string name="existingDoctorMessage">Diese Telefonnummer oder E-Mail gehört bereits zu einem Arztkonto. Bestätigen Sie unten, um Ihr Patientenkonto zu erstellen.</string>
     <string name="existingDoctorTitle">Bestehendes Arztkonto gefunden</string>
     <string name="existingPatientMessage">Ein Konto mit dieser E-Mail-Adresse oder Telefonnummer existiert bereits. Melden Sie sich über „Passwort vergessen“ an oder geben Sie eine andere E-Mail-Adresse und Telefonnummer ein.</string>
     <string name="failedToBookAppointment">Termin konnte nicht gebucht werden</string>

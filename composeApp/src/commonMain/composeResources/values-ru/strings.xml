@@ -335,8 +335,7 @@
     <string name="errorFailedToSendSmsCode">Не удалось отправить SMS-код</string>
     <string name="errorFailedToSendVerificationCode">Не удалось отправить код подтверждения</string>
     <string name="errorFirebaseVerificationNotConfigured">Верификация Firebase не настроена</string>
-    <string name="errorInvalidCredentials">Аккаунт с этим номером телефона или email не найден. Проверьте данные или создайте аккаунт.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Неверный пароль. Попробуйте ещё раз или сбросьте пароль.</string>
+    <string name="errorInvalidCredentials">Неверный номер телефона, email или пароль. Попробуйте ещё раз или сбросьте пароль.</string>
     <string name="errorInvalidKey">Неверный ключ</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Неверный или просроченный код подтверждения email</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Неверная или просроченная проверка телефона</string>
@@ -396,7 +395,7 @@
     <string name="errorVideoCallPaymentRequired">Чтобы присоединиться к видеоконсультации, необходима оплата.</string>
     <string name="errorYourAccountHasBeenBlocked">Ваш аккаунт заблокирован</string>
     <string name="exampleValue">напр., 120/80</string>
-    <string name="existingDoctorMessage">У вас уже есть аккаунт врача для %1$s. Подтвердите ниже, чтобы создать аккаунт пациента.</string>
+    <string name="existingDoctorMessage">Этот номер телефона или email уже привязан к аккаунту врача. Подтвердите ниже, чтобы создать аккаунт пациента.</string>
     <string name="existingDoctorTitle">Найден аккаунт врача</string>
     <string name="existingPatientMessage">Аккаунт с этим email или телефоном уже существует. Используйте «Забыли пароль» для входа или укажите другие данные.</string>
     <string name="failedToBookAppointment">Не удалось записаться</string>

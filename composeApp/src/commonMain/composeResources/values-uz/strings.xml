@@ -335,8 +335,7 @@
     <string name="errorFailedToSendSmsCode">SMS kodi yuborilmadi</string>
     <string name="errorFailedToSendVerificationCode">Tasdiqlash kodi yuborilmadi</string>
     <string name="errorFirebaseVerificationNotConfigured">Firebase tasdiqlash sozlanmagan</string>
-    <string name="errorInvalidCredentials">Bu telefon raqami yoki email bilan hisob topilmadi. Ma'lumotlarni tekshiring yoki yangi hisob yarating.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Parol noto'g'ri. Qaytadan urinib ko'ring yoki parolni tiklang.</string>
+    <string name="errorInvalidCredentials">Telefon raqami, email yoki parol noto'g'ri. Qaytadan urinib ko'ring yoki parolni tiklang.</string>
     <string name="errorInvalidKey">Kalit noto'g'ri</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Email tasdiqlash kodi noto'g'ri yoki muddati tugagan</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Telefon tasdiqlash noto'g'ri yoki muddati tugagan</string>
@@ -396,7 +395,7 @@
     <string name="errorVideoCallPaymentRequired">Ushbu video konsultatsiyaga qo'shilishdan oldin to'lov talab qilinadi.</string>
     <string name="errorYourAccountHasBeenBlocked">Hisobingiz bloklangan</string>
     <string name="exampleValue">Masalan: 120/80</string>
-    <string name="existingDoctorMessage">%1$s uchun sizda allaqachon shifokor hisobi bor. Bemor hisobini yaratish uchun quyida tasdiqlang.</string>
+    <string name="existingDoctorMessage">Bu telefon raqami yoki email bilan shifokor hisobi allaqachon mavjud. Bemor hisobini yaratish uchun quyida tasdiqlang.</string>
     <string name="existingDoctorTitle">Mavjud shifokor hisobi topildi</string>
     <string name="existingPatientMessage">Ushbu email yoki telefon raqami bilan hisob mavjud. Kirish uchun Parolni unutdingizmi? dan foydalaning yoki boshqa email va telefon raqamini kiriting.</string>
     <string name="failedToBookAppointment">Uchrashuvni bron qilishda xatolik</string>

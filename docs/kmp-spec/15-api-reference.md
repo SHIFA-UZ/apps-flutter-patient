@@ -141,7 +141,6 @@ How each area extracts the message:
 - Known-safe backend strings pass through verbatim. These are the backend's exact strings, so the KMP client should match them:
   - `No account found`
   - `Invalid credentials`
-  - `Invalid credentials - password mismatch`
   - `You need to create a patient account first. Use Create Account in the patient app and link your doctor account.`
   - `Email already registered`
   - `Phone already registered`
@@ -386,7 +385,9 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   - `token` is required. Its absence throws `No token received from server`.
   - `forcePasswordReset` defaults to false. When true, the router forces `/reset-password` (A8).
 - **Errors**: go through the sanitizer (default `Login failed`).
-  - 401 → `Invalid credentials`.
+  - 401 → `Invalid credentials`. Since UIT B101 the backend answers a wrong password and an unknown phone or email
+    with the same 401 `Invalid credentials` (the `- password mismatch` variant is gone); `errorInvalidCredentials`
+    names neither.
   - 403 → the doctor-needs-patient-account message, if the backend sends it.
 - **Client behaviour**: failed attempts are counted locally by `LoginAttemptService`, which persists `login_failed_attempts` and `login_lockout_until_epoch_ms` in SharedPreferences. The lockout is client-side only.
 
@@ -394,6 +395,10 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Caller**: `features/auth/presentation/screens/create_account_screen.dart:394`.
 - **Req**: `{ "phone"?: "<trimmed>", "email"?: "<trimmed>" }`. At least one key is present.
 - **Res 200**: `{ "type": "doctor" | "patient" | "none", "firstName"?: string, "lastName"?: string }`.
+  - Since UIT B101 (backend 2026-12) the names are no longer the account holder's: `firstName` echoes the email (or
+    phone) typed for a `doctor`, `lastName` is null. The app reads `type` only; builds up to 1.2.8 print `firstName`
+    in the existing-doctor dialog.
+  - The backend allows 6 lookups a minute per IP (429 `RATE_LIMITED` past that).
   - A missing `type` is treated as `none`.
   - A null body is treated as `none`.
 - **404**: treated as `{type:"none"}`. Other errors are sanitized.
@@ -407,7 +412,8 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 
 #### A3 `POST /auth/check-existing-doctor` (DEAD)
 - **Req**: `{ phone?, email? }`.
-- **Res**: `{ firstName, lastName }`. A 404, `{exists:false}` or `{found:false}` means not found.
+- **Res**: `{ firstName, lastName }`. A 404, `{exists:false}` or `{found:false}` means not found. Since UIT B101
+  `firstName` echoes the typed email or phone and `lastName` is empty.
 
 #### A4 `POST /auth/send-email-otp`
 - **Callers**:

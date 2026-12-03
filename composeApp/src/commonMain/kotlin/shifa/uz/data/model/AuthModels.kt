@@ -21,12 +21,10 @@ data class CheckIdentifierRequest(
     val email: String? = null,
 )
 
-/** A2. A missing type means no account. */
+/** A2. A missing type means no account. The name fields the backend still sends are not read (UIT B101). */
 @Serializable
 data class CheckIdentifierResponse(
     val type: String = "none",
-    val firstName: String? = null,
-    val lastName: String? = null,
 )
 
 @Serializable
