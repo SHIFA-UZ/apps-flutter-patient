@@ -420,6 +420,7 @@ internal fun CodeEntry(
     onResend: () -> Unit,
     onDone: () -> Unit,
     expiresInSeconds: Int? = null,
+    hint: String? = null,
 ) {
     Text(
         message,
@@ -453,6 +454,15 @@ internal fun CodeEntry(
         onResend,
         enabled = canResend,
     )
+    hint?.let {
+        Text(
+            it,
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+            color = ShifaColors.Text.Secondary,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 // 05 §7: m:ss.

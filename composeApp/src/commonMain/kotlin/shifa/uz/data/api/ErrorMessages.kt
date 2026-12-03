@@ -95,6 +95,8 @@ private val MESSAGES: Map<String, StringResource> =
         // A8, a 400.
         "Current password is incorrect" to Res.string.errorCurrentPasswordIncorrect,
         INVALID_CREDENTIALS to Res.string.errorInvalidCredentials,
+        // UIT B101: the backend's answer to every failed sign-in, an unknown account or a wrong password alike.
+        "Invalid credentials - password mismatch" to Res.string.errorInvalidCredentials,
         "Account is locked" to Res.string.errorAccountLocked,
         "You need to create a patient account first. Use Create Account in the patient app and link your " +
             "doctor account." to
@@ -122,8 +124,6 @@ private val MESSAGES: Map<String, StringResource> =
         FAILED_TO_CREATE_PATIENT_ACCOUNT to Res.string.errorFailedToCreatePatientAccount,
         COULD_NOT_SEND_VERIFICATION_CODE to Res.string.errorFailedToSendVerificationCode,
         FAILED_TO_RESET_PASSWORD to Res.string.errorFailedToResetPassword,
-        // A9. Flutter translated it but its sanitizer dropped it (05 §4.2).
-        "No email address on file. Please contact support." to Res.string.errorNoEmailOnFileContactSupport,
         FAILED_TO_UPLOAD_PHOTO to Res.string.failedToUploadPhoto,
         FAILED_TO_UPDATE_PROFILE to Res.string.failedToUpdateProfile,
         FAILED_TO_CHANGE_PASSWORD to Res.string.errorFailedToChangePassword,

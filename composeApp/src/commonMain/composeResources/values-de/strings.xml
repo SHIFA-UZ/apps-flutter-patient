@@ -113,6 +113,8 @@
     <string name="clinicAddress">Adresse der Praxis</string>
     <string name="close">Schließen</string>
     <string name="codeExpiresIn">Code läuft ab in %1$s</string>
+    <string name="codeNotReceivedEmail">Keinen Code erhalten? Prüfen Sie die eingegebene E-Mail.</string>
+    <string name="codeNotReceivedPhone">Keinen Code erhalten? Prüfen Sie die eingegebene Telefonnummer.</string>
     <string name="codeSentAgain">Bestätigungscode erneut gesendet</string>
     <string name="comingSoon">Demnächst</string>
     <string name="comment">Kommentar</string>
@@ -355,7 +357,6 @@
     <string name="errorNoAccountFound">Konto nicht gefunden</string>
     <string name="errorNoAdminAccountFound">Admin-Konto nicht gefunden</string>
     <string name="errorNoDoctorAccountFound">Arztkonto nicht gefunden</string>
-    <string name="errorNoEmailOnFileContactSupport">Keine E-Mail-Adresse hinterlegt. Bitte kontaktieren Sie den Support.</string>
     <string name="errorNoPatientAccountFound">Patientenkonto nicht gefunden</string>
     <string name="errorNoTokenReceived">Kein Token erhalten</string>
     <string name="errorNoTokenReceivedFromServer">Kein Token vom Server erhalten</string>

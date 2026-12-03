@@ -20,6 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.codeNotReceivedEmail
+import shifa.composeapp.generated.resources.codeNotReceivedPhone
 import shifa.composeapp.generated.resources.confirmPassword
 import shifa.composeapp.generated.resources.emailOrPhone
 import shifa.composeapp.generated.resources.enterNewPassword
@@ -130,6 +132,11 @@ internal fun ForgotPasswordContent(
                     onResend = onResend,
                     onDone = onNext,
                     expiresInSeconds = state.expiresInSeconds,
+                    // UIT B101: the backend answers an email or number without an account like any other.
+                    hint =
+                        stringResource(
+                            if (state.isEmail) Res.string.codeNotReceivedEmail else Res.string.codeNotReceivedPhone,
+                        ),
                 )
             ForgotPasswordStep.NewPassword -> {
                 Intro(stringResource(Res.string.enterNewPassword))

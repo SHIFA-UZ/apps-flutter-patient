@@ -113,6 +113,8 @@
     <string name="clinicAddress">Klinika manzili</string>
     <string name="close">Yopish</string>
     <string name="codeExpiresIn">Kod %1$s da tugaydi</string>
+    <string name="codeNotReceivedEmail">Kod kelmadimi? Kiritilgan emailni tekshiring.</string>
+    <string name="codeNotReceivedPhone">Kod kelmadimi? Kiritilgan telefon raqamini tekshiring.</string>
     <string name="codeSentAgain">Tasdiqlash kodi qayta yuborildi</string>
     <string name="comingSoon">Tez orada</string>
     <string name="comment">Izoh</string>
@@ -355,7 +357,6 @@
     <string name="errorNoAccountFound">Hisob topilmadi</string>
     <string name="errorNoAdminAccountFound">Admin hisobi topilmadi</string>
     <string name="errorNoDoctorAccountFound">Shifokor hisobi topilmadi</string>
-    <string name="errorNoEmailOnFileContactSupport">Hisobda email manzil yo'q. Iltimos, qo'llab-quvvatlash xizmatiga murojaat qiling.</string>
     <string name="errorNoPatientAccountFound">Bemor hisobi topilmadi</string>
     <string name="errorNoTokenReceived">Token olinmadi</string>
     <string name="errorNoTokenReceivedFromServer">Serverdan token olinmadi</string>

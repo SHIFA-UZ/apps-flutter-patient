@@ -113,6 +113,8 @@
     <string name="clinicAddress">Адрес клиники</string>
     <string name="close">Закрыть</string>
     <string name="codeExpiresIn">Код истекает через %1$s</string>
+    <string name="codeNotReceivedEmail">Не пришёл код? Проверьте введённый email.</string>
+    <string name="codeNotReceivedPhone">Не пришёл код? Проверьте введённый номер телефона.</string>
     <string name="codeSentAgain">Код подтверждения отправлен снова</string>
     <string name="comingSoon">Скоро</string>
     <string name="comment">Комментарий</string>
@@ -355,7 +357,6 @@
     <string name="errorNoAccountFound">Аккаунт не найден</string>
     <string name="errorNoAdminAccountFound">Аккаунт администратора не найден</string>
     <string name="errorNoDoctorAccountFound">Аккаунт врача не найден</string>
-    <string name="errorNoEmailOnFileContactSupport">Email не указан в аккаунте. Обратитесь в поддержку.</string>
     <string name="errorNoPatientAccountFound">Аккаунт пациента не найден</string>
     <string name="errorNoTokenReceived">Токен не получен</string>
     <string name="errorNoTokenReceivedFromServer">Токен от сервера не получен</string>

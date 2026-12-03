@@ -115,6 +115,23 @@ class ForgotPasswordViewModelTest {
         }
 
     @Test
+    fun `any identifier reaches the code screen, whose hint names what was typed (UIT B101)`() =
+        runTest {
+            // The backend answers an identifier without an account like any other: the app can't tell them apart.
+            reachCode("nobody@shifa.uz")
+            assertThat(state.step).isEqualTo(ForgotPasswordStep.Code)
+            assertThat(state.error).isNull()
+            assertThat(state.isEmail).isTrue() // "Check the email you entered"
+
+            classToTest.back()
+            wheneverBlocking { auth.sendForgotPasswordOtp(any()) } doReturn Result.success(OtpChannel.Sms)
+            reachCode("90 000 00 00")
+            assertThat(state.step).isEqualTo(ForgotPasswordStep.Code)
+            assertThat(state.channel).isEqualTo(OtpChannel.Sms)
+            assertThat(state.isEmail).isFalse() // "Check the phone number you entered"
+        }
+
+    @Test
     fun `the code screen counts down and resend waits a minute`() =
         runTest {
             reachCode()

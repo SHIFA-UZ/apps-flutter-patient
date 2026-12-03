@@ -493,6 +493,7 @@ Username is required
 Password is required
 Invalid credentials
 Account is locked
+Invalid credentials - password mismatch
 You need to create a patient account first. Use Create Account in the patient app and link your doctor account.
 Phone verification not configured
 Invalid or expired phone verification
@@ -596,7 +597,6 @@ Steps:
 | Could not send verification SMS. Please try again later. | errorFailedToSendSmsCode |
 | Could not send verification email. Please try again later. | errorFailedToSendEmailCode |
 | Could not send verification code | errorFailedToSendVerificationCode |
-| No email address on file. Please contact support. | errorNoEmailOnFileContactSupport |
 | No account found | errorNoAccountFound |
 | No doctor account found | errorNoDoctorAccountFound |
 | No patient account found | errorNoPatientAccountFound |
@@ -619,6 +619,7 @@ Steps:
 | Username is required | errorUsernameRequired |
 | Password is required | errorPasswordRequired |
 | Invalid credentials | errorInvalidCredentials |
+| Invalid credentials - password mismatch | errorInvalidCredentials (UIT B101: every failed sign-in) |
 | Account is locked | errorAccountLocked |
 | You need to create a patient account first. Use Create Account in the patient app and link your doctor account. | errorCreatePatientAccountFirst |
 | Phone verification not configured | errorPhoneVerificationNotConfigured |

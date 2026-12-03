@@ -113,6 +113,8 @@
     <string name="clinicAddress">Clinic Address</string>
     <string name="close">Close</string>
     <string name="codeExpiresIn">Code expires in %1$s</string>
+    <string name="codeNotReceivedEmail">Didn't get a code? Check the email you entered.</string>
+    <string name="codeNotReceivedPhone">Didn't get a code? Check the phone number you entered.</string>
     <string name="codeSentAgain">Verification code sent again</string>
     <string name="comingSoon">Coming soon</string>
     <string name="comment">Comment</string>
@@ -355,7 +357,6 @@
     <string name="errorNoAccountFound">No account found</string>
     <string name="errorNoAdminAccountFound">No admin account found</string>
     <string name="errorNoDoctorAccountFound">No doctor account found</string>
-    <string name="errorNoEmailOnFileContactSupport">No email address on file. Please contact support.</string>
     <string name="errorNoPatientAccountFound">No patient account found</string>
     <string name="errorNoTokenReceived">No token received</string>
     <string name="errorNoTokenReceivedFromServer">No token received from server</string>
