@@ -13,7 +13,7 @@ class DatesTest {
     private val tashkent = TimeZone.of("Asia/Tashkent") // UTC+5
 
     private fun slot(at: String) =
-        formatSlot(Instant.parse(at), Instant.parse("2026-09-27T20:00:00Z"), "Today", "Tomorrow", tashkent)
+        formatSlot(Instant.parse(at), Instant.parse("2026-09-27T20:00:00Z"), "Today", "Tomorrow", tashkent, tashkent)
 
     @Test
     fun `slots are today, tomorrow or a date, in local time`() {
@@ -21,6 +21,17 @@ class DatesTest {
         assertThat(slot("2026-09-28T05:00:00Z")).isEqualTo("Today · 10:00")
         assertThat(slot("2026-09-28T20:00:00Z")).isEqualTo("Tomorrow · 01:00")
         assertThat(slot("2026-10-05T04:30:00Z")).isEqualTo("05.10 · 09:30")
+    }
+
+    @Test
+    fun `on a phone in another zone a slot names its date, not today`() {
+        // 22:12 on 2.12 in Berlin is 02:12 on 3.12 in Tashkent; the doctor's 09:00 that day is 05:00 in Berlin.
+        val berlin = TimeZone.of("Europe/Berlin")
+        val now = Instant.parse("2026-12-02T21:12:00Z")
+        val at = Instant.parse("2026-12-03T04:00:00Z")
+
+        assertThat(formatSlot(at, now, "Today", "Tomorrow", tashkent, berlin)).isEqualTo("03.12 · 09:00")
+        assertThat(formatSlot(at, now, "Today", "Tomorrow", tashkent, tashkent)).isEqualTo("Today · 09:00")
     }
 
     @Test

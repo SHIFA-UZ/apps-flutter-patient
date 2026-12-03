@@ -7,6 +7,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
@@ -59,7 +60,8 @@ fun formatDay(
 
 /**
  * 07 next-slot text: "{today} · HH:mm", "{tomorrow} · HH:mm", else "dd.MM · HH:mm". Flutter showed only a
- * weekday there, which can't tell this week from next (07 quirk 18).
+ * weekday there, which can't tell this week from next (07 quirk 18). In [zone]; on a [phone] whose offset differs, the
+ * date is always written out: "today" in the doctor's zone can be tomorrow on the phone.
  */
 fun formatSlot(
     at: Instant,
@@ -67,9 +69,10 @@ fun formatSlot(
     today: String,
     tomorrow: String,
     zone: TimeZone = TimeZone.currentSystemDefault(),
+    phone: TimeZone = TimeZone.currentSystemDefault(),
 ): String {
     val local = at.toLocalDateTime(zone)
-    val days = now.toLocalDateTime(zone).date.daysUntil(local.date)
+    val days = now.toLocalDateTime(zone).date.daysUntil(local.date).takeIf { zone.offsetAt(at) == phone.offsetAt(at) }
     val day =
         when (days) {
             0 -> today
