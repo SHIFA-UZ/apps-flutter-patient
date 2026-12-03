@@ -171,7 +171,8 @@ internal fun PaymentContent(
         }
         ShifaPageElement(ShifaPageElementType.ActionTray, Modifier.navigationBarsPadding()) {
             if (failure == null) {
-                Banners(null, state.notice)
+                // Every notice here is a pending payment or a failed check, never a success.
+                Banners(null, state.notice, ShifaBannerType.Warning, noticeStays = true)
                 state.holdLeft?.takeIf { it > Duration.ZERO }?.let {
                     Text(
                         stringResource(Res.string.paymentSlotHeld, countdown(it)),

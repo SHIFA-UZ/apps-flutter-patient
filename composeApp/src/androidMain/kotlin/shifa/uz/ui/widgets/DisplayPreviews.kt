@@ -9,8 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.comingSoon
+import shifa.composeapp.generated.resources.copied
 import shifa.composeapp.generated.resources.ic_alert_circle_16
 import shifa.composeapp.generated.resources.ic_check_circle_16
+import shifa.composeapp.generated.resources.invalidEmail
+import shifa.composeapp.generated.resources.paymentStillPendingConfirmBooking
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaSpacing
@@ -77,6 +81,16 @@ internal fun BannerPreview() =
                 it,
             )
         }
+    }
+
+// UIT B112: a pending or unavailable notice is a warning with the info icon, not a green tick.
+@Preview
+@Composable
+internal fun NoticesPreview() =
+    Gallery {
+        Banners(Res.string.invalidEmail, Res.string.copied)
+        Banners(null, Res.string.comingSoon)
+        Banners(null, Res.string.paymentStillPendingConfirmBooking, noticeStays = true)
     }
 
 @Composable

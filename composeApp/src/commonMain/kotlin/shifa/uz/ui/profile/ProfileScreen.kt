@@ -51,7 +51,6 @@ import shifa.composeapp.generated.resources.deleteAccount
 import shifa.composeapp.generated.resources.deleteAccountWarning
 import shifa.composeapp.generated.resources.editProfile
 import shifa.composeapp.generated.resources.ic_camera_8
-import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.composeapp.generated.resources.ic_clock_16
 import shifa.composeapp.generated.resources.ic_globe_24
 import shifa.composeapp.generated.resources.ic_log_out_24
@@ -247,13 +246,9 @@ internal fun ProfileContent(
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
                         Banners(state.error)
                         if (state.isUploading) UploadingBanner()
-                        state.notice?.let {
+                        Banners(null, state.notice) {
                             val text = stringResource(it)
-                            ShifaBanner(
-                                if (it == Res.string.languageChanged) "$text ${state.language.displayName}" else text,
-                                Res.drawable.ic_check_circle_16,
-                                ShifaBannerType.Success,
-                            )
+                            if (it == Res.string.languageChanged) "$text ${state.language.displayName}" else text
                         }
                         ProfileCard(state.profile, onChangePhoto)
                         ShifaPrimaryButton(
