@@ -99,6 +99,7 @@ fun BookingsScreen(
         onRefresh = { viewModel.load(pulled = true) },
         onSearch = viewModel::search,
         onFilter = viewModel::filterBy,
+        onNoticeGone = viewModel::clearNotice,
         onNotifications = onNotifications,
         onAccount = onAccount,
         onAppointment = onAppointment,
@@ -126,6 +127,7 @@ internal fun BookingsContent(
     onAppointment: (Appointment) -> Unit = {},
     onDoctor: (Doctor) -> Unit = {},
     onList: (BookingsList) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface)) {
@@ -154,7 +156,7 @@ internal fun BookingsContent(
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
                 ShifaPageElement(ShifaPageElementType.Body) {
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md)) {
-                        Banners(state.error, state.notice)
+                        Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                         // A first load that failed leaves the page empty: Retry, as on Messages.
                         if (state.error != null && state.past == null && !state.isLoading) {
                             ShifaSecondaryButton(stringResource(Res.string.retry), onRefresh, Modifier.fillMaxWidth())

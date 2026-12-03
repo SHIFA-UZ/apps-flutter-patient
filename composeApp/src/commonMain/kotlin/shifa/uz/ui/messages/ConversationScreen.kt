@@ -146,6 +146,7 @@ fun ConversationScreen(
         onBack = onBack,
         onInput = viewModel::edit,
         onSend = viewModel::send,
+        onNoticeGone = viewModel::clearNotice,
         onMic = {
             when {
                 state.recording -> viewModel.sendVoice(recorder.stop())
@@ -184,6 +185,7 @@ internal fun ConversationContent(
     onPhoto: () -> Unit = {},
     onFile: () -> Unit = {},
     onOpenFile: (url: String, name: String?, type: MessageType) -> Unit = { _, _, _ -> },
+    onNoticeGone: () -> Unit = {},
     now: Instant = getCurrentInstant(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -192,7 +194,7 @@ internal fun ConversationContent(
             Column(
                 Modifier.padding(horizontal = ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-            ) { Banners(state.error, state.notice) }
+            ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
         }
         val months = stringArrayResource(Res.array.monthsShort)
         // Reversed, so it opens at the newest message (Flutter's opened at the oldest); Top keeps a short chat up.

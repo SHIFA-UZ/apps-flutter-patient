@@ -59,6 +59,9 @@ class ShifaAiViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     fun search(query: String) = update { copy(query = query) }
 
     fun edit(input: String) = update { copy(input = input) }

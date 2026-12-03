@@ -203,6 +203,7 @@ fun DocumentsScreen(
         onAccount = onAccount,
         onOpen = onOpen,
         onDelete = viewModel::delete,
+        onNoticeGone = viewModel::clearNotice,
         onUpload = { tray = true },
         contentPadding = contentPadding,
     )
@@ -248,6 +249,7 @@ internal fun DocumentsContent(
     onOpen: (PatientDocument) -> Unit = {},
     onDelete: (PatientDocument) -> Unit = {},
     onUpload: () -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val density = LocalDensity.current
@@ -296,7 +298,7 @@ internal fun DocumentsContent(
                         end = ShifaSpacing.Inset.Md,
                     ),
                     verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-                ) { Banners(state.error, state.notice) }
+                ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
             }
             PullToRefreshBox(state.isLoading && state.documents != null, onRefresh, Modifier.weight(1f)) {
                 // Ids may be blank or repeated, so items aren't keyed; key(document) keeps a swipe on its own card.

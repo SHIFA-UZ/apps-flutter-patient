@@ -167,6 +167,7 @@ fun ProfileScreen(
         onLogOut = { row("logout") { viewModel.showDialog(ProfileDialog.LogOut) } },
         onDeleteAccount = { row("delete_account") { viewModel.showDialog(ProfileDialog.DeleteAccount) } },
         onShareUsageData = viewModel::setShareUsageData,
+        onNoticeGone = viewModel::clearNotice,
     )
     state.dialog?.let {
         Dialog(viewModel::dismissDialog) {
@@ -251,6 +252,7 @@ internal fun ProfileContent(
     onDeleteAccount: () -> Unit,
     onDebug: (() -> Unit)? = null, // debug builds only
     onShareUsageData: (Boolean) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -262,7 +264,7 @@ internal fun ProfileContent(
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
                         Banners(state.error)
                         if (state.isUploading) UploadingBanner()
-                        Banners(null, state.notice) {
+                        Banners(null, state.notice, onNoticeGone = onNoticeGone) {
                             if (it == Res.string.languageChanged) {
                                 stringResource(it, state.language.displayName)
                             } else {

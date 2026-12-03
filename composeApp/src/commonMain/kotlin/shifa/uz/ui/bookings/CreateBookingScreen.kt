@@ -267,7 +267,7 @@ internal fun CreateBookingContent(
         }
         ShifaPageElement(ShifaPageElementType.ActionTray, Modifier.navigationBarsPadding()) {
             // Above the button, so a booking error stays in sight.
-            Banners(state.error.takeIf { state.methods == null }, state.notice, noticeStays = true)
+            Banners(state.error.takeIf { state.methods == null }, state.notice)
             ShifaPrimaryButton(
                 stringResource(if (state.isPayNow) Res.string.completePayment else Res.string.completeBooking),
                 onBook,

@@ -129,6 +129,7 @@ fun ShifaAiChatScreen(
             viewModel.showNotice(Res.string.copied)
         },
         onRegenerate = viewModel::regenerate,
+        onNoticeGone = viewModel::clearNotice,
         onShare = {
             viewModel.onReplyAction("share", it)
             share(it.content)
@@ -169,6 +170,7 @@ internal fun ShifaAiChatContent(
     onCopy: (CopilotMessage) -> Unit = {},
     onRegenerate: () -> Unit = {},
     onShare: (CopilotMessage) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     now: Instant = getCurrentInstant(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -177,7 +179,7 @@ internal fun ShifaAiChatContent(
             Column(
                 Modifier.padding(horizontal = ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-            ) { Banners(state.error, state.notice) }
+            ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
         }
         val months = stringArrayResource(Res.array.monthsShort)
         // Reversed, so the newest turn (and a streaming reply) stays in view; Top keeps a short chat at the top.

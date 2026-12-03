@@ -1,7 +1,14 @@
 package shifa.uz.ui.widgets
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalInspectionMode
 import com.google.common.truth.Truth.assertThat
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -28,31 +35,51 @@ class BannersTest {
     }
 
     @Test
-    fun `a success notice goes after a few seconds`() {
-        assertThat(noticeShownAfterWait(stays = false)).isFalse()
-    }
-
-    @Test
-    fun `a notice that stays is still shown`() {
-        assertThat(noticeShownAfterWait(stays = true)).isTrue()
-    }
-
-    // The timer runs on the real clock, so this waits it out, then lets the exit animation finish.
-    private fun noticeShownAfterWait(stays: Boolean): Boolean {
+    fun `a success notice goes after a few seconds, and the same notice set again shows again`() {
+        var notice by mutableStateOf<StringResource?>(Res.string.copied)
         var shown = false
-        return composeInActivity({
-            Banners(null, Res.string.copied, noticeStays = stays) {
-                DisposableEffect(Unit) {
-                    shown = true
-                    onDispose { shown = false }
-                }
-                "Copied"
+        composeInActivity({
+            // Not a preview, so the timer runs.
+            CompositionLocalProvider(LocalInspectionMode provides false) {
+                Banners(null, notice, onNoticeGone = { notice = null }) { shownWhile { shown = it } }
             }
         }) {
             assertThat(shown).isTrue()
-            Thread.sleep(NOTICE_MS + 500)
-            ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
-            shown
+            waitOutNotice()
+            assertThat(shown).isFalse()
+            assertThat(notice).isNull()
+
+            notice = Res.string.copied
+            ShadowLooper.idleMainLooper()
+            assertThat(shown).isTrue()
         }
+    }
+
+    @Test
+    fun `a pending notice stays`() {
+        var shown = false
+        composeInActivity({
+            CompositionLocalProvider(LocalInspectionMode provides false) {
+                Banners(null, Res.string.paymentStillPendingConfirmBooking) { shownWhile { shown = it } }
+            }
+        }) {
+            waitOutNotice()
+            assertThat(shown).isTrue()
+        }
+    }
+
+    // The timer runs on the real clock, so this waits it out, then lets the exit animation finish.
+    private fun waitOutNotice() {
+        Thread.sleep(NOTICE_MS + 500)
+        ShadowLooper.idleMainLooper(2, TimeUnit.SECONDS)
+    }
+
+    @Composable
+    private fun shownWhile(set: (Boolean) -> Unit): String {
+        DisposableEffect(Unit) {
+            set(true)
+            onDispose { set(false) }
+        }
+        return "Notice"
     }
 }

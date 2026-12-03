@@ -141,6 +141,7 @@ fun NotificationsScreen(
         viewModel::markAllRead,
         viewModel::open,
         viewModel::loadMore,
+        viewModel::clearNotice,
     )
     var checkingIn by remember { mutableStateOf<RemoteCareTask?>(null) }
     state.selected?.let {
@@ -195,6 +196,7 @@ internal fun NotificationsContent(
     onMarkAllRead: () -> Unit = {},
     onOpen: (AppNotification) -> Unit = {},
     onLoadMore: () -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     // The next page when the end is reached (or the list is shorter than the screen), one request at a time.
     val scroll = rememberScrollState()
@@ -238,7 +240,7 @@ internal fun NotificationsContent(
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Banners(state.error, state.notice)
+                Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                 val shown = state.shownIn(filter)
                 when {
                     shown == null && state.isLoading ->

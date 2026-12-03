@@ -51,6 +51,9 @@ class DocumentsViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     /** F1, on first open and pull to refresh. The list stays on screen meanwhile. */
     fun load() {
         if (_state.value.isLoading) return

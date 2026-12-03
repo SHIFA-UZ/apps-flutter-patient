@@ -59,6 +59,9 @@ class ProfileViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     /** Pull to refresh (events.md §12). */
     fun refresh() {
         analytics.track(AnalyticsEvent.ProfileRefreshed)

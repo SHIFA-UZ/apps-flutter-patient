@@ -58,6 +58,9 @@ class BookingsViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     /**
      * First open and pull to refresh: B2 (past + my doctors) and D1. The lists stay on screen meanwhile.
      * [warmFilters]: also fetch the other chips' lists; off for the reload after a booking change, which then
