@@ -327,4 +327,24 @@ class ShifaAiViewModelTest {
                 )
                 .inOrder()
         }
+
+    @Test
+    fun `a question left without a reply is asked again as it is`() =
+        runTest {
+            reply = Result.failure(ApiException.ServerError("x"))
+            classToTest.open("1")
+            classToTest.edit("And with ibuprofen?")
+            classToTest.send()
+            advanceUntilIdle()
+            assertThat(state.chat?.messages?.last()).isEqualTo(CopilotMessage(USER, "And with ibuprofen?", 1000))
+
+            reply = Result.success("Hello")
+            classToTest.regenerate()
+            advanceUntilIdle()
+
+            assertThat(asked.last().first).isEqualTo(asked.first().first)
+            assertThat(state.chat?.messages?.map { it.content })
+                .containsExactly("Can I take Paracetamol?", "Usually yes.", "And with ibuprofen?", "Hello")
+                .inOrder()
+        }
 }

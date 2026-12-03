@@ -42,7 +42,9 @@ import shifa.composeapp.generated.resources.copied
 import shifa.composeapp.generated.resources.delete
 import shifa.composeapp.generated.resources.deleteChatMessage
 import shifa.composeapp.generated.resources.deleteChatTitle
+import shifa.composeapp.generated.resources.ic_refresh_cw_16
 import shifa.composeapp.generated.resources.monthsShort
+import shifa.composeapp.generated.resources.regenerate
 import shifa.composeapp.generated.resources.shifaAiDisclaimer
 import shifa.composeapp.generated.resources.transcribing
 import shifa.uz.data.analytics.Analytics
@@ -54,6 +56,7 @@ import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.widgets.Banners
+import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaChatBar
 import shifa.uz.ui.widgets.ShifaChatBubble
 import shifa.uz.ui.widgets.ShifaChatBubbleType
@@ -203,11 +206,26 @@ internal fun ShifaAiChatContent(
             fun timeOf(message: CopilotMessage) =
                 message.sentAt?.let { formatSentTime(Instant.fromEpochMilliseconds(it), now, months) }
             itemsIndexed(messages.asReversed()) { i, it ->
+                // Regenerate only on the newest turn, once nothing is streaming (Figma 1673:14621).
+                val newest = i == 0 && !state.isSending && !state.rateLimited
                 if (it.isUser) {
-                    ShifaChatBubble(it.content, ShifaChatBubbleType.Sent, time = timeOf(it))
+                    // A question left without a reply (Back mid-stream, a failed stream) can be asked again.
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        ShifaChatBubble(it.content, ShifaChatBubbleType.Sent, time = timeOf(it))
+                        if (newest) {
+                            ShifaActionButton(
+                                onRegenerate,
+                                icon = Res.drawable.ic_refresh_cw_16,
+                                contentDescription = stringResource(Res.string.regenerate),
+                                secondary = true,
+                            )
+                        }
+                    }
                 } else {
-                    // Regenerate only on the newest reply, once nothing is streaming (Figma 1673:14621).
-                    val newest = i == 0 && !state.isSending && !state.rateLimited
                     ShifaChatReplyBubble(
                         it.content,
                         time = timeOf(it),
