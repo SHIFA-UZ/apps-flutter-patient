@@ -140,7 +140,6 @@ internal fun RescheduleContent(
                 onBack,
                 Modifier.fillMaxWidth(),
                 enabled = !state.isBooking,
-                destructive = true,
             )
         }
     }

@@ -44,7 +44,6 @@ import shifa.composeapp.generated.resources.appointmentLessThan24Hours
 import shifa.composeapp.generated.resources.appointmentNoShowMessage
 import shifa.composeapp.generated.resources.appointmentNoShowTitle
 import shifa.composeapp.generated.resources.areYouSureCancel
-import shifa.composeapp.generated.resources.cancel
 import shifa.composeapp.generated.resources.cancelAppointment
 import shifa.composeapp.generated.resources.cancelReasonDoctorUnavailable
 import shifa.composeapp.generated.resources.cancelReasonPatientRequest
@@ -286,7 +285,7 @@ internal fun AppointmentDetailsContent(
                     enabled = state.canReschedule,
                 )
                 ShifaSecondaryButton(
-                    stringResource(Res.string.cancel),
+                    stringResource(Res.string.cancelAppointment),
                     onCancel,
                     Modifier.fillMaxWidth(),
                     enabled = state.canCancel,

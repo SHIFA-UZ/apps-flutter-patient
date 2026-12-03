@@ -50,6 +50,7 @@ internal fun DeleteAccountContent(
     onConfirm,
     state.isDeleting,
     null,
+    destructive = true,
 ) {
     Banners(state.error, state.notice)
     CodeEntry(

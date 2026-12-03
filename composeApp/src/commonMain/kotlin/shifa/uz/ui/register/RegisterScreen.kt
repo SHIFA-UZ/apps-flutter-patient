@@ -466,6 +466,7 @@ internal fun RegisterPage(
     onAction: () -> Unit,
     isLoading: Boolean,
     page: Int?,
+    destructive: Boolean = false, // the action can't be undone (deleting the account)
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -486,7 +487,13 @@ internal fun RegisterPage(
         }
         ShifaPageElement(ShifaPageElementType.ActionTray) {
             page?.let { ShifaPager(count = 3, current = it, modifier = Modifier.align(Alignment.CenterHorizontally)) }
-            ShifaPrimaryButton(action, onAction, Modifier.fillMaxWidth(), loading = isLoading)
+            ShifaPrimaryButton(
+                action,
+                onAction,
+                Modifier.fillMaxWidth(),
+                loading = isLoading,
+                destructive = destructive,
+            )
         }
         Spacer(Modifier.height(ShifaDimens.LoginFooterHeight))
     }

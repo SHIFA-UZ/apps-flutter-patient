@@ -112,6 +112,7 @@ fun PaymentScreen(
                         if (viewModel.state.value.providerSaidPaid) onKeep() else onBack()
                     },
                     Modifier.fillMaxWidth(),
+                    destructive = true,
                 )
             }
         }
