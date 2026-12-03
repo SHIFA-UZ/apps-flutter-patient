@@ -24,13 +24,13 @@ class DatesTest {
     }
 
     @Test
-    fun `on a phone in another zone a slot names its date, not today`() {
+    fun `on a phone in another zone a slot names its date and the doctor zone, not today`() {
         // 22:12 on 2.12 in Berlin is 02:12 on 3.12 in Tashkent; the doctor's 09:00 that day is 05:00 in Berlin.
         val berlin = TimeZone.of("Europe/Berlin")
         val now = Instant.parse("2026-12-02T21:12:00Z")
         val at = Instant.parse("2026-12-03T04:00:00Z")
 
-        assertThat(formatSlot(at, now, "Today", "Tomorrow", tashkent, berlin)).isEqualTo("03.12 · 09:00")
+        assertThat(formatSlot(at, now, "Today", "Tomorrow", tashkent, berlin)).isEqualTo("03.12 · 09:00 · UTC+5")
         assertThat(formatSlot(at, now, "Today", "Tomorrow", tashkent, tashkent)).isEqualTo("Today · 09:00")
     }
 
