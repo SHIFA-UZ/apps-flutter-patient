@@ -29,7 +29,7 @@
 - Notification taps open the chat when the push or inbox item has a `chatId` (fixes 00 bug 10), else the Messages tab. The inbox tray's button is "Open chat".
 - Not built:
   - Figma's ⋮ (no API for it);
-  - read ticks, link detection;
-  - the unread badge (CHAT-06).
+  - read ticks, link detection.
+- Unread badge (CHAT-06, 2026-12-03): the Messages tab carries the notification-bubble with the sum of the chats' `unreadCount` (C1). The shell loads the chats when it starts, not when the tab opens, and reloads them on a push, on return after a minute and when a chat closes; no poll of the unread-count endpoint. The spec's header chat icon doesn't exist, since Messages is a tab.
 - A C3 echo or legacy item with a `type` keeps it; without one, a `.m4a` / `.aac` / `.mp3` / `.ogg` attachment is voice (08 §3.4 rendered it as a broken image), and a flat `duration` counts.
 - Not tried against the backend: sending, uploads and mark read (production data).

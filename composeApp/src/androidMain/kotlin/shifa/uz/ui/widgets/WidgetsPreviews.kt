@@ -2,6 +2,7 @@ package shifa.uz.ui.widgets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -255,6 +258,23 @@ internal fun PageHeaderPreview() =
 internal fun NavBarPreview() =
     Gallery(background = ShifaColors.Bg.Canvas) {
         ShifaTab.entries.forEach { ShifaNavBar(selected = it, onSelect = {}) }
+    }
+
+/** The Messages tab's unread badge, and a list scrolled under the bar: it must not show through the labels. */
+@Preview
+@Composable
+internal fun NavBarBadgePreview() =
+    Gallery(background = ShifaColors.Bg.Canvas) {
+        Box {
+            Text(
+                "Jasur Rakhimov General Practitioner (GP) 14:00, 4 Dec ".repeat(6),
+                Modifier.matchParentSize(),
+                style = MaterialTheme.typography.titleMedium,
+                color = ShifaColors.Text.Primary,
+            )
+            ShifaNavBar(selected = ShifaTab.Home, onSelect = {}, badges = mapOf(ShifaTab.Messages to 3))
+        }
+        ShifaNavBar(selected = ShifaTab.Messages, onSelect = {}, badges = mapOf(ShifaTab.Messages to 120))
     }
 
 private const val INFO =

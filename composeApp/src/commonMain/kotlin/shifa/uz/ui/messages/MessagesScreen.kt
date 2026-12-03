@@ -77,7 +77,6 @@ fun MessagesScreen(
     val open by rememberUpdatedState(onOpen)
     val signedOut by rememberUpdatedState(onSignedOut)
     LaunchedEffect(viewModel) {
-        if (viewModel.state.value.conversations == null) viewModel.load()
         launch { viewModel.open.collect { open(it) } }
         viewModel.signedOut.collect { signedOut() }
     }

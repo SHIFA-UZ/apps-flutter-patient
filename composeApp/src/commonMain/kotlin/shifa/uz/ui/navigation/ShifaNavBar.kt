@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -46,6 +47,7 @@ import shifa.uz.ui.theme.ShifaShadow
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.ShifaNotificationBubble
 
 // Selected icons are drawn with a thicker stroke in Figma, hence two drawables per tab.
 enum class ShifaTab(
@@ -71,18 +73,22 @@ val ShifaTab.analyticsScreen: AnalyticsScreen
             ShifaTab.Messages -> AnalyticsScreen.Messages
         }
 
+/** [badges]: a tab's unread count, drawn as the notification-bubble on its icon and read out with its label. */
 @Composable
 fun ShifaNavBar(
     selected: ShifaTab,
     onSelect: (ShifaTab) -> Unit,
     modifier: Modifier = Modifier,
     tabs: List<ShifaTab> = ShifaTab.entries,
+    badges: Map<ShifaTab, Int> = emptyMap(),
 ) {
     Row(
         modifier
             .fillMaxWidth()
             .dropShadow(ShifaRadius.Full, ShifaShadow.NavBar)
-            .background(ShifaColors.Alpha.White70, ShifaRadius.Full)
+            // Figma's 70% white needs a backdrop blur the app doesn't have; without it the list under the bar showed
+            // through the labels, so it is 90%.
+            .background(ShifaColors.Alpha.White90, ShifaRadius.Full)
             .padding(horizontal = ShifaSpacing.Inset.Lg, vertical = ShifaSpacing.Inset.Md),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom,
@@ -103,12 +109,15 @@ fun ShifaNavBar(
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.padding(ShifaSize.S4)) {
-                    Icon(
-                        painterResource(if (isSelected) tab.selectedIcon else tab.icon),
-                        contentDescription = null,
-                        tint = if (isSelected) ShifaColors.Icon.Brand else ShifaColors.Icon.Primary,
-                    )
+                val count = badges[tab] ?: 0
+                BadgedBox(badge = { if (count > 0) ShifaNotificationBubble(count) }) {
+                    Box(Modifier.padding(ShifaSize.S4)) {
+                        Icon(
+                            painterResource(if (isSelected) tab.selectedIcon else tab.icon),
+                            contentDescription = null,
+                            tint = if (isSelected) ShifaColors.Icon.Brand else ShifaColors.Icon.Primary,
+                        )
+                    }
                 }
                 Text(
                     stringResource(tab.label),
