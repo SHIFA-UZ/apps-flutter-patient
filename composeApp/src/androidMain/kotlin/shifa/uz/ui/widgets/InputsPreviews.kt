@@ -69,6 +69,18 @@ internal fun DateFieldPreview() =
         ShifaDateField("Birth Date", LocalDate(1994, 9, 22), {}, Modifier.fillMaxWidth())
     }
 
+// UIT B123: the booking reason wraps up to three lines instead of scrolling sideways.
+@Preview
+@Composable
+internal fun InputFieldLinesPreview() =
+    Gallery {
+        val wide = Modifier.fillMaxWidth()
+        ShifaInputField("", {}, "Reason", wide, clearable = false, maxLines = 3)
+        ShifaInputField("Headaches", {}, "Reason", wide, clearable = false, maxLines = 3)
+        val long = "Recurring headaches and mild dizziness for two weeks, worse in the morning and after screen work."
+        ShifaInputField(long, {}, "Reason", wide, clearable = false, maxLines = 3)
+    }
+
 @Preview
 @Composable
 internal fun SwitchPreview() =

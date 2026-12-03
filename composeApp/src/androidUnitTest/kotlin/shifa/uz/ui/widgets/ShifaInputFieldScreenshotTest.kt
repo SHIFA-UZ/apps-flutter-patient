@@ -17,6 +17,11 @@ class ShifaInputFieldScreenshotTest {
     }
 
     @Test
+    fun `up to three lines`() {
+        captureRoboImage("screenshots/ShifaInputField_lines.png") { InputFieldLinesPreview() }
+    }
+
+    @Test
     fun `date field`() {
         captureRoboImage("screenshots/ShifaDateField_states.png") { DateFieldPreview() }
     }

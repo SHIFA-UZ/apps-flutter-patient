@@ -226,6 +226,7 @@ internal fun CreateBookingContent(
                     stringResource(Res.string.reason),
                     Modifier.fillMaxWidth(),
                     clearable = false,
+                    maxLines = 3, // 06 §3.1
                 )
             }
             ShifaSection(stringResource(Res.string.attachDocumentsOptional)) {
