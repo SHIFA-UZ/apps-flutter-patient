@@ -455,7 +455,7 @@
   "joinVideoCall": "Video qo'ng'iroqqa qo'shilish",
   "justNow": "Hozir",
   "language": "Til",
-  "languageChanged": "Til o'zgartirildi",
+  "languageChanged": "Til o'zgartirildi: {language}",
   "lastName": "Familiya",
   "latitude": "Kenglik",
   "leaveReview": "Sharh qoldirish",

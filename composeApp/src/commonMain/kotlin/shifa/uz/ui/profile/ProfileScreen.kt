@@ -247,8 +247,11 @@ internal fun ProfileContent(
                         Banners(state.error)
                         if (state.isUploading) UploadingBanner()
                         Banners(null, state.notice) {
-                            val text = stringResource(it)
-                            if (it == Res.string.languageChanged) "$text ${state.language.displayName}" else text
+                            if (it == Res.string.languageChanged) {
+                                stringResource(it, state.language.displayName)
+                            } else {
+                                stringResource(it)
+                            }
                         }
                         ProfileCard(state.profile, onChangePhoto)
                         ShifaPrimaryButton(

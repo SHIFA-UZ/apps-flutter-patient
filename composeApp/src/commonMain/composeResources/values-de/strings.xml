@@ -478,7 +478,7 @@
     <string name="joinVideoCall">Videoanruf beitreten</string>
     <string name="justNow">Gerade eben</string>
     <string name="language">Sprache</string>
-    <string name="languageChanged">Sprache geändert zu</string>
+    <string name="languageChanged">Sprache geändert: %1$s</string>
     <string name="lastName">Nachname</string>
     <string name="lastVisit">Letzter Besuch</string>
     <string name="latitude">Breitengrad</string>

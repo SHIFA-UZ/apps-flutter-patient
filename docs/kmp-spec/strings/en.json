@@ -454,7 +454,7 @@
   "joinVideoCall": "Join Video Call",
   "justNow": "Just now",
   "language": "Language",
-  "languageChanged": "Language changed to",
+  "languageChanged": "Language changed to {language}",
   "lastName": "Last name",
   "latitude": "Latitude",
   "leaveReview": "Leave a Review",

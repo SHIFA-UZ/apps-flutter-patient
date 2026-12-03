@@ -259,7 +259,7 @@
   "invalidVerificationCode": "Ungültiger oder abgelaufener Code",
   "joinVideoCall": "Videoanruf beitreten",
   "language": "Sprache",
-  "languageChanged": "Sprache geändert zu",
+  "languageChanged": "Sprache geändert: {language}",
   "leaveReview": "Bewertung abgeben",
   "loading": "Lädt...",
   "location": "Standort",

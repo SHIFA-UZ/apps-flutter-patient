@@ -478,7 +478,7 @@
     <string name="joinVideoCall">Video qo'ng'iroqqa qo'shilish</string>
     <string name="justNow">Hozir</string>
     <string name="language">Til</string>
-    <string name="languageChanged">Til o'zgartirildi</string>
+    <string name="languageChanged">Til o'zgartirildi: %1$s</string>
     <string name="lastName">Familiya</string>
     <string name="lastVisit">Oxirgi tashrif</string>
     <string name="latitude">Kenglik</string>

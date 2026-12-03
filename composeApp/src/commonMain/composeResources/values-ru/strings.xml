@@ -478,7 +478,7 @@
     <string name="joinVideoCall">Присоединиться к видеозвонку</string>
     <string name="justNow">Только что</string>
     <string name="language">Язык</string>
-    <string name="languageChanged">Язык изменен на</string>
+    <string name="languageChanged">Язык изменён: %1$s</string>
     <string name="lastName">Фамилия</string>
     <string name="lastVisit">Последний визит</string>
     <string name="latitude">Широта</string>

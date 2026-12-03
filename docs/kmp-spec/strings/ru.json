@@ -455,7 +455,7 @@
   "joinVideoCall": "Присоединиться к видеозвонку",
   "justNow": "Только что",
   "language": "Язык",
-  "languageChanged": "Язык изменен на",
+  "languageChanged": "Язык изменён: {language}",
   "lastName": "Фамилия",
   "latitude": "Широта",
   "leaveReview": "Оставить отзыв",
