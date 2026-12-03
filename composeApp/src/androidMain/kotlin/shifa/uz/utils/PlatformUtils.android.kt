@@ -5,6 +5,8 @@ import shifa.uz.BuildConfig
 
 actual val isDebugBuild: Boolean = BuildConfig.DEBUG
 
+actual val systemConfirmsCopy: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
 actual fun isAndroidEmulator(): Boolean {
     return Build.FINGERPRINT.contains("generic") ||
         Build.FINGERPRINT.contains("unknown") ||

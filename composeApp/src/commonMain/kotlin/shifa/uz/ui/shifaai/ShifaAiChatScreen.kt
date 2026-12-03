@@ -72,6 +72,7 @@ import shifa.uz.utils.getCurrentInstant
 import shifa.uz.utils.rememberMicPermission
 import shifa.uz.utils.rememberTextShare
 import shifa.uz.utils.rememberVoiceRecorder
+import shifa.uz.utils.systemConfirmsCopy
 
 /**
  * 09 (AI-01, AI-02): the open chat, over the tab shell. The mic records until the bar's stop is tapped (Figma
@@ -129,7 +130,8 @@ fun ShifaAiChatScreen(
         onCopy = {
             viewModel.onReplyAction("copy", it)
             clipboard.setText(AnnotatedString(it.content))
-            viewModel.showNotice(Res.string.copied)
+            // Android 13+ shows its own clipboard preview; two confirmations were one too many.
+            if (!systemConfirmsCopy) viewModel.showNotice(Res.string.copied)
         },
         onRegenerate = viewModel::regenerate,
         onNoticeGone = viewModel::clearNotice,
