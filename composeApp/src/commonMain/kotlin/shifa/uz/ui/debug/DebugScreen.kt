@@ -76,7 +76,7 @@ internal fun DebugContent(
                     ShifaSection(
                         "Development backend",
                         type = ShifaSectionType.CardOnColor,
-                        action = { ShifaSwitch(state.development, onDevelopmentChange) },
+                        action = { ShifaSwitch(state.development, onDevelopmentChange, "Development backend") },
                     ) {
                         Note(
                             "Every call goes to ${ApiConfig.DEV_BASE_URL.removeSuffix("/api/")} instead of " +
@@ -87,7 +87,7 @@ internal fun DebugContent(
                     ShifaSection(
                         "Demo data",
                         type = ShifaSectionType.CardOnColor,
-                        action = { ShifaSwitch(state.demo, onDemoChange) },
+                        action = { ShifaSwitch(state.demo, onDemoChange, "Demo data") },
                     ) {
                         Note(
                             "A fake backend: a video visit you can join now, a pending and an unpaid visit, " +

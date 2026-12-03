@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 import org.jetbrains.compose.resources.painterResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.ic_bar_chart_24
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_globe_24
 import shifa.composeapp.generated.resources.ic_plus_16
 import shifa.composeapp.generated.resources.ic_plus_18
 import shifa.composeapp.generated.resources.ic_plus_22
+import shifa.composeapp.generated.resources.ic_shield_24
 import shifa.composeapp.generated.resources.ic_trash_24
 import shifa.uz.ui.navigation.ShifaNavBar
 import shifa.uz.ui.navigation.ShifaTab
@@ -217,6 +219,26 @@ internal fun CardsPreview() =
         ShifaSettingsItem("Setting Page", {})
         ShifaSettingsItem("Language", {}, icon = Res.drawable.ic_globe_24)
         ShifaSettingsItem("Delete my Account", {}, icon = Res.drawable.ic_trash_24, destructive = true)
+    }
+
+// UIT B11: a task's own page shows the whole description; UIT B119: a switch row.
+@Preview
+@Composable
+internal fun TaskAndSwitchRowPreview() =
+    Gallery {
+        ShifaTaskCard(
+            "Blood pressure",
+            "Measure your blood pressure sitting, after 5 minutes of rest. Enter the upper (systolic) value.",
+            "Started 17.08.2026",
+            type = ShifaTaskType.Vitals,
+            tag = "Vital",
+            completed = 3,
+            total = 14,
+            descriptionMaxLines = Int.MAX_VALUE,
+        )
+        ShifaSettingsItem("Privacy", {}, icon = Res.drawable.ic_shield_24)
+        ShifaSettingsItem("Share usage data", {}, icon = Res.drawable.ic_bar_chart_24, checked = true)
+        ShifaSettingsItem("Share usage data", {}, icon = Res.drawable.ic_bar_chart_24, checked = false)
     }
 
 @Preview

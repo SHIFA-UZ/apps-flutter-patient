@@ -126,7 +126,15 @@ internal fun TasksContent(
                     state.isLoading,
                     Res.string.noTasksFound,
                     limit = Int.MAX_VALUE,
-                ) { TaskCard(it, now, { onTask(it) }, progress = tab == TasksTab.Open) }
+                ) {
+                    TaskCard(
+                        it,
+                        now,
+                        { onTask(it) },
+                        progress = tab == TasksTab.Open,
+                        descriptionMaxLines = Int.MAX_VALUE,
+                    )
+                }
             }
         }
     }

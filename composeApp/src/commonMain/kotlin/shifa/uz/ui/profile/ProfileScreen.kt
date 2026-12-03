@@ -50,6 +50,7 @@ import shifa.composeapp.generated.resources.delete
 import shifa.composeapp.generated.resources.deleteAccount
 import shifa.composeapp.generated.resources.deleteAccountWarning
 import shifa.composeapp.generated.resources.editProfile
+import shifa.composeapp.generated.resources.ic_bar_chart_24
 import shifa.composeapp.generated.resources.ic_camera_8
 import shifa.composeapp.generated.resources.ic_clock_16
 import shifa.composeapp.generated.resources.ic_globe_24
@@ -97,7 +98,6 @@ import shifa.uz.ui.widgets.ShifaSection
 import shifa.uz.ui.widgets.ShifaSectionType
 import shifa.uz.ui.widgets.ShifaSettingsItem
 import shifa.uz.ui.widgets.ShifaSubHeader
-import shifa.uz.ui.widgets.ShifaSwitch
 import shifa.uz.ui.widgets.TrackScreen
 import shifa.uz.utils.isDebugBuild
 import shifa.uz.utils.rememberImagePickerLauncher
@@ -281,8 +281,8 @@ internal fun ProfileContent(
                                 ShifaSettingsItem(
                                     stringResource(Res.string.shareUsageData),
                                     { onShareUsageData(!state.shareUsageData) },
-                                    icon = Res.drawable.ic_shield_24,
-                                    trailing = { ShifaSwitch(state.shareUsageData, onShareUsageData) },
+                                    icon = Res.drawable.ic_bar_chart_24,
+                                    checked = state.shareUsageData,
                                 )
                                 onDebug?.let { ShifaSettingsItem("Debug menu", it) }
                             }

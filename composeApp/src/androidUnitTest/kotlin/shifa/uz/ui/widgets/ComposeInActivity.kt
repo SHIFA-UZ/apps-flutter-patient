@@ -34,11 +34,14 @@ internal fun <T> composeInActivity(
     }
 }
 
-/** Content descriptions of every merged semantics node on screen. */
-internal fun ComponentActivity.contentDescriptions(): List<String> {
+/** Every merged semantics node on screen, as screen readers see them. */
+internal fun ComponentActivity.semanticsNodes(): List<SemanticsNode> {
     val compose = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ComposeView
     val root = (compose.getChildAt(0) as RootForTest).semanticsOwner.rootSemanticsNode
 
     fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.flatMap { it.all() }
-    return root.all().flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }
+    return root.all()
 }
+
+internal fun ComponentActivity.contentDescriptions() =
+    semanticsNodes().flatMap { it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() }

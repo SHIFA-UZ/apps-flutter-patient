@@ -107,7 +107,8 @@ enum class ShifaAppointmentStatus(
 
 /**
  * Figma past-appointment-card. Figma drops the [shadow] on a full-page list. [link]: a chevron instead of the status,
- * where the card leads to the visit (a document's From Appointment, 1921:23602).
+ * where the card leads to the visit (a document's From Appointment, 1921:23602). [statusLabel] names the status
+ * badge for screen readers ("Cancelled"): [status] is only its colour.
  */
 @Composable
 fun ShifaPastAppointmentCard(
@@ -117,6 +118,7 @@ fun ShifaPastAppointmentCard(
     modifier: Modifier = Modifier,
     avatarUrl: String? = null,
     status: ShifaAppointmentStatus = ShifaAppointmentStatus.Successful,
+    statusLabel: String? = null,
     video: Boolean = false,
     shadow: Boolean = true,
     link: Boolean = false,
@@ -129,7 +131,7 @@ fun ShifaPastAppointmentCard(
         if (link) {
             Icon(painterResource(Res.drawable.ic_chevron_right_16), null, tint = ShifaColors.Icon.Primary)
         } else {
-            Icon(painterResource(status.icon), status.name, tint = status.tint)
+            Icon(painterResource(status.icon), statusLabel, tint = status.tint)
         }
     }
 }
@@ -400,7 +402,10 @@ enum class ShifaTaskType(internal val icon: DrawableResource) {
     Medicine(Res.drawable.ic_target_16),
 }
 
-/** Figma display-card, types task (with progress bar, shown when [total] > 0) and task-compact. */
+/**
+ * Figma display-card, types task (with progress bar, shown when [total] > 0) and task-compact. The compact card
+ * cuts the description to one line; [descriptionMaxLines] lets a task's own page show all of it.
+ */
 @Composable
 fun ShifaTaskCard(
     title: String,
@@ -411,13 +416,15 @@ fun ShifaTaskCard(
     tag: String? = null,
     completed: Int = 0,
     total: Int = 0,
+    descriptionMaxLines: Int = 1,
     onClick: (() -> Unit)? = null,
 ) {
     CardChrome(modifier, onClick) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-            verticalAlignment = Alignment.CenterVertically,
+            // A long description keeps the icon by the title.
+            verticalAlignment = if (descriptionMaxLines == 1) Alignment.CenterVertically else Alignment.Top,
         ) {
             IconTile(type.icon, ShifaColors.Bg.InfoSubtle, ShifaColors.Icon.Info)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs)) {
@@ -425,7 +432,7 @@ fun ShifaTaskCard(
                     CardTitle(title, Modifier.weight(1f), style = ShifaTextStyles.profileName())
                     tag?.let { ShifaTag(it) }
                 }
-                if (description.isNotBlank()) CardBody(description)
+                if (description.isNotBlank()) CardBody(description, maxLines = descriptionMaxLines)
                 MetaRow(
                     Res.drawable.ic_calendar_12,
                     due,
@@ -488,7 +495,10 @@ fun ShifaReviewCard(
     }
 }
 
-/** Figma display-card, type settings: a plain row, no card chrome. [trailing] replaces the chevron (a switch). */
+/**
+ * Figma display-card, type settings: a plain row, no card chrome. [trailing] replaces the chevron. [checked]: a
+ * switch row, one "title, switch, on" target that calls [onClick] to toggle.
+ */
 @Composable
 fun ShifaSettingsItem(
     title: String,
@@ -496,17 +506,30 @@ fun ShifaSettingsItem(
     modifier: Modifier = Modifier,
     icon: DrawableResource? = null,
     destructive: Boolean = false,
+    checked: Boolean? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = ShifaSpacing.Inset.Xs),
+        modifier
+            .fillMaxWidth()
+            .then(
+                if (checked == null) {
+                    Modifier.clickable(onClick = onClick)
+                } else {
+                    Modifier.toggleable(checked, role = Role.Switch) { onClick() }
+                },
+            ).padding(vertical = ShifaSpacing.Inset.Xs),
         horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val tint = if (destructive) ShifaColors.Icon.Error else ShifaColors.Icon.Primary
         icon?.let { Icon(painterResource(it), null, tint = tint) }
         CardTitle(title, Modifier.weight(1f), if (destructive) ShifaColors.Text.Error else ShifaColors.Text.Primary)
-        if (trailing != null) trailing() else Chevron()
+        when {
+            trailing != null -> trailing()
+            checked != null -> ShifaSwitch(checked, onCheckedChange = null, label = null)
+            else -> Chevron()
+        }
     }
 }
 
@@ -669,12 +692,13 @@ internal fun CardBody(
     text: String,
     color: Color = ShifaColors.Text.Primary,
     style: TextStyle = MaterialTheme.typography.bodyMedium,
+    maxLines: Int = 1,
 ) = Text(
     text,
     Modifier.lineBox(style),
     style = style,
     color = color,
-    maxLines = 1,
+    maxLines = maxLines,
     overflow = TextOverflow.Ellipsis,
 )
 

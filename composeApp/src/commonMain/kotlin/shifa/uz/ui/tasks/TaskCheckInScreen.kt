@@ -191,7 +191,7 @@ internal fun TaskCheckInContent(
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
             ) {
                 Banners(state.error.takeIf { state.day == null }, state.notice)
-                TaskCard(state.shownTask, now, null, progress = true)
+                TaskCard(state.shownTask, now, null, progress = true, descriptionMaxLines = Int.MAX_VALUE)
                 val dates = monthGrid(state.month)
                 val first = state.firstMonth
                 val last = state.lastMonth
@@ -289,6 +289,7 @@ private fun DueCard(
     getCurrentInstant(),
     null,
     due = checkIn.scheduledTime?.take(5)?.let { stringResource(Res.string.dueAt, it) },
+    descriptionMaxLines = Int.MAX_VALUE,
 )
 
 /** The value by the task's input type, the comment, then Submit Entry (12 §3.2). */

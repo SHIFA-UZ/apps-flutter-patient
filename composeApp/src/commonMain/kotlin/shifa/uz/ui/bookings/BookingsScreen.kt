@@ -24,11 +24,16 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.bookings
+import shifa.composeapp.generated.resources.cancelled
+import shifa.composeapp.generated.resources.completed
+import shifa.composeapp.generated.resources.confirmed
+import shifa.composeapp.generated.resources.missed
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.myDoctors
 import shifa.composeapp.generated.resources.noAppointmentsFound
 import shifa.composeapp.generated.resources.noDoctorsFound
 import shifa.composeapp.generated.resources.pastAppointments
+import shifa.composeapp.generated.resources.pending
 import shifa.composeapp.generated.resources.recommendedDoctors
 import shifa.composeapp.generated.resources.retry
 import shifa.composeapp.generated.resources.search
@@ -257,6 +262,17 @@ internal fun PastCard(
                 appointment.isConfirmed || appointment.status == "COMPLETED" -> ShifaAppointmentStatus.Successful
                 else -> ShifaAppointmentStatus.Warning // never confirmed
             },
+        // The same words as the Home card's note.
+        statusLabel =
+            stringResource(
+                when {
+                    appointment.isCancelled -> Res.string.cancelled
+                    appointment.isNoShow -> Res.string.missed
+                    appointment.status == "COMPLETED" -> Res.string.completed
+                    appointment.isConfirmed -> Res.string.confirmed
+                    else -> Res.string.pending
+                },
+            ),
         video = appointment.isVideo,
         shadow = shadow,
         link = link,

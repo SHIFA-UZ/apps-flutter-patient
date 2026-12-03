@@ -73,6 +73,6 @@ internal fun DateFieldPreview() =
 @Composable
 internal fun SwitchPreview() =
     Gallery {
-        ShifaSwitch(checked = false, onCheckedChange = {})
-        ShifaSwitch(checked = true, onCheckedChange = {})
+        ShifaSwitch(checked = false, onCheckedChange = {}, label = "Switch")
+        ShifaSwitch(checked = true, onCheckedChange = {}, label = "Switch")
     }

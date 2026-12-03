@@ -349,7 +349,7 @@ private fun VideoSection(
     onVideoChange: (Boolean) -> Unit,
 ) = ShifaSection(
     stringResource(Res.string.videoConsultation),
-    action = { ShifaSwitch(state.isVideo, onVideoChange) },
+    action = { ShifaSwitch(state.isVideo, onVideoChange, stringResource(Res.string.videoConsultation)) },
 ) {
     state.slot?.let { slot ->
         slot.start?.let {
