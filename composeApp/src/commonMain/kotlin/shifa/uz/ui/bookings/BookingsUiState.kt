@@ -30,6 +30,7 @@ data class BookingsUiState(
     val myDoctors: List<Doctor>? = null,
     val past: List<Appointment>? = null,
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false, // a pull to refresh: only that shows the indicator
     val error: StringResource? = null,
     val notice: StringResource? = null,
     val isSearching: Boolean = false, // a chip or search whose D1 isn't back yet: [recommended] is null meanwhile

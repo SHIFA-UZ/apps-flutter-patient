@@ -91,7 +91,7 @@ fun BookingsScreen(
         now = getCurrentInstant(),
         avatarUrl = avatarUrl,
         notificationCount = notificationCount,
-        onRefresh = viewModel::load,
+        onRefresh = { viewModel.load(pulled = true) },
         onSearch = viewModel::search,
         onFilter = viewModel::filterBy,
         onNotifications = onNotifications,
@@ -145,7 +145,7 @@ internal fun BookingsContent(
                 }
             }
         }
-        PullToRefreshBox(state.isLoading && state.past != null, onRefresh, Modifier.weight(1f)) {
+        PullToRefreshBox(state.isRefreshing, onRefresh, Modifier.weight(1f)) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
                 ShifaPageElement(ShifaPageElementType.Body) {
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md)) {

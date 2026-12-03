@@ -172,6 +172,20 @@ class BookingsViewModelTest {
         }
 
     @Test
+    fun `only a pull shows the refresh indicator, not the reload after a booking`() =
+        runTest {
+            classToTest.onBooked(pending = false)
+            assertThat(state.isLoading).isTrue()
+            assertThat(state.isRefreshing).isFalse()
+            advanceUntilIdle()
+
+            classToTest.load(pulled = true)
+            assertThat(state.isRefreshing).isTrue()
+            advanceUntilIdle()
+            assertThat(state.isRefreshing).isFalse()
+        }
+
+    @Test
     fun `a chip not fetched yet shows skeletons until D1 answers`() =
         runTest {
             val today = DoctorsQuery(search = "", availableWithin = "today")
