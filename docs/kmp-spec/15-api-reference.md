@@ -487,6 +487,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   - `profile_screen.dart:430` (language only)
   - `profile_screen.dart:572` (photoUrl after upload)
   - `profile_provider.dart:135` (timeZone sync)
+  - KMP: `ProfileRepository.syncTimeZone` sends `{"timeZone": "<device IANA id>"}` after each Home profile load (start, sign-in, resume after a minute away, a push) when it differs from the profile's `timeZone`; failures are ignored and retried on the next load. The profile (§5.1) returns `timeZone`.
 - **Req**: only non-null keys are sent.
   ```json
   {
@@ -500,6 +501,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   }
   ```
 - **Res 200**: the updated PatientProfile (§5.1).
+- **Clearing**: an omitted key leaves the stored value unchanged, so the KMP edit form sends a cleared `address` or `locationStreetAddress` as `""` (the backend stores it and returns `""`, read the same as no value).
 - **No `phone`**: the backend's request has no such key and ignores one (checked 2026-11-10), so the app shows the phone read-only and does not send it.
 - **Asymmetry**: the client sends `firstName` and `lastName`, but the response is parsed only for `fullName`.
 - Location fields come from Google reverse geocoding (§4.1). `address` is a formatted string built on the client.

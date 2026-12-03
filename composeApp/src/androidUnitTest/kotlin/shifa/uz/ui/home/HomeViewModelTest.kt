@@ -15,6 +15,7 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
@@ -105,6 +106,15 @@ class HomeViewModelTest {
             verifyBlocking(notifications, times(3)) { unreadCount() }
             verifyBlocking(bookings, times(2)) { getAppointments() }
             assertThat(tracker.events).isEmpty()
+        }
+
+    @Test
+    fun `the loaded profile goes to the time zone sync`() =
+        runTest {
+            create()
+            advanceUntilIdle()
+
+            verifyBlocking(profile) { syncTimeZone(eq(PatientProfile(fullName = "  Aziz  Karimov ")), any()) }
         }
 
     private fun create() {

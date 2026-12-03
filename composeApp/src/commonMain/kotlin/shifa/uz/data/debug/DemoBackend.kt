@@ -1097,6 +1097,7 @@ class DemoBackend(
                     "language" to update.language,
                     "photoUrl" to update.photoUrl,
                     "locationStreetAddress" to update.locationStreetAddress,
+                    "timeZone" to update.timeZone,
                 ).filter { it.second != null }
             profile = JsonObject(profile + changes.associate { it.first to JsonPrimitive(it.second) })
             return ok(profile)

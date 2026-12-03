@@ -94,10 +94,14 @@ class HomeViewModel(
             }
     }
 
-    // A failed P1 only costs the name in the greeting (10 §3.3.1).
+    // A failed P1 only costs the name in the greeting (10 §3.3.1). It runs on start and on resume, so the device zone
+    // goes with it (a failed sync is retried next time).
     private suspend fun loadProfile(): StringResource? {
         profile.getProfile().fold(
-            onSuccess = ::show,
+            onSuccess = {
+                show(it)
+                profile.syncTimeZone(it)
+            },
             onFailure = { if (it is ApiException.Unauthorized) _signedOut.send(Unit) },
         )
         return null

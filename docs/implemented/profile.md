@@ -8,13 +8,14 @@
 - The dialogs have no Figma frame and use the pop-up widget. Language is a radio list, Log out and Delete my account are confirms.
 - Language (CORE-04): the choice is saved locally (`app_language`, `LanguageStorage`), then P2 `{language}` tells the backend (errors ignored). The saved choice wins, then the system language, then English. The server's language never overrides the local one, which differs from Flutter (14 §3.1). `ProvideAppLocale` switches the resources at runtime: `Locale.setDefault` + configuration on Android, `AppleLanguages` on iOS. The iOS switch hasn't been tried on a device.
 - Avatar (PROF-02): the picker uploads P3 and saves the URL with P2, from the profile card or Edit profile. Home's header takes the saved profile (P2's reply) after this or an Edit profile save. No cache-buster.
+- Time zone (01 §timezone sync): after each Home profile load (start, sign-in, back after a minute, a push) the device's IANA zone goes as P2 `{timeZone}` when it differs from the profile's. The backend's task progress and reminders and the doctor app read task times in it; without it they fell back to UTC and the practice zone. Failures are ignored.
 - Log out (PROF-07, AUTH-08): confirm → P7 with `""` → the token is wiped → Login. The logout is awaited (Flutter didn't wait). Every screen's ViewModel lives in the signed-in session's store, so no profile state survives. The global 401 path (CORE-05) is still not built.
 
 ## Edit profile (`EditProfileScreen.kt`, PROF-03)
 
 - Figma: `1703:17376`. Starts from the loaded profile, with no fetch. The name splits on the first space, the birth date is parsed from ISO, and an unknown gender is no selection and isn't sent (14 Q15).
 - Validation (14 §7): first and last name are required (the backend only renames when both are sent). The phone is shown read-only and not sent: P2 has no phone key (2026-11-10).
-- Save sends P2 with the trimmed fields and blanks as null, without `photoUrl` (14 Q1, Q3). The language applies once the save succeeds. Discard goes back with no prompt (14 §3.2), and it is disabled while saving.
+- Save sends P2 with the trimmed fields, without `photoUrl` (14 Q1, Q3). A cleared address or street address goes as `""`, since an omitted key keeps the old value (UI test 2026-12-03: the address came back after "Profile updated successfully"). The language applies once the save succeeds. Discard goes back with no prompt (14 §3.2), and it is disabled while saving.
 - Differences from Figma:
   - The header says "Edit Profile", where Figma says "Profile".
   - The phone is one field with the dial code; Figma's flag and code boxes need a country picker.

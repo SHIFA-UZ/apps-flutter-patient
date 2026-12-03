@@ -250,7 +250,7 @@ The AppBar back arrow is disabled while saving. The title is `editProfile`. The 
 
 Because `photoUrl != null` is almost always true, every save bumps `photoCacheKey`, which forces all avatars to re-download.
 
-Clearing a field is impossible. An empty field becomes `null`, which is omitted, so the server keeps the old value.
+Clearing a field is impossible. An empty field becomes `null`, which is omitted, so the server keeps the old value. **KMP fixes this** for the address fields: `address` and `locationStreetAddress` are sent as `""` when cleared, which the backend stores (§7).
 
 ### 3.3 LocationPickerSection and _MapPickerScreen
 
@@ -620,7 +620,8 @@ Note that `copyWith` **always resets `error` to the passed value**, so it become
 |---|---|---|
 | phone (edit) | optional. If present, total digits (incl. dial code) ≥ 10, else `invalidPhone` | `edit_profile_screen.dart:293-299` |
 | birthDate | chosen via picker, 1900-01-01 … today; no manual entry | `:100-113` |
-| firstName / lastName / address / language | none (trimmed; empty → omitted) | `:152-177` |
+| firstName / lastName / language | none (trimmed; empty → omitted) | `:152-177` |
+| address / street address | none (trimmed). KMP sends an empty field as `""` so it clears; an omitted key would keep the old value | `EditProfileViewModel.save` |
 | gender | one of `Male`/`Female`/`Other` | `:314-326` |
 | street address | none | location picker |
 | delete OTP | exactly 6 digits after stripping non-digits | `delete_account_otp_verify_screen.dart:100-106` |
