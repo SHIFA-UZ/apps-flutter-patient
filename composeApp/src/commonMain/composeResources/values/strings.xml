@@ -228,6 +228,9 @@
     <string name="doctorsCount">%1$s verified doctors</string>
     <string name="doctorsPageSummary">Page %1$s of %2$s · %3$s doctors</string>
     <string name="document">Document</string>
+    <string name="fileSizeB">%1$s B</string>
+    <string name="fileSizeKb">%1$s KB</string>
+    <string name="fileSizeMb">%1$s MB</string>
     <string name="documentAccessApproved">Access granted</string>
     <string name="documentAccessApprovedMessage">Your document access request was approved.</string>
     <string name="documentAccessApprovedTitle">Document access approved</string>

@@ -39,6 +39,36 @@ internal fun ChatBubblePreview() =
         )
     }
 
+// Wrapped sent text starts at the start; attachments carry their caption (UIT B09, B124, B129).
+@Preview
+@Composable
+internal fun ChatAttachmentBubblePreview() =
+    Gallery {
+        ShifaChatBubble(
+            "My blood pressure was 165/100 this morning and 150/95 in the evening. What should I do?",
+            ShifaChatBubbleType.Sent,
+            time = "17:02",
+        )
+        ShifaChatImageBubble(caption = "Evening readings were higher this week, see the last two rows") {
+            Box(Modifier.size(16.dp).background(ShifaColors.Bg.Surface))
+        }
+        ShifaChatFileBubble("L4_recommendations.pdf", sizeBytes = 245_760, received = true, time = "17:03")
+        ShifaChatFileBubble(
+            "Complete blood count results from the city laboratory, November 2026.pdf",
+            sizeBytes = 3_250_585,
+            caption = "My latest blood test results",
+            time = "17:04",
+        )
+        ShifaChatFileBubble("notes.docx", sizeBytes = 512)
+        ShifaChatVoiceBubble(
+            playing = false,
+            position = 0,
+            duration = 42,
+            onToggle = {},
+            caption = "About the evening readings",
+        )
+    }
+
 @Preview
 @Composable
 internal fun TrayPreview() =

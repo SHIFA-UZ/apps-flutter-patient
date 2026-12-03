@@ -68,6 +68,7 @@ import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaChatBar
 import shifa.uz.ui.widgets.ShifaChatBubble
 import shifa.uz.ui.widgets.ShifaChatBubbleType
+import shifa.uz.ui.widgets.ShifaChatFileBubble
 import shifa.uz.ui.widgets.ShifaChatImageBubble
 import shifa.uz.ui.widgets.ShifaChatSkeleton
 import shifa.uz.ui.widgets.ShifaChatTray
@@ -269,9 +270,15 @@ private fun Message(
             } else {
                 ShifaChatBubble(message.body ?: stringResource(Res.string.photo), type, time = time)
             }
-        // ponytail: no file icon or size (08 §5.5.4), the kit has no file bubble.
         MessageType.Document ->
-            ShifaChatBubble(message.fileName ?: stringResource(Res.string.document), type, open, time)
+            ShifaChatFileBubble(
+                message.fileName ?: stringResource(Res.string.document),
+                sizeBytes = message.fileSize,
+                received = !message.isMine,
+                caption = message.body,
+                time = time,
+                onClick = url?.let { { onOpenFile(it, message.fileName, message.type) } },
+            )
         MessageType.Voice ->
             if (url != null) {
                 val playing = playback?.takeIf { it.url == url }
@@ -281,6 +288,7 @@ private fun Message(
                     duration = message.durationSeconds ?: playing?.duration ?: 0,
                     onToggle = { onToggleVoice(url) },
                     received = !message.isMine,
+                    caption = message.body,
                     time = time,
                 )
             } else {

@@ -20,4 +20,9 @@ class ShifaChatScreenshotTest {
     fun `chat bubble`() {
         captureRoboImage("screenshots/ShifaChat_chat_bubble.png") { ChatBubblePreview() }
     }
+
+    @Test
+    fun `attachment bubble`() {
+        captureRoboImage("screenshots/ShifaChat_attachment_bubble.png") { ChatAttachmentBubblePreview() }
+    }
 }

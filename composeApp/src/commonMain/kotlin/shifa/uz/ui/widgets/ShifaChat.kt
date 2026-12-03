@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -50,7 +50,11 @@ import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.clear
 import shifa.composeapp.generated.resources.copy
+import shifa.composeapp.generated.resources.fileSizeB
+import shifa.composeapp.generated.resources.fileSizeKb
+import shifa.composeapp.generated.resources.fileSizeMb
 import shifa.composeapp.generated.resources.ic_copy_16
+import shifa.composeapp.generated.resources.ic_file_22
 import shifa.composeapp.generated.resources.ic_mic_22
 import shifa.composeapp.generated.resources.ic_refresh_cw_16
 import shifa.composeapp.generated.resources.ic_share_16
@@ -69,6 +73,7 @@ import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.theme.lineBox
 import kotlin.math.PI
+import kotlin.math.roundToLong
 import kotlin.math.sin
 
 /**
@@ -194,7 +199,8 @@ private fun BarIcon(
 enum class ShifaChatBubbleType { Received, Sent }
 
 /**
- * Figma chat-bubble, type = received / sent. Sent aligns end, received start.
+ * Figma chat-bubble, type = received / sent. A sent bubble sits at the end, a received one at the start; the text
+ * inside both starts at the start.
  * Not in Figma: [time], when it was sent, under the bubble (on every bubble type).
  */
 @Composable
@@ -204,7 +210,7 @@ fun ShifaChatBubble(
     modifier: Modifier = Modifier,
     time: String? = null,
 ) = Bubble(type, modifier, time) {
-    BubbleText(text, if (type == ShifaChatBubbleType.Sent) TextAlign.End else TextAlign.Start)
+    BubbleText(text)
 }
 
 /**
@@ -221,9 +227,58 @@ fun ShifaChatImageBubble(
 ) = Bubble(if (received) ShifaChatBubbleType.Received else ShifaChatBubbleType.Sent, modifier, time) {
     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
         Box(Modifier.clip(ShifaRadius.Sm)) { image() }
-        caption?.let { BubbleText(it, if (received) TextAlign.Start else TextAlign.End) }
+        caption?.let { BubbleText(it) }
     }
 }
+
+/**
+ * Not in Figma: a file (08 §5.5.4), in a sent bubble unless [received]. An icon tile, the [name] (2 lines), its size
+ * from [sizeBytes], and a [caption] under it. [onClick] (opens it) is on the bubble.
+ */
+@Composable
+fun ShifaChatFileBubble(
+    name: String,
+    modifier: Modifier = Modifier,
+    sizeBytes: Long? = null,
+    received: Boolean = false,
+    caption: String? = null,
+    time: String? = null,
+    onClick: (() -> Unit)? = null,
+) = Bubble(if (received) ShifaChatBubbleType.Received else ShifaChatBubbleType.Sent, modifier, time, onClick) {
+    Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painterResource(Res.drawable.ic_file_22),
+                null,
+                Modifier.background(ShifaColors.Bg.Surface, ShifaRadius.Sm).padding(ShifaSpacing.Inset.Sm),
+                tint = ShifaColors.Icon.Brand,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Stack.Xs)) {
+                BubbleText(name, maxLines = 2)
+                sizeBytes?.let {
+                    Text(fileSize(it), style = ShifaTextStyles.caption(), color = ShifaColors.Text.Tertiary)
+                }
+            }
+        }
+        caption?.let { BubbleText(it) }
+    }
+}
+
+/** 08 §5.5.4: under 1024 in B, under 1 MiB in KB, else MB, with one decimal. */
+@Composable
+internal fun fileSize(bytes: Long): String =
+    when {
+        bytes < KIB -> stringResource(Res.string.fileSizeB, bytes)
+        bytes < KIB * KIB -> stringResource(Res.string.fileSizeKb, oneDecimal(bytes.toDouble() / KIB))
+        else -> stringResource(Res.string.fileSizeMb, oneDecimal(bytes.toDouble() / (KIB * KIB)))
+    }
+
+private fun oneDecimal(value: Double) = (value * 10).roundToLong().let { "${it / 10}.${it % 10}" }
+
+private const val KIB = 1024L
 
 /**
  * Figma chat-bubble, type = shifa-ai (1673:15033): Shifa AI's reply, no fill, and under it the action-buttons Copy,
@@ -240,7 +295,7 @@ fun ShifaChatReplyBubble(
     onShare: (() -> Unit)? = null,
 ) = ReplyBox(modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
-        BubbleText(text, TextAlign.Start)
+        BubbleText(text)
         time?.let { Text(it, style = ShifaTextStyles.caption(), color = ShifaColors.Text.Tertiary) }
         if (onCopy != null || onRegenerate != null || onShare != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Inset.Md)) {
@@ -299,7 +354,7 @@ private const val THINKING_MIN_ALPHA = 0.25f
 
 /**
  * Not in Figma: a voice message (08 §5.5.3, Flutter's look): play / pause, a progress bar, the position and the
- * length in m:ss. [position] and [duration] in seconds.
+ * length in m:ss. [position] and [duration] in seconds. Not in Flutter: a [caption] under it.
  */
 @Composable
 fun ShifaChatVoiceBubble(
@@ -309,8 +364,22 @@ fun ShifaChatVoiceBubble(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     received: Boolean = false,
+    caption: String? = null,
     time: String? = null,
 ) = Bubble(if (received) ShifaChatBubbleType.Received else ShifaChatBubbleType.Sent, modifier, time) {
+    Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
+        VoicePlayer(playing, position, duration, onToggle)
+        caption?.let { BubbleText(it) }
+    }
+}
+
+@Composable
+private fun VoicePlayer(
+    playing: Boolean,
+    position: Int,
+    duration: Int,
+    onToggle: () -> Unit,
+) {
     Row(
         Modifier.width(ShifaDimens.ChatVoiceWidth),
         horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
@@ -346,10 +415,17 @@ internal fun clock(seconds: Int) = "${seconds / 60}:${(seconds % 60).toString().
 @Composable
 private fun BubbleText(
     text: String,
-    align: TextAlign,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val style = ShifaTextStyles.chatBubble()
-    Text(text, Modifier.lineBox(style), style = style, color = ShifaColors.Text.Primary, textAlign = align)
+    Text(
+        text,
+        Modifier.lineBox(style),
+        style = style,
+        color = ShifaColors.Text.Primary,
+        overflow = TextOverflow.Ellipsis,
+        maxLines = maxLines,
+    )
 }
 
 // Figma: the corner at the sender's side is square.
@@ -361,21 +437,21 @@ private fun Bubble(
     type: ShifaChatBubbleType,
     modifier: Modifier,
     time: String? = null,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) = Column(
     modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Stack.Xs),
     horizontalAlignment = if (type == ShifaChatBubbleType.Sent) Alignment.End else Alignment.Start,
 ) {
+    val shape = if (type == ShifaChatBubbleType.Sent) SentShape else ReceivedShape
     Box(
         Modifier
             .widthIn(max = ShifaDimens.ChatBubbleMaxWidth)
-            .then(
-                when (type) {
-                    ShifaChatBubbleType.Received -> Modifier.background(ShifaColors.Alpha.Teal25, ReceivedShape)
-                    ShifaChatBubbleType.Sent -> Modifier.background(ShifaColors.Alpha.Black5, SentShape)
-                },
-            ).padding(horizontal = ShifaSpacing.Inset.Md, vertical = ShifaSpacing.Stack.Md),
+            .clip(shape)
+            .background(if (type == ShifaChatBubbleType.Sent) ShifaColors.Alpha.Black5 else ShifaColors.Alpha.Teal25)
+            .then(onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
+            .padding(horizontal = ShifaSpacing.Inset.Md, vertical = ShifaSpacing.Stack.Md),
     ) { content() }
     time?.let { Text(it, style = ShifaTextStyles.caption(), color = ShifaColors.Text.Tertiary) }
 }

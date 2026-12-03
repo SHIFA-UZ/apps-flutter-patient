@@ -87,6 +87,7 @@ data class ChatMessage(
     val body get() = (if (isNew) content?.text else text)?.ifBlank { null }
     val fileUrl get() = if (isNew) content?.file ?: content?.thumbnailUrl else attachmentUrl
     val fileName get() = if (isNew) content?.fileName else attachmentName
+    val fileSize get() = content?.fileSize?.toLong()
     val durationSeconds get() = (content?.duration ?: duration)?.toInt()
 }
 

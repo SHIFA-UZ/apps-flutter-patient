@@ -228,6 +228,9 @@
     <string name="doctorsCount">%1$s tasdiqlangan shifokor</string>
     <string name="doctorsPageSummary">%1$s/%2$s-sahifa · %3$s shifokor</string>
     <string name="document">Hujjat</string>
+    <string name="fileSizeB">%1$s B</string>
+    <string name="fileSizeKb">%1$s KB</string>
+    <string name="fileSizeMb">%1$s MB</string>
     <string name="documentAccessApproved">Kirish ruxsat etildi</string>
     <string name="documentAccessApprovedMessage">Hujjatga kirish so'rovingiz tasdiqlandi.</string>
     <string name="documentAccessApprovedTitle">Hujjatga kirish tasdiqlandi</string>
