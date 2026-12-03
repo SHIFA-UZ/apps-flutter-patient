@@ -73,12 +73,17 @@ private const val CAMERA_JPEG_QUALITY = 85
 private const val CAMERA_MAX_SIDE = 4096
 
 // 11 §9: TakePicture into the cache, then JPEG 85, upright. The manifest declares CAMERA for video calls, and then
-// TakePicture throws unless it's granted, so it's asked for first; a denial is a cancel.
+// TakePicture throws unless it's granted, so it's asked for first. A denial (also the instant one once Android stops
+// asking) goes to onDenied, so the screen says why nothing opened.
 @Composable
-actual fun rememberCameraLauncher(onPhotoTaken: (ImagePickerResult?) -> Unit): () -> Unit {
+actual fun rememberCameraLauncher(
+    onDenied: () -> Unit,
+    onPhotoTaken: (ImagePickerResult?) -> Unit,
+): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val onTaken by rememberUpdatedState(onPhotoTaken)
+    val denied by rememberUpdatedState(onDenied)
     val file = remember { File(context.cacheDir, "camera/photo.jpg") }
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
@@ -100,7 +105,7 @@ actual fun rememberCameraLauncher(onPhotoTaken: (ImagePickerResult?) -> Unit): (
     }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) takePicture() else onTaken(null)
+            if (granted) takePicture() else denied()
         }
     return {
         if (ContextCompat.checkSelfPermission(

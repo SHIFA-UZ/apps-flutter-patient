@@ -62,6 +62,7 @@ import shifa.composeapp.generated.resources.addedByDoctor
 import shifa.composeapp.generated.resources.addedByYou
 import shifa.composeapp.generated.resources.all
 import shifa.composeapp.generated.resources.camera
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.cancel
 import shifa.composeapp.generated.resources.change
 import shifa.composeapp.generated.resources.delete
@@ -188,7 +189,10 @@ fun DocumentsScreen(
         viewModel.signedOut.collect { signedOut() }
     }
     var tray by rememberSaveable { mutableStateOf(false) }
-    val takePhoto = rememberCameraLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera") } }
+    val takePhoto =
+        rememberCameraLauncher({ viewModel.showError(Res.string.cameraPermissionDenied) }) {
+            it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera") }
+        }
     val pickPhoto = rememberImagePickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "photo") } }
     val pickFile = rememberDocumentPickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "file") } }
     DocumentsContent(

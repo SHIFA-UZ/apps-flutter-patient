@@ -21,6 +21,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.documentDeleted
 import shifa.composeapp.generated.resources.documentUploadedSuccessfully
 import shifa.composeapp.generated.resources.enterDocumentTitle
@@ -132,6 +133,17 @@ class DocumentsViewModelTest {
         assertThat(state.draft?.category).isEqualTo("MRI")
         classToTest.selectCategory("MRI")
         assertThat(state.draft?.category).isNull()
+    }
+
+    @Test
+    fun `a denied camera says so, in the popup when it is open`() {
+        classToTest.showError(Res.string.cameraPermissionDenied)
+        assertThat(state.error).isEqualTo(Res.string.cameraPermissionDenied)
+
+        classToTest.pick("a.pdf", byteArrayOf(1))
+        classToTest.showError(Res.string.cameraPermissionDenied)
+        assertThat(state.draft?.error).isEqualTo(Res.string.cameraPermissionDenied)
+        assertThat(state.draft?.fileName).isEqualTo("a.pdf")
     }
 
     @Test

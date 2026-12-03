@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.addToChat
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.document
 import shifa.composeapp.generated.resources.microphonePermissionDenied
 import shifa.composeapp.generated.resources.monthsShort
@@ -111,7 +112,10 @@ fun ConversationScreen(
     }
     var adding by rememberSaveable { mutableStateOf(false) }
     BackHandler(adding) { adding = false }
-    val takePhoto = rememberCameraLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes) } }
+    val takePhoto =
+        rememberCameraLauncher({ viewModel.showError(Res.string.cameraPermissionDenied) }) {
+            it?.let { viewModel.attach(it.fileName, it.fileBytes) }
+        }
     val pickPhoto = rememberImagePickerLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes) } }
     val pickFile =
         rememberDocumentPickerLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes, MessageType.Document) } }

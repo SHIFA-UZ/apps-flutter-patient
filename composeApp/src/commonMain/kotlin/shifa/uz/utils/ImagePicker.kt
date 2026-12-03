@@ -31,6 +31,9 @@ data class ImagePickerResult(
 @Composable
 expect fun rememberImagePickerLauncher(onImageSelected: (ImagePickerResult?) -> Unit): () -> Unit
 
-/** A JPEG from the camera, upright. Null when cancelled or there's no camera. */
+/** A JPEG from the camera, upright. Null when cancelled or there's no camera; [onDenied] when camera access is denied. */
 @Composable
-expect fun rememberCameraLauncher(onPhotoTaken: (ImagePickerResult?) -> Unit): () -> Unit
+expect fun rememberCameraLauncher(
+    onDenied: () -> Unit = {},
+    onPhotoTaken: (ImagePickerResult?) -> Unit,
+): () -> Unit

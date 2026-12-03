@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.documentDeleted
 import shifa.composeapp.generated.resources.documentUploadedSuccessfully
@@ -70,6 +71,10 @@ class DocumentsViewModel(
     }
 
     fun search(query: String) = update { copy(query = query) }
+
+    /** An error with no request behind it (camera access denied): in the popup when it's open ("Change"). */
+    fun showError(error: StringResource) =
+        update { draft?.let { copy(draft = it.copy(error = error)) } ?: copy(error = error, notice = null) }
 
     /** Null is All. */
     fun filterBy(category: String?) {

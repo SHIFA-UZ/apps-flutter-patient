@@ -9,6 +9,9 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.requestAccessForMediaType
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSData
 import platform.Foundation.create
@@ -73,10 +76,15 @@ actual fun rememberImagePickerLauncher(onImageSelected: (ImagePickerResult?) -> 
     }
 }
 
-// 11 §9: JPEG 85, redrawn upright so viewers that ignore EXIF don't show it sideways.
+// 11 §9: JPEG 85, redrawn upright so viewers that ignore EXIF don't show it sideways. Access is asked for first (iOS
+// answers at once once decided): a denied camera opened a black picker before, now it goes to onDenied.
 @Composable
-actual fun rememberCameraLauncher(onPhotoTaken: (ImagePickerResult?) -> Unit): () -> Unit {
+actual fun rememberCameraLauncher(
+    onDenied: () -> Unit,
+    onPhotoTaken: (ImagePickerResult?) -> Unit,
+): () -> Unit {
     val onTaken by rememberUpdatedState(onPhotoTaken)
+    val denied by rememberUpdatedState(onDenied)
     val delegate =
         remember {
             object : NSObject(), UIImagePickerControllerDelegateProtocol, UINavigationControllerDelegateProtocol {
@@ -99,14 +107,19 @@ actual fun rememberCameraLauncher(onPhotoTaken: (ImagePickerResult?) -> Unit): (
     return launch@{
         val camera = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera
         if (!UIImagePickerController.isSourceTypeAvailable(camera)) return@launch onTaken(null)
-        val picker = UIImagePickerController()
-        picker.sourceType = camera
-        picker.delegate = delegate
-        UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
-            picker,
-            animated = true,
-            completion = null,
-        )
+        AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { granted ->
+            dispatch_async(dispatch_get_main_queue()) {
+                if (!granted) return@dispatch_async denied()
+                val picker = UIImagePickerController()
+                picker.sourceType = camera
+                picker.delegate = delegate
+                UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
+                    picker,
+                    animated = true,
+                    completion = null,
+                )
+            }
+        }
     }
 }
 
