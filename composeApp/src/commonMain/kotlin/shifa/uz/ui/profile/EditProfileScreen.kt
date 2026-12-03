@@ -1,7 +1,6 @@
 package shifa.uz.ui.profile
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,12 +27,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.address
@@ -44,7 +39,6 @@ import shifa.composeapp.generated.resources.editProfile
 import shifa.composeapp.generated.resources.firstName
 import shifa.composeapp.generated.resources.gender
 import shifa.composeapp.generated.resources.generalInformation
-import shifa.composeapp.generated.resources.ic_calendar_20
 import shifa.composeapp.generated.resources.ic_camera_16
 import shifa.composeapp.generated.resources.ic_map_pin_22
 import shifa.composeapp.generated.resources.language
@@ -52,7 +46,6 @@ import shifa.composeapp.generated.resources.lastName
 import shifa.composeapp.generated.resources.locationAndLanguage
 import shifa.composeapp.generated.resources.phoneNumber
 import shifa.composeapp.generated.resources.saveChanges
-import shifa.composeapp.generated.resources.selectDate
 import shifa.composeapp.generated.resources.selectOnMap
 import shifa.composeapp.generated.resources.streetAddress
 import shifa.composeapp.generated.resources.uploadPhoto
@@ -62,7 +55,6 @@ import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.ui.navigation.ComingSoon
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.BirthDatePicker
 import shifa.uz.ui.register.Field
 import shifa.uz.ui.theme.ShifaColors
@@ -71,8 +63,10 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaShadow
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaAvatar
+import shifa.uz.ui.widgets.ShifaDateField
 import shifa.uz.ui.widgets.ShifaDropdown
 import shifa.uz.ui.widgets.ShifaInputField
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -83,7 +77,6 @@ import shifa.uz.ui.widgets.ShifaSection
 import shifa.uz.ui.widgets.ShifaSectionType
 import shifa.uz.ui.widgets.ShifaSubHeader
 import shifa.uz.ui.widgets.TrackScreen
-import shifa.uz.utils.formatDate
 import shifa.uz.utils.rememberImagePickerLauncher
 
 /** 14 §3.2. The photo saves on its own ([onPhotoChanged]); the rest on Save ([onSaved]). */
@@ -200,7 +193,12 @@ internal fun EditProfileContent(
                                     clearable = false,
                                 )
                             }
-                            DateField(state.birthDate, onPickDate)
+                            ShifaDateField(
+                                stringResource(Res.string.birthDate),
+                                state.birthDate,
+                                onPickDate,
+                                Modifier.fillMaxWidth(),
+                            )
                             GenderDropdown(state.gender, onGenderChange)
                             Field(state.address, onAddressChange, Res.string.address, null)
                         }
@@ -252,27 +250,6 @@ internal fun EditProfileContent(
                 enabled = !state.isSaving,
             )
         }
-    }
-}
-
-@Composable
-private fun DateField(
-    date: LocalDate?,
-    onPick: () -> Unit,
-) {
-    Box {
-        ShifaInputField(
-            value = date?.let(::formatDate).orEmpty(),
-            onValueChange = {},
-            label = stringResource(Res.string.birthDate),
-            modifier = Modifier.fillMaxWidth(),
-            trailingIcon = {
-                Icon(painterResource(Res.drawable.ic_calendar_20), null, tint = ShifaColors.Icon.Secondary)
-            },
-        )
-        // Opens the picker instead of the keyboard.
-        val selectDate = stringResource(Res.string.selectDate)
-        Box(Modifier.matchParentSize().clickable(role = Role.Button, onClickLabel = selectDate, onClick = onPick))
     }
 }
 

@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.addToChat
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.document
 import shifa.composeapp.generated.resources.microphonePermissionDenied
 import shifa.composeapp.generated.resources.monthsShort
@@ -60,14 +61,15 @@ import shifa.uz.data.model.PatientDocument
 import shifa.uz.ui.documents.DocumentViewerScreen
 import shifa.uz.ui.documents.UploadTray
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaChatBar
 import shifa.uz.ui.widgets.ShifaChatBubble
 import shifa.uz.ui.widgets.ShifaChatBubbleType
+import shifa.uz.ui.widgets.ShifaChatFileBubble
 import shifa.uz.ui.widgets.ShifaChatImageBubble
 import shifa.uz.ui.widgets.ShifaChatSkeleton
 import shifa.uz.ui.widgets.ShifaChatTray
@@ -110,7 +112,10 @@ fun ConversationScreen(
     }
     var adding by rememberSaveable { mutableStateOf(false) }
     BackHandler(adding) { adding = false }
-    val takePhoto = rememberCameraLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes) } }
+    val takePhoto =
+        rememberCameraLauncher({ viewModel.showError(Res.string.cameraPermissionDenied) }) {
+            it?.let { viewModel.attach(it.fileName, it.fileBytes) }
+        }
     val pickPhoto = rememberImagePickerLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes) } }
     val pickFile =
         rememberDocumentPickerLauncher { it?.let { viewModel.attach(it.fileName, it.fileBytes, MessageType.Document) } }
@@ -146,6 +151,7 @@ fun ConversationScreen(
         onBack = onBack,
         onInput = viewModel::edit,
         onSend = viewModel::send,
+        onNoticeGone = viewModel::clearNotice,
         onMic = {
             when {
                 state.recording -> viewModel.sendVoice(recorder.stop())
@@ -184,6 +190,7 @@ internal fun ConversationContent(
     onPhoto: () -> Unit = {},
     onFile: () -> Unit = {},
     onOpenFile: (url: String, name: String?, type: MessageType) -> Unit = { _, _, _ -> },
+    onNoticeGone: () -> Unit = {},
     now: Instant = getCurrentInstant(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -192,7 +199,7 @@ internal fun ConversationContent(
             Column(
                 Modifier.padding(horizontal = ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-            ) { Banners(state.error, state.notice) }
+            ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
         }
         val months = stringArrayResource(Res.array.monthsShort)
         // Reversed, so it opens at the newest message (Flutter's opened at the oldest); Top keeps a short chat up.
@@ -267,9 +274,15 @@ private fun Message(
             } else {
                 ShifaChatBubble(message.body ?: stringResource(Res.string.photo), type, time = time)
             }
-        // ponytail: no file icon or size (08 §5.5.4), the kit has no file bubble.
         MessageType.Document ->
-            ShifaChatBubble(message.fileName ?: stringResource(Res.string.document), type, open, time)
+            ShifaChatFileBubble(
+                message.fileName ?: stringResource(Res.string.document),
+                sizeBytes = message.fileSize,
+                received = !message.isMine,
+                caption = message.body,
+                time = time,
+                onClick = url?.let { { onOpenFile(it, message.fileName, message.type) } },
+            )
         MessageType.Voice ->
             if (url != null) {
                 val playing = playback?.takeIf { it.url == url }
@@ -279,6 +292,7 @@ private fun Message(
                     duration = message.durationSeconds ?: playing?.duration ?: 0,
                     onToggle = { onToggleVoice(url) },
                     received = !message.isMine,
+                    caption = message.body,
                     time = time,
                 )
             } else {

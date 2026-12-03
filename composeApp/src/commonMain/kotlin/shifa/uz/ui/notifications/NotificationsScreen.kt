@@ -52,6 +52,7 @@ import shifa.composeapp.generated.resources.doctor
 import shifa.composeapp.generated.resources.documentAccessRequestMessage
 import shifa.composeapp.generated.resources.documentAccessRequestTitle
 import shifa.composeapp.generated.resources.justNow
+import shifa.composeapp.generated.resources.markAllAsRead
 import shifa.composeapp.generated.resources.minuteAgo
 import shifa.composeapp.generated.resources.minutesAgo
 import shifa.composeapp.generated.resources.monthsShort
@@ -78,18 +79,19 @@ import shifa.uz.ui.documents.DocumentDisplayCard
 import shifa.uz.ui.home.TaskCard
 import shifa.uz.ui.home.UpcomingCard
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.tasks.TaskCheckInTray
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.theme.lineBox
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.LocalCardOnSurface
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip
 import shifa.uz.ui.widgets.ShifaListSkeleton
+import shifa.uz.ui.widgets.ShifaMessageNotification
 import shifa.uz.ui.widgets.ShifaNotification
 import shifa.uz.ui.widgets.ShifaNotificationType
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -141,6 +143,7 @@ fun NotificationsScreen(
         viewModel::markAllRead,
         viewModel::open,
         viewModel::loadMore,
+        viewModel::clearNotice,
     )
     var checkingIn by remember { mutableStateOf<RemoteCareTask?>(null) }
     state.selected?.let {
@@ -195,6 +198,7 @@ internal fun NotificationsContent(
     onMarkAllRead: () -> Unit = {},
     onOpen: (AppNotification) -> Unit = {},
     onLoadMore: () -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     // The next page when the end is reached (or the list is shorter than the screen), one request at a time.
     val scroll = rememberScrollState()
@@ -215,7 +219,12 @@ internal fun NotificationsContent(
     }
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
-            ShifaSubHeader(stringResource(Res.string.notifications), onBack = onBack, onCheck = onMarkAllRead)
+            ShifaSubHeader(
+                stringResource(Res.string.notifications),
+                onBack = onBack,
+                onCheck = onMarkAllRead,
+                checkLabel = stringResource(Res.string.markAllAsRead),
+            )
         }
         ShifaPageElement(ShifaPageElementType.ActionTray) {
             ShifaCarousel(Modifier.fillMaxWidth()) {
@@ -238,7 +247,7 @@ internal fun NotificationsContent(
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Banners(state.error, state.notice)
+                Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                 val shown = state.shownIn(filter)
                 when {
                     shown == null && state.isLoading ->
@@ -260,15 +269,27 @@ internal fun NotificationsContent(
                             DayHeader(day, today)
                             items.forEach {
                                 val (title, message) = texts(it)
-                                ShifaNotification(
-                                    title,
-                                    message,
-                                    iconOf(it.kind),
-                                    time = time(it.createdAt, now),
-                                    // One notification: an unread one's bubble counts 1.
-                                    unreadCount = if (it.isRead) 0 else 1,
-                                ) {
-                                    onOpen(it)
+                                // One notification: an unread one's bubble counts 1.
+                                val unread = if (it.isRead) 0 else 1
+                                // A doctor's message is Figma's type = message (avatar, white card), not the AI chat's.
+                                if ("MESSAGE" in it.kind) {
+                                    ShifaMessageNotification(
+                                        title,
+                                        message,
+                                        time(it.createdAt, now),
+                                        unreadCount = unread,
+                                        onClick = { onOpen(it) },
+                                    )
+                                } else {
+                                    ShifaNotification(
+                                        title,
+                                        message,
+                                        iconOf(it.kind),
+                                        time = time(it.createdAt, now),
+                                        unreadCount = unread,
+                                    ) {
+                                        onOpen(it)
+                                    }
                                 }
                             }
                         }
@@ -392,7 +413,6 @@ private fun iconOf(kind: String) =
     when {
         "APPOINTMENT" in kind -> ShifaNotificationType.Appointment
         "TASK" in kind -> ShifaNotificationType.Task
-        "MESSAGE" in kind -> ShifaNotificationType.Chat
         // Figma's default card. Feedback's is for feedback requests, which N1 doesn't send.
         else -> ShifaNotificationType.Document
     }

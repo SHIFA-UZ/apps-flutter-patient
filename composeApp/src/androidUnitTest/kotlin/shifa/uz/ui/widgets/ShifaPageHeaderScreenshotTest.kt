@@ -15,4 +15,9 @@ class ShifaPageHeaderScreenshotTest {
     fun `all variants`() {
         captureRoboImage("screenshots/ShifaPageHeader_all_variants.png") { PageHeaderPreview() }
     }
+
+    @Test
+    fun `sub header titles`() {
+        captureRoboImage("screenshots/ShifaPageHeader_sub_titles.png") { SubHeaderTitlesPreview() }
+    }
 }

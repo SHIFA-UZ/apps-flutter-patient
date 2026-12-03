@@ -155,8 +155,8 @@ internal fun ConfirmPaymentTrayPreview() =
             ConfirmPaymentTray(
                 CreateBookingUiState(
                     paying,
-                    methods = listOf(PaymentMethod("STRIPE", 30_000_000, "UZS")),
-                    provider = "STRIPE",
+                    methods = listOf("CLICK", "STRIPE").map { PaymentMethod(it, 30_000_000, "UZS") },
+                    provider = "CLICK",
                 ),
             )
         }

@@ -45,4 +45,9 @@ class ShifaAiScreenshotTest {
     fun recording() {
         captureRoboImage("screenshots/ShifaAiChat_recording.png") { ShifaAiRecordingPreview() }
     }
+
+    @Test
+    fun unanswered() {
+        captureRoboImage("screenshots/ShifaAiChat_unanswered.png") { ShifaAiUnansweredPreview() }
+    }
 }

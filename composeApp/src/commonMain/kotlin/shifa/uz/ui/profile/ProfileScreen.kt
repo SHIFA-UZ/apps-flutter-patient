@@ -50,8 +50,8 @@ import shifa.composeapp.generated.resources.delete
 import shifa.composeapp.generated.resources.deleteAccount
 import shifa.composeapp.generated.resources.deleteAccountWarning
 import shifa.composeapp.generated.resources.editProfile
+import shifa.composeapp.generated.resources.ic_bar_chart_24
 import shifa.composeapp.generated.resources.ic_camera_8
-import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.composeapp.generated.resources.ic_clock_16
 import shifa.composeapp.generated.resources.ic_globe_24
 import shifa.composeapp.generated.resources.ic_log_out_24
@@ -78,13 +78,13 @@ import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
 import shifa.uz.ui.debug.DebugScreen
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.CardTitle
 import shifa.uz.ui.widgets.ShifaAvatar
 import shifa.uz.ui.widgets.ShifaBanner
@@ -98,7 +98,6 @@ import shifa.uz.ui.widgets.ShifaSection
 import shifa.uz.ui.widgets.ShifaSectionType
 import shifa.uz.ui.widgets.ShifaSettingsItem
 import shifa.uz.ui.widgets.ShifaSubHeader
-import shifa.uz.ui.widgets.ShifaSwitch
 import shifa.uz.ui.widgets.TrackScreen
 import shifa.uz.utils.isDebugBuild
 import shifa.uz.utils.rememberImagePickerLauncher
@@ -106,7 +105,8 @@ import shifa.uz.utils.rememberInAppBrowser
 
 private enum class ProfilePage { Edit, ChangePassword, Debug }
 
-private const val PRIVACY_URL = "https://shifa.uz/#privacy"
+// The site reads its language from `?lang=`, else guesses it from the visitor's IP.
+private const val PRIVACY_URL = "https://shifa.uz/?lang="
 
 /** 14 §3.1: the menu, its dialogs, and the pages it opens. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -145,13 +145,14 @@ fun ProfileScreen(
         onPrivacy = {
             row("privacy") {
                 Analytics.track(AnalyticsEvent.PrivacyPolicyOpened)
-                openUrl(PRIVACY_URL)
+                openUrl("$PRIVACY_URL${state.language.code}#privacy")
             }
         },
         onDebug = { row("debug") { page = ProfilePage.Debug } }.takeIf { isDebugBuild },
         onLogOut = { row("logout") { viewModel.showDialog(ProfileDialog.LogOut) } },
         onDeleteAccount = { row("delete_account") { viewModel.showDialog(ProfileDialog.DeleteAccount) } },
         onShareUsageData = viewModel::setShareUsageData,
+        onNoticeGone = viewModel::clearNotice,
     )
     state.dialog?.let {
         Dialog(viewModel::dismissDialog) {
@@ -236,6 +237,7 @@ internal fun ProfileContent(
     onDeleteAccount: () -> Unit,
     onDebug: (() -> Unit)? = null, // debug builds only
     onShareUsageData: (Boolean) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -247,13 +249,12 @@ internal fun ProfileContent(
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
                         Banners(state.error)
                         if (state.isUploading) UploadingBanner()
-                        state.notice?.let {
-                            val text = stringResource(it)
-                            ShifaBanner(
-                                if (it == Res.string.languageChanged) "$text ${state.language.displayName}" else text,
-                                Res.drawable.ic_check_circle_16,
-                                ShifaBannerType.Success,
-                            )
+                        Banners(null, state.notice, onNoticeGone = onNoticeGone) {
+                            if (it == Res.string.languageChanged) {
+                                stringResource(it, state.language.displayName)
+                            } else {
+                                stringResource(it)
+                            }
                         }
                         ProfileCard(state.profile, onChangePhoto)
                         ShifaPrimaryButton(
@@ -286,8 +287,8 @@ internal fun ProfileContent(
                                 ShifaSettingsItem(
                                     stringResource(Res.string.shareUsageData),
                                     { onShareUsageData(!state.shareUsageData) },
-                                    icon = Res.drawable.ic_shield_24,
-                                    trailing = { ShifaSwitch(state.shareUsageData, onShareUsageData) },
+                                    icon = Res.drawable.ic_bar_chart_24,
+                                    checked = state.shareUsageData,
                                 )
                                 onDebug?.let { ShifaSettingsItem("Debug menu", it) }
                             }

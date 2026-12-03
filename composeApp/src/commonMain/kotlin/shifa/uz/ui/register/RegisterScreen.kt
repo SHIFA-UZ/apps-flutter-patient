@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -58,6 +59,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -98,13 +101,11 @@ import shifa.composeapp.generated.resources.existingDoctorMessage
 import shifa.composeapp.generated.resources.existingDoctorTitle
 import shifa.composeapp.generated.resources.existingPatientMessage
 import shifa.composeapp.generated.resources.hidePassword
-import shifa.composeapp.generated.resources.ic_alert_circle_16
-import shifa.composeapp.generated.resources.ic_calendar_20
 import shifa.composeapp.generated.resources.ic_check_12
-import shifa.composeapp.generated.resources.ic_check_circle_16
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_eye_off_20
 import shifa.composeapp.generated.resources.ic_upload_22
+import shifa.composeapp.generated.resources.ic_x_12
 import shifa.composeapp.generated.resources.img_login_hero
 import shifa.composeapp.generated.resources.img_logo
 import shifa.composeapp.generated.resources.invalidEmail
@@ -114,12 +115,13 @@ import shifa.composeapp.generated.resources.ok
 import shifa.composeapp.generated.resources.otpSentToEmail
 import shifa.composeapp.generated.resources.otpSentToPhone
 import shifa.composeapp.generated.resources.password
+import shifa.composeapp.generated.resources.passwordRequirementMet
+import shifa.composeapp.generated.resources.passwordRequirementNotMet
 import shifa.composeapp.generated.resources.phoneNumber
 import shifa.composeapp.generated.resources.profileImage
 import shifa.composeapp.generated.resources.resendCode
 import shifa.composeapp.generated.resources.resendCodeIn
 import shifa.composeapp.generated.resources.searchCountry
-import shifa.composeapp.generated.resources.selectDate
 import shifa.composeapp.generated.resources.showPassword
 import shifa.composeapp.generated.resources.smsFailedUseEmailMessage
 import shifa.composeapp.generated.resources.smsUnavailableTitle
@@ -137,8 +139,8 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
-import shifa.uz.ui.widgets.ShifaBanner
-import shifa.uz.ui.widgets.ShifaBannerType
+import shifa.uz.ui.widgets.Banners
+import shifa.uz.ui.widgets.ShifaDateField
 import shifa.uz.ui.widgets.ShifaDropdown
 import shifa.uz.ui.widgets.ShifaInputField
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -154,7 +156,6 @@ import shifa.uz.ui.widgets.ShifaTray
 import shifa.uz.ui.widgets.TrackScreen
 import shifa.uz.utils.Country
 import shifa.uz.utils.countries
-import shifa.uz.utils.formatDate
 import shifa.uz.utils.getCurrentInstant
 import shifa.uz.utils.rememberImagePickerLauncher
 
@@ -274,7 +275,7 @@ internal fun CreateAccountContent(
             passwordTransformation,
             eye,
         )
-        if (state.password.isNotEmpty()) PasswordChecklist(state.password)
+        PasswordChecklist(state.password)
         Field(
             state.confirmPassword,
             onConfirmPasswordChange,
@@ -311,25 +312,12 @@ internal fun AccountInfoContent(
     ) {
         SubLogo()
         Banners(state.error)
-        Box {
-            ShifaInputField(
-                value = state.birthDate?.let(::formatDate).orEmpty(),
-                onValueChange = {},
-                label = stringResource(Res.string.dateOfBirth),
-                modifier = Modifier.fillMaxWidth(),
-                trailingIcon = {
-                    Icon(painterResource(Res.drawable.ic_calendar_20), null, tint = ShifaColors.Icon.Secondary)
-                },
-            )
-            // Opens the picker instead of the keyboard.
-            val selectDate = stringResource(Res.string.selectDate)
-            Box(
-                Modifier.matchParentSize().clickable(
-                    role = Role.Button,
-                    onClickLabel = selectDate,
-                ) { pickingDate = true },
-            )
-        }
+        ShifaDateField(
+            stringResource(Res.string.dateOfBirth),
+            state.birthDate,
+            { pickingDate = true },
+            Modifier.fillMaxWidth(),
+        )
         // ~250 countries don't fit the inline menu: the closed dropdown opens a searchable tray.
         ShifaDropdown(
             label = stringResource(Res.string.countryOfResidence),
@@ -432,6 +420,7 @@ internal fun CodeEntry(
     onResend: () -> Unit,
     onDone: () -> Unit,
     expiresInSeconds: Int? = null,
+    hint: String? = null,
 ) {
     Text(
         message,
@@ -465,6 +454,15 @@ internal fun CodeEntry(
         onResend,
         enabled = canResend,
     )
+    hint?.let {
+        Text(
+            it,
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodySmall,
+            color = ShifaColors.Text.Secondary,
+            textAlign = TextAlign.Center,
+        )
+    }
 }
 
 // 05 §7: m:ss.
@@ -479,6 +477,7 @@ internal fun RegisterPage(
     onAction: () -> Unit,
     isLoading: Boolean,
     page: Int?,
+    destructive: Boolean = false, // the action can't be undone (deleting the account)
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -499,7 +498,13 @@ internal fun RegisterPage(
         }
         ShifaPageElement(ShifaPageElementType.ActionTray) {
             page?.let { ShifaPager(count = 3, current = it, modifier = Modifier.align(Alignment.CenterHorizontally)) }
-            ShifaPrimaryButton(action, onAction, Modifier.fillMaxWidth(), loading = isLoading)
+            ShifaPrimaryButton(
+                action,
+                onAction,
+                Modifier.fillMaxWidth(),
+                loading = isLoading,
+                destructive = destructive,
+            )
         }
         Spacer(Modifier.height(ShifaDimens.LoginFooterHeight))
     }
@@ -524,15 +529,6 @@ internal fun SubLogo() {
             tint = ShifaColors.Icon.Brand,
         )
     }
-}
-
-@Composable
-internal fun Banners(
-    error: StringResource?,
-    notice: StringResource? = null,
-) {
-    error?.let { ShifaBanner(stringResource(it), Res.drawable.ic_alert_circle_16, ShifaBannerType.Error) }
-    notice?.let { ShifaBanner(stringResource(it), Res.drawable.ic_check_circle_16, ShifaBannerType.Success) }
 }
 
 @Composable
@@ -578,18 +574,22 @@ internal fun PasswordEye(
     tint = ShifaColors.Icon.Secondary,
 )
 
-// 05 §3.3: shown once the password is non-empty. No Figma component.
+// 05 §3.3: shown once the password is non-empty, a tick or a cross per rule, MaxLength last. No Figma component.
 @Composable
 internal fun PasswordChecklist(password: String) {
+    if (password.isEmpty()) return
+    val met = stringResource(Res.string.passwordRequirementMet)
+    val notMet = stringResource(Res.string.passwordRequirementNotMet)
     Column(Modifier.fillMaxWidth().padding(horizontal = ShifaSpacing.Inset.Sm)) {
-        PasswordRule.entries.forEach { rule ->
+        PasswordRule.entries.sortedBy { it == PasswordRule.MaxLength }.forEach { rule ->
             val passes = rule.passes(password)
             Row(
+                Modifier.semantics(mergeDescendants = true) { stateDescription = if (passes) met else notMet },
                 horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painterResource(Res.drawable.ic_check_12),
+                    painterResource(if (passes) Res.drawable.ic_check_12 else Res.drawable.ic_x_12),
                     null,
                     tint = if (passes) ShifaColors.Icon.Brand else ShifaColors.Icon.Disabled,
                 )
@@ -696,6 +696,7 @@ internal fun CountryTray(
                 Modifier
                     .fillMaxWidth()
                     .selectable(country == selected, role = Role.RadioButton) { onPick(country) }
+                    .minimumInteractiveComponentSize()
                     .padding(horizontal = ShifaSpacing.Inset.Sm, vertical = ShifaSpacing.Inset.Xs),
                 horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
                 verticalAlignment = Alignment.CenterVertically,
@@ -757,10 +758,10 @@ internal fun RegisterDialogContent(
         ) {
             ShifaPrimaryButton(stringResource(Res.string.ok), onDismiss, Modifier.fillMaxWidth())
         }
-    is RegisterDialog.ExistingDoctor ->
+    RegisterDialog.ExistingDoctor ->
         MessagePopUp(
             stringResource(Res.string.existingDoctorTitle),
-            stringResource(Res.string.existingDoctorMessage, dialog.name),
+            stringResource(Res.string.existingDoctorMessage),
             onDismiss,
         ) {
             ShifaPrimaryButton(

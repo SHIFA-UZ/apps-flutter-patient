@@ -40,6 +40,31 @@ internal fun NotificationsInboxPreview() =
 internal fun NotificationsEmptyFilterPreview() =
     PreviewTheme { NotificationsContent(NotificationsUiState(listOf(reminder)), NotificationFilter.Documents, now) }
 
+// A doctor's chat messages, unread and read: the message card with an avatar, never the AI chat's sparkles.
+@Preview(widthDp = 393, heightDp = 852)
+@Composable
+internal fun NotificationsMessagesPreview() =
+    PreviewTheme {
+        NotificationsContent(
+            NotificationsUiState(
+                listOf(
+                    AppNotification(9, "", "", "CHAT_MESSAGE", "2026-09-28T08:40:00Z"),
+                    AppNotification(
+                        10,
+                        "",
+                        "",
+                        "CHAT_MESSAGE",
+                        "2026-09-28T08:10:00Z",
+                        readAt = "2026-09-28T08:20:00Z",
+                    ),
+                    reminder,
+                ),
+            ),
+            NotificationFilter.All,
+            now,
+        )
+    }
+
 @Preview
 @Composable
 internal fun NotificationAppointmentTrayPreview() =

@@ -62,6 +62,7 @@ import shifa.composeapp.generated.resources.addedByDoctor
 import shifa.composeapp.generated.resources.addedByYou
 import shifa.composeapp.generated.resources.all
 import shifa.composeapp.generated.resources.camera
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.cancel
 import shifa.composeapp.generated.resources.change
 import shifa.composeapp.generated.resources.delete
@@ -109,13 +110,13 @@ import shifa.composeapp.generated.resources.save
 import shifa.composeapp.generated.resources.searchDocuments
 import shifa.composeapp.generated.resources.upload
 import shifa.uz.data.model.PatientDocument
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.CardTitle
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaCardSkeleton
@@ -188,8 +189,13 @@ fun DocumentsScreen(
         viewModel.signedOut.collect { signedOut() }
     }
     var tray by rememberSaveable { mutableStateOf(false) }
-    val takePhoto = rememberCameraLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera") } }
-    val pickPhoto = rememberImagePickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "photo") } }
+    val photo = stringResource(Res.string.photo)
+    val takePhoto =
+        rememberCameraLauncher({ viewModel.showError(Res.string.cameraPermissionDenied) }) {
+            it?.let { viewModel.pick(it.fileName, it.fileBytes, "camera", photo) }
+        }
+    val pickPhoto =
+        rememberImagePickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "photo", photo) } }
     val pickFile = rememberDocumentPickerLauncher { it?.let { viewModel.pick(it.fileName, it.fileBytes, "file") } }
     DocumentsContent(
         state,
@@ -203,6 +209,7 @@ fun DocumentsScreen(
         onAccount = onAccount,
         onOpen = onOpen,
         onDelete = viewModel::delete,
+        onNoticeGone = viewModel::clearNotice,
         onUpload = { tray = true },
         contentPadding = contentPadding,
     )
@@ -248,6 +255,7 @@ internal fun DocumentsContent(
     onOpen: (PatientDocument) -> Unit = {},
     onDelete: (PatientDocument) -> Unit = {},
     onUpload: () -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val density = LocalDensity.current
@@ -296,7 +304,7 @@ internal fun DocumentsContent(
                         end = ShifaSpacing.Inset.Md,
                     ),
                     verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-                ) { Banners(state.error, state.notice) }
+                ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
             }
             PullToRefreshBox(state.isLoading && state.documents != null, onRefresh, Modifier.weight(1f)) {
                 // Ids may be blank or repeated, so items aren't keyed; key(document) keeps a swipe on its own card.

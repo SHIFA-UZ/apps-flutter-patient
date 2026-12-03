@@ -33,9 +33,9 @@ import shifa.uz.data.analytics.analyticsName
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.ui.home.HomeSection
 import shifa.uz.ui.home.TaskCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
@@ -74,6 +74,7 @@ fun TasksScreen(
         },
         viewModel::refresh,
         onTask,
+        viewModel::clearNotice,
     )
 }
 
@@ -87,6 +88,7 @@ internal fun TasksContent(
     onTab: (TasksTab) -> Unit = {},
     onRefresh: () -> Unit = {},
     onTask: (RemoteCareTask) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -118,7 +120,7 @@ internal fun TasksContent(
                     .padding(ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
             ) {
-                Banners(state.error, state.notice)
+                Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                 // Figma: the Completed cards have no progress bar.
                 HomeSection(
                     null,
@@ -126,7 +128,15 @@ internal fun TasksContent(
                     state.isLoading,
                     Res.string.noTasksFound,
                     limit = Int.MAX_VALUE,
-                ) { TaskCard(it, now, { onTask(it) }, progress = tab == TasksTab.Open) }
+                ) {
+                    TaskCard(
+                        it,
+                        now,
+                        { onTask(it) },
+                        progress = tab == TasksTab.Open,
+                        descriptionMaxLines = Int.MAX_VALUE,
+                    )
+                }
             }
         }
     }

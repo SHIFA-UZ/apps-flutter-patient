@@ -43,7 +43,8 @@ import shifa.uz.ui.theme.lineBox
 /**
  * Figma input-field. States map to: disabled = !enabled, error = isError,
  * active = focused, filled = non-empty value, default = otherwise.
- * [trailingIcon] replaces the clear X (e.g. a password eye).
+ * [trailingIcon] replaces the clear X (e.g. a password eye). [maxLines] > 1: starts as one line and grows
+ * up to that many, then scrolls (a short note such as the booking reason).
  */
 @Composable
 fun ShifaInputField(
@@ -60,6 +61,7 @@ fun ShifaInputField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
     multiline: Boolean = false, // the comment field: grows from Figma's 134, text from the top
+    maxLines: Int = 1,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -76,7 +78,8 @@ fun ShifaInputField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled,
-            singleLine = !multiline,
+            singleLine = !multiline && maxLines == 1,
+            maxLines = if (multiline) Int.MAX_VALUE else maxLines,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = ShifaColors.Text.Primary),
             cursorBrush = SolidColor(ShifaColors.Border.Focus),
             keyboardOptions = keyboardOptions,
@@ -96,7 +99,13 @@ fun ShifaInputField(
                     verticalAlignment = if (multiline) Alignment.Top else Alignment.CenterVertically,
                 ) {
                     Column(
-                        Modifier.weight(1f).then(if (multiline) Modifier else Modifier.height(ShifaSize.S30)),
+                        Modifier.weight(1f).then(
+                            when {
+                                multiline -> Modifier
+                                maxLines > 1 -> Modifier.heightIn(min = ShifaSize.S30)
+                                else -> Modifier.height(ShifaSize.S30)
+                            },
+                        ),
                         verticalArrangement = Arrangement.Center,
                     ) {
                         val floating = enabled && (focused || isError || value.isNotEmpty())

@@ -3,6 +3,7 @@ package shifa.uz.data.api
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.errorInvalidCredentials
 import shifa.composeapp.generated.resources.errorVideoCallHasEnded
 import shifa.composeapp.generated.resources.errorVideoCallNotYetAvailable
 import shifa.composeapp.generated.resources.errorVideoCallPaymentRequired
@@ -29,6 +30,14 @@ class ErrorMessagesTest {
             .isEqualTo(FAILED_TO_LOAD_NOTIFICATIONS)
         assertThat(sanitizeError(429, "Rate limit exceeded for 10.0.0.1", FAILED_TO_LOAD_NOTIFICATIONS, false, null))
             .isEqualTo(TOO_MANY_REQUESTS)
+    }
+
+    @Test
+    fun `every failed sign-in shows the one neutral text (UIT B101)`() {
+        for (raw in listOf("Invalid credentials - password mismatch", "Invalid credentials", "Bad password")) {
+            assertThat(ApiException.of(401, sanitizeError(401, raw, LOGIN_FAILED)).toUserMessage())
+                .isEqualTo(Res.string.errorInvalidCredentials)
+        }
     }
 
     @Test

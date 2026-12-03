@@ -26,7 +26,7 @@ import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.codeSentAgain
 import shifa.composeapp.generated.resources.emailOrPhoneRequired
 import shifa.composeapp.generated.resources.errorFailedToResetPassword
-import shifa.composeapp.generated.resources.invalidPhone
+import shifa.composeapp.generated.resources.invalidEmailOrPhone
 import shifa.composeapp.generated.resources.invalidVerificationCode
 import shifa.composeapp.generated.resources.passwordsDoNotMatch
 import shifa.uz.data.analytics.AnalyticsEvent
@@ -97,7 +97,7 @@ class ForgotPasswordViewModelTest {
             classToTest.onIdentifierChange("ali99")
             classToTest.next()
             runCurrent()
-            assertThat(state.identifierError).isEqualTo(Res.string.invalidPhone)
+            assertThat(state.identifierError).isEqualTo(Res.string.invalidEmailOrPhone)
             verifyBlocking(auth, never()) { sendForgotPasswordOtp(any()) }
         }
 
@@ -112,6 +112,23 @@ class ForgotPasswordViewModelTest {
             classToTest.back()
             reachCode("90 123 45 67")
             verifyBlocking(auth) { sendForgotPasswordOtp("+998901234567") }
+        }
+
+    @Test
+    fun `any identifier reaches the code screen, whose hint names what was typed (UIT B101)`() =
+        runTest {
+            // The backend answers an identifier without an account like any other: the app can't tell them apart.
+            reachCode("nobody@shifa.uz")
+            assertThat(state.step).isEqualTo(ForgotPasswordStep.Code)
+            assertThat(state.error).isNull()
+            assertThat(state.isEmail).isTrue() // "Check the email you entered"
+
+            classToTest.back()
+            wheneverBlocking { auth.sendForgotPasswordOtp(any()) } doReturn Result.success(OtpChannel.Sms)
+            reachCode("90 000 00 00")
+            assertThat(state.step).isEqualTo(ForgotPasswordStep.Code)
+            assertThat(state.channel).isEqualTo(OtpChannel.Sms)
+            assertThat(state.isEmail).isFalse() // "Check the phone number you entered"
         }
 
     @Test

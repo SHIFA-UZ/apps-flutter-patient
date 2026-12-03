@@ -60,10 +60,10 @@ import shifa.uz.data.analytics.fileType
 import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.PatientDocument
 import shifa.uz.ui.bookings.PastCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
 import shifa.uz.ui.widgets.ShifaPrimaryButton
@@ -122,6 +122,7 @@ fun DocumentViewerScreen(
             viewModel.load()
         },
         onDownload = { viewModel.download(saver::saveFile) },
+        onNoticeGone = viewModel::clearNotice,
     )
     if (state.confirmDelete) {
         Dialog(viewModel::dismissDelete) {
@@ -159,6 +160,7 @@ internal fun DocumentViewerContent(
     onMore: (() -> Unit)? = null,
     onRetry: () -> Unit = {},
     onDownload: () -> Unit = {},
+    onNoticeGone: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
@@ -169,7 +171,7 @@ internal fun DocumentViewerContent(
             verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
         ) {
             // Without the file, the page itself shows the error.
-            if (state.bytes != null) Banners(state.error, state.notice)
+            if (state.bytes != null) Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
             val appointment = state.appointment
             AnimatedVisibility(appointment != null && onAppointment != null && !expanded) {
                 if (appointment != null && onAppointment != null) {

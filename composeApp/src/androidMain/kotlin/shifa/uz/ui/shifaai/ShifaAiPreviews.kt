@@ -124,3 +124,9 @@ internal fun ShifaAiRecordingPreview() =
             now = now,
         )
     }
+
+// The last question has no reply (Back mid-stream, a failed stream): Regenerate under it (UIT B105).
+@Preview(widthDp = 393, heightDp = 852)
+@Composable
+internal fun ShifaAiUnansweredPreview() =
+    PreviewTheme { ShifaAiChatContent(ShifaAiUiState(chats, chat = headache), onMore = {}, now = now) }

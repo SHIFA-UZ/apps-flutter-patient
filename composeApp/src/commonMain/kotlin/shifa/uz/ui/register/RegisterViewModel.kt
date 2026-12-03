@@ -169,8 +169,7 @@ class RegisterViewModel(
                         }
                         "doctor" -> {
                             analytics.track(AnalyticsEvent.SignupIdentifierConflict("doctor_exists"))
-                            val name = listOfNotNull(it.firstName, it.lastName).joinToString(" ")
-                            update { copy(isLoading = false, dialog = RegisterDialog.ExistingDoctor(name)) }
+                            update { copy(isLoading = false, dialog = RegisterDialog.ExistingDoctor) }
                         }
                         else -> {
                             analytics.track(

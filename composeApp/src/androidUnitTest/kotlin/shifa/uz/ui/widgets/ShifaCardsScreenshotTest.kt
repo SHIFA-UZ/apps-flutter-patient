@@ -15,4 +15,9 @@ class ShifaCardsScreenshotTest {
     fun `all cards`() {
         captureRoboImage("screenshots/ShifaCards_all_cards.png") { CardsPreview() }
     }
+
+    @Test
+    fun `task and switch row`() {
+        captureRoboImage("screenshots/ShifaCards_task_and_switch_row.png") { TaskAndSwitchRowPreview() }
+    }
 }

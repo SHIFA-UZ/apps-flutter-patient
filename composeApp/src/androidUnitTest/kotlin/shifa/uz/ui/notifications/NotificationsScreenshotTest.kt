@@ -17,6 +17,11 @@ class NotificationsScreenshotTest {
     }
 
     @Test
+    fun messages() {
+        captureRoboImage("screenshots/Notifications_messages.png") { NotificationsMessagesPreview() }
+    }
+
+    @Test
     fun emptyFilter() {
         captureRoboImage("screenshots/Notifications_emptyFilter.png") { NotificationsEmptyFilterPreview() }
     }

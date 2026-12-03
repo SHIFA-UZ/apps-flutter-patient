@@ -2,6 +2,7 @@ package shifa.uz.ui.widgets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -21,11 +24,13 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 import org.jetbrains.compose.resources.painterResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.ic_bar_chart_24
 import shifa.composeapp.generated.resources.ic_eye_20
 import shifa.composeapp.generated.resources.ic_globe_24
 import shifa.composeapp.generated.resources.ic_plus_16
 import shifa.composeapp.generated.resources.ic_plus_18
 import shifa.composeapp.generated.resources.ic_plus_22
+import shifa.composeapp.generated.resources.ic_shield_24
 import shifa.composeapp.generated.resources.ic_trash_24
 import shifa.uz.ui.navigation.ShifaNavBar
 import shifa.uz.ui.navigation.ShifaTab
@@ -219,6 +224,26 @@ internal fun CardsPreview() =
         ShifaSettingsItem("Delete my Account", {}, icon = Res.drawable.ic_trash_24, destructive = true)
     }
 
+// UIT B11: a task's own page shows the whole description; UIT B119: a switch row.
+@Preview
+@Composable
+internal fun TaskAndSwitchRowPreview() =
+    Gallery {
+        ShifaTaskCard(
+            "Blood pressure",
+            "Measure your blood pressure sitting, after 5 minutes of rest. Enter the upper (systolic) value.",
+            "Started 17.08.2026",
+            type = ShifaTaskType.Vitals,
+            tag = "Vital",
+            completed = 3,
+            total = 14,
+            descriptionMaxLines = Int.MAX_VALUE,
+        )
+        ShifaSettingsItem("Privacy", {}, icon = Res.drawable.ic_shield_24)
+        ShifaSettingsItem("Share usage data", {}, icon = Res.drawable.ic_bar_chart_24, checked = true)
+        ShifaSettingsItem("Share usage data", {}, icon = Res.drawable.ic_bar_chart_24, checked = false)
+    }
+
 @Preview
 @Composable
 internal fun PageHeaderPreview() =
@@ -228,11 +253,42 @@ internal fun PageHeaderPreview() =
         ShifaSubHeader("Page Name", onBack = {}, onCheck = {}, onMore = {})
     }
 
+// A title that fits is centred on the full width whatever the actions; a longer one slides clear of the buttons, and
+// only one wider than the space between them ellipsises.
+@Preview
+@Composable
+internal fun SubHeaderTitlesPreview() =
+    Gallery {
+        ShifaSubHeader("Profile", onBack = {})
+        ShifaSubHeader("Reschedule Appointment", onBack = {})
+        ShifaSubHeader("Редактировать профиль", onBack = {})
+        ShifaSubHeader("Notifications", onBack = {}, onCheck = {})
+        ShifaSubHeader("L4 Headache care recommendations for the patient", onBack = {}, onMore = {})
+        ShifaSubHeader("Dr. Abdurakhmonov Jasur Rakhimovich", onBack = {}, avatar = true)
+    }
+
 @Preview
 @Composable
 internal fun NavBarPreview() =
     Gallery(background = ShifaColors.Bg.Canvas) {
         ShifaTab.entries.forEach { ShifaNavBar(selected = it, onSelect = {}) }
+    }
+
+/** The Messages tab's unread badge, and a list scrolled under the bar: it must not show through the labels. */
+@Preview
+@Composable
+internal fun NavBarBadgePreview() =
+    Gallery(background = ShifaColors.Bg.Canvas) {
+        Box {
+            Text(
+                "Jasur Rakhimov General Practitioner (GP) 14:00, 4 Dec ".repeat(6),
+                Modifier.matchParentSize(),
+                style = MaterialTheme.typography.titleMedium,
+                color = ShifaColors.Text.Primary,
+            )
+            ShifaNavBar(selected = ShifaTab.Home, onSelect = {}, badges = mapOf(ShifaTab.Messages to 3))
+        }
+        ShifaNavBar(selected = ShifaTab.Messages, onSelect = {}, badges = mapOf(ShifaTab.Messages to 120))
     }
 
 private const val INFO =

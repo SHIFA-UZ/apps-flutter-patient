@@ -60,7 +60,6 @@ import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.data.model.TaskCheckIn
 import shifa.uz.ui.home.TaskCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.tasks.TaskCheckInUiState.Companion.BOOLEAN
 import shifa.uz.ui.tasks.TaskCheckInUiState.Companion.NUMERIC
 import shifa.uz.ui.theme.ShifaColors
@@ -69,6 +68,7 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaBanner
 import shifa.uz.ui.widgets.ShifaBannerType
 import shifa.uz.ui.widgets.ShifaCalendarCard
@@ -191,7 +191,7 @@ internal fun TaskCheckInContent(
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
             ) {
                 Banners(state.error.takeIf { state.day == null }, state.notice)
-                TaskCard(state.shownTask, now, null, progress = true)
+                TaskCard(state.shownTask, now, null, progress = true, descriptionMaxLines = Int.MAX_VALUE)
                 val dates = monthGrid(state.month)
                 val first = state.firstMonth
                 val last = state.lastMonth
@@ -289,6 +289,7 @@ private fun DueCard(
     getCurrentInstant(),
     null,
     due = checkIn.scheduledTime?.take(5)?.let { stringResource(Res.string.dueAt, it) },
+    descriptionMaxLines = Int.MAX_VALUE,
 )
 
 /** The value by the task's input type, the comment, then Submit Entry (12 §3.2). */

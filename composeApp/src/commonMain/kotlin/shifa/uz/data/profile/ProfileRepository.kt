@@ -10,6 +10,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -46,6 +47,16 @@ class ProfileRepository(
                 setBody(update)
             }
         }
+
+    /**
+     * P2 `{timeZone}` with the device zone when it differs from [patient]'s (15 §Time zone, 01 §timezone sync): the
+     * backend and the doctor app read task times in it. Null when nothing was sent.
+     */
+    suspend fun syncTimeZone(
+        patient: PatientProfile,
+        zone: String = TimeZone.currentSystemDefault().id,
+    ): Result<PatientProfile>? =
+        if (zone.isBlank() || zone == patient.timeZone) null else updateProfile(ProfileUpdate(timeZone = zone))
 
     /** P5, 10 s timeout (14 §3.1.3). */
     suspend fun requestDeletion(): Result<DeleteAccountChallenge> =

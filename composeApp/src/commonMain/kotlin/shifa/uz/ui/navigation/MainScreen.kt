@@ -32,6 +32,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -109,6 +110,7 @@ fun MainScreen(
         val messages = viewModel { MessagesViewModel() }
         val homeState by home.state.collectAsState()
         val aiState by shifaAi.state.collectAsState()
+        val messagesState by messages.state.collectAsState()
         var tab by rememberSaveable { mutableStateOf(ShifaTab.Home) }
         var page by rememberSaveable { mutableStateOf<Page?>(null) }
         var list by rememberSaveable { mutableStateOf<BookingsList?>(null) }
@@ -131,6 +133,7 @@ fun MainScreen(
                 aiState.chat, chat, list, checkIn, appointment, rescheduling, live, doctor, booking, page, viewing,
                 upcomingOpen.takeIf { it }, tasksOpen.takeIf { it }, call.takeIf { !callMinimized },
             )
+        val covered = openPages.any { it != null }
         // A field on the page left behind keeps the keyboard up (iOS has no key to hide it): opening a doctor from the
         // search results, a booking, a chat or another tab lets go of it.
         val focus = LocalFocusManager.current
@@ -166,6 +169,8 @@ fun MainScreen(
             merge(home.signedOut, messages.signedOut, bookings.signedOut, documents.signedOut)
                 .collect { logOut("session_expired") }
         }
+        // The chats load with the shell, not with their tab, so the Messages tab's unread badge shows from the start.
+        LaunchedEffect(messages) { if (messages.state.value.conversations == null) messages.load() }
         PushSetup()
         // Back in front after a while: what's on screen may be hours old, and nothing else reloads it.
         var leftAt by remember { mutableStateOf<TimeMark?>(null) }
@@ -220,84 +225,89 @@ fun MainScreen(
         }
         Box(Modifier.fillMaxSize()) {
             TrackScreen(tab.analyticsScreen)
-            tabs.SaveableStateProvider(tab) {
-                when (tab) {
-                    ShifaTab.Home ->
-                        HomeScreen(
-                            onNotifications = { page = Page.Notifications },
-                            onAccount = { page = Page.Account },
-                            onUpcoming = { upcomingOpen = true },
-                            onAppointment = { appointment = it },
-                            onLive = { live = it },
-                            onTasks = { tasksOpen = true },
-                            onDoctors = { list = BookingsList.MyDoctors },
-                            onDoctor = { doctor = it },
-                            onSignedOut = { onLogOut("session_expired") },
-                            contentPadding = navPadding,
-                            viewModel = home,
-                        )
-                    ShifaTab.Documents ->
-                        DocumentsScreen(
-                            avatarUrl = homeState.photoUrl,
-                            patientName = homeState.fullName,
-                            notificationCount = homeState.unreadNotifications,
-                            onNotifications = { page = Page.Notifications },
-                            onAccount = { page = Page.Account },
-                            onOpen = { viewing = it },
-                            onSignedOut = { onLogOut("session_expired") },
-                            contentPadding = navPadding,
-                            viewModel = documents,
-                        )
-                    ShifaTab.Bookings ->
-                        BookingsScreen(
-                            avatarUrl = homeState.photoUrl,
-                            notificationCount = homeState.unreadNotifications,
-                            onNotifications = { page = Page.Notifications },
-                            onAccount = { page = Page.Account },
-                            onAppointment = { appointment = it },
-                            onDoctor = { doctor = it },
-                            onList = { list = it },
-                            onSignedOut = { onLogOut("session_expired") },
-                            contentPadding = navPadding,
-                            viewModel = bookings,
-                        )
-                    ShifaTab.ShifaAi ->
-                        ShifaAiScreen(
-                            shifaAi,
-                            avatarUrl = homeState.photoUrl,
-                            notificationCount = homeState.unreadNotifications,
-                            onNotifications = { page = Page.Notifications },
-                            onAccount = { page = Page.Account },
-                            contentPadding = navPadding,
-                        )
-                    ShifaTab.Messages ->
-                        MessagesScreen(
-                            avatarUrl = homeState.photoUrl,
-                            notificationCount = homeState.unreadNotifications,
-                            onNotifications = { page = Page.Notifications },
-                            onAccount = { page = Page.Account },
-                            onOpen = { chat = it },
-                            onSignedOut = { onLogOut("session_expired") },
-                            contentPadding = navPadding,
-                            viewModel = messages,
-                        )
-                    else -> ComingSoon(stringResource(tab.label))
+            // An open page hides the tabs and the bar from screen readers too (they stay composed, so the modifier
+            // switches, not the tree).
+            Box(Modifier.fillMaxSize().then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)) {
+                tabs.SaveableStateProvider(tab) {
+                    when (tab) {
+                        ShifaTab.Home ->
+                            HomeScreen(
+                                onNotifications = { page = Page.Notifications },
+                                onAccount = { page = Page.Account },
+                                onUpcoming = { upcomingOpen = true },
+                                onAppointment = { appointment = it },
+                                onLive = { live = it },
+                                onTasks = { tasksOpen = true },
+                                onDoctors = { list = BookingsList.MyDoctors },
+                                onDoctor = { doctor = it },
+                                onSignedOut = { onLogOut("session_expired") },
+                                contentPadding = navPadding,
+                                viewModel = home,
+                            )
+                        ShifaTab.Documents ->
+                            DocumentsScreen(
+                                avatarUrl = homeState.photoUrl,
+                                patientName = homeState.fullName,
+                                notificationCount = homeState.unreadNotifications,
+                                onNotifications = { page = Page.Notifications },
+                                onAccount = { page = Page.Account },
+                                onOpen = { viewing = it },
+                                onSignedOut = { onLogOut("session_expired") },
+                                contentPadding = navPadding,
+                                viewModel = documents,
+                            )
+                        ShifaTab.Bookings ->
+                            BookingsScreen(
+                                avatarUrl = homeState.photoUrl,
+                                notificationCount = homeState.unreadNotifications,
+                                onNotifications = { page = Page.Notifications },
+                                onAccount = { page = Page.Account },
+                                onAppointment = { appointment = it },
+                                onDoctor = { doctor = it },
+                                onList = { list = it },
+                                onSignedOut = { onLogOut("session_expired") },
+                                contentPadding = navPadding,
+                                viewModel = bookings,
+                            )
+                        ShifaTab.ShifaAi ->
+                            ShifaAiScreen(
+                                shifaAi,
+                                avatarUrl = homeState.photoUrl,
+                                notificationCount = homeState.unreadNotifications,
+                                onNotifications = { page = Page.Notifications },
+                                onAccount = { page = Page.Account },
+                                contentPadding = navPadding,
+                            )
+                        ShifaTab.Messages ->
+                            MessagesScreen(
+                                avatarUrl = homeState.photoUrl,
+                                notificationCount = homeState.unreadNotifications,
+                                onNotifications = { page = Page.Notifications },
+                                onAccount = { page = Page.Account },
+                                onOpen = { chat = it },
+                                onSignedOut = { onLogOut("session_expired") },
+                                contentPadding = navPadding,
+                                viewModel = messages,
+                            )
+                        else -> ComingSoon(stringResource(tab.label))
+                    }
                 }
+                ShifaNavBar(
+                    tab,
+                    { tab = it },
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { navPadding = PaddingValues(bottom = with(density) { it.height.toDp() }) }
+                        .navigationBarsPadding()
+                        .padding(ShifaSpacing.Inset.Md),
+                    ShifaTab.entries.filter { it != ShifaTab.ShifaAi || homeState.shifaAi },
+                    badges = mapOf(ShifaTab.Messages to messagesState.conversations.orEmpty().sumOf { it.unreadCount }),
+                )
             }
-            ShifaNavBar(
-                tab,
-                { tab = it },
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { navPadding = PaddingValues(bottom = with(density) { it.height.toDp() }) }
-                    .navigationBarsPadding()
-                    .padding(ShifaSpacing.Inset.Md),
-                ShifaTab.entries.filter { it != ShifaTab.ShifaAi || homeState.shifaAi },
-            )
             // Overlays, later ones on top: a Shifa AI chat → a doctor's chat → a full list → Upcoming → My Tasks → a check-in → details → a live visit → its doctor → Create Booking → a page → a certificate / document → a call.
             // An open page covers the tabs. Without this layer a tap or drag on its empty parts (a header, the canvas)
             // reached the tab underneath: its buttons, its search field, its pull-to-refresh.
-            if (openPages.any { it != null }) Box(Modifier.fillMaxSize().pointerInput(Unit) {})
+            if (covered) Box(Modifier.fillMaxSize().pointerInput(Unit) {})
             if (aiState.chat != null) {
                 BackHandler { shifaAi.close() }
                 ShifaAiChatScreen(shifaAi, onBack = shifaAi::close, onSignedOut = { onLogOut("session_expired") })
@@ -370,8 +380,12 @@ fun MainScreen(
                             onBack = { appointment = null },
                             onDoctor = { doctor = it },
                             onReschedule = { rescheduling = it },
+                            // Like a reschedule: on Bookings, where the "cancelled" notice shows (from Home it showed later).
                             onCancelled = {
                                 appointment = null
+                                list = null
+                                upcomingOpen = false
+                                tab = ShifaTab.Bookings
                                 bookings.onCancelled()
                                 home.refresh()
                             },

@@ -15,4 +15,9 @@ class ShifaNavBarScreenshotTest {
     fun `each tab selected`() {
         captureRoboImage("screenshots/ShifaNavBar_each_tab_selected.png") { NavBarPreview() }
     }
+
+    @Test
+    fun `an unread badge, over a list`() {
+        captureRoboImage("screenshots/ShifaNavBar_badge.png") { NavBarBadgePreview() }
+    }
 }

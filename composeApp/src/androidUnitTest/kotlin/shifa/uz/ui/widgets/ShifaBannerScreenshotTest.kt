@@ -15,4 +15,9 @@ class ShifaBannerScreenshotTest {
     fun `all types`() {
         captureRoboImage("screenshots/ShifaBanner_all_types.png") { BannerPreview() }
     }
+
+    @Test
+    fun notices() {
+        captureRoboImage("screenshots/ShifaBanner_notices.png") { NoticesPreview() }
+    }
 }

@@ -91,7 +91,10 @@ class EditProfileViewModel(
         }
     }
 
-    /** P2 with the non-empty fields; no photoUrl (14 Q1, Q3). The language applies once saved. */
+    /**
+     * P2 without photoUrl (14 Q1, Q3). The address fields go even when empty: an omitted key keeps the old value, so
+     * "" is how a cleared field is cleared. The language applies once saved.
+     */
     fun save() {
         val s = _state.value
         if (s.isSaving) return
@@ -106,9 +109,9 @@ class EditProfileViewModel(
                 lastName = s.lastName.trim(),
                 birthDate = s.birthDate?.toString(),
                 gender = s.gender?.value,
-                address = s.address.trim().ifEmpty { null },
+                address = s.address.trim(),
                 language = s.language.code,
-                locationStreetAddress = s.streetAddress.trim().ifEmpty { null },
+                locationStreetAddress = s.streetAddress.trim(),
             )
         viewModelScope.launch {
             profile.updateProfile(request).fold(

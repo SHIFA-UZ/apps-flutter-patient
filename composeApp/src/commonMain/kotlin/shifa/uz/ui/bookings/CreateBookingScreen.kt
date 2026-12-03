@@ -64,6 +64,8 @@ import shifa.composeapp.generated.resources.ic_check_12
 import shifa.composeapp.generated.resources.ic_check_16
 import shifa.composeapp.generated.resources.ic_info_16
 import shifa.composeapp.generated.resources.ic_paperclip_16
+import shifa.composeapp.generated.resources.img_click_logo
+import shifa.composeapp.generated.resources.img_stripe_logo
 import shifa.composeapp.generated.resources.months
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.noAvailableTimeSlots
@@ -86,11 +88,11 @@ import shifa.uz.data.model.AvailableSlot
 import shifa.uz.data.model.Doctor
 import shifa.uz.ui.doctors.DoctorHeaderCard
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.DayPicker
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaBanner
 import shifa.uz.ui.widgets.ShifaBannerType
@@ -226,6 +228,7 @@ internal fun CreateBookingContent(
                     stringResource(Res.string.reason),
                     Modifier.fillMaxWidth(),
                     clearable = false,
+                    maxLines = 3, // 06 §3.1
                 )
             }
             ShifaSection(stringResource(Res.string.attachDocumentsOptional)) {
@@ -349,7 +352,7 @@ private fun VideoSection(
     onVideoChange: (Boolean) -> Unit,
 ) = ShifaSection(
     stringResource(Res.string.videoConsultation),
-    action = { ShifaSwitch(state.isVideo, onVideoChange) },
+    action = { ShifaSwitch(state.isVideo, onVideoChange, stringResource(Res.string.videoConsultation)) },
 ) {
     state.slot?.let { slot ->
         slot.start?.let {
@@ -466,6 +469,12 @@ internal fun ConfirmPaymentTray(
             it.name,
             it.price,
             Modifier.fillMaxWidth(),
+            logo =
+                when (it.provider) {
+                    "CLICK" -> Res.drawable.img_click_logo
+                    "STRIPE" -> Res.drawable.img_stripe_logo
+                    else -> null
+                },
             selected = methods.size > 1 && it.provider == state.provider,
             onClick = { onProvider(it.provider) }.takeIf { methods.size > 1 },
         )

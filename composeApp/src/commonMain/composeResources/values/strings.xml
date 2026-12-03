@@ -113,6 +113,8 @@
     <string name="clinicAddress">Clinic Address</string>
     <string name="close">Close</string>
     <string name="codeExpiresIn">Code expires in %1$s</string>
+    <string name="codeNotReceivedEmail">Didn't get a code? Check the email you entered.</string>
+    <string name="codeNotReceivedPhone">Didn't get a code? Check the phone number you entered, or the email on your account.</string>
     <string name="codeSentAgain">Verification code sent again</string>
     <string name="comingSoon">Coming soon</string>
     <string name="comment">Comment</string>
@@ -228,6 +230,9 @@
     <string name="doctorsCount">%1$s verified doctors</string>
     <string name="doctorsPageSummary">Page %1$s of %2$s · %3$s doctors</string>
     <string name="document">Document</string>
+    <string name="fileSizeB">%1$s B</string>
+    <string name="fileSizeKb">%1$s KB</string>
+    <string name="fileSizeMb">%1$s MB</string>
     <string name="documentAccessApproved">Access granted</string>
     <string name="documentAccessApprovedMessage">Your document access request was approved.</string>
     <string name="documentAccessApprovedTitle">Document access approved</string>
@@ -332,8 +337,7 @@
     <string name="errorFailedToSendSmsCode">Failed to send SMS code</string>
     <string name="errorFailedToSendVerificationCode">Failed to send verification code</string>
     <string name="errorFirebaseVerificationNotConfigured">Firebase verification not configured</string>
-    <string name="errorInvalidCredentials">No account found with this phone number or email. Check your entry or create an account.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Incorrect password. Please try again or reset your password.</string>
+    <string name="errorInvalidCredentials">Incorrect phone number, email or password. Please try again or reset your password.</string>
     <string name="errorInvalidKey">Invalid key</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Invalid or expired email verification code</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Invalid or expired phone verification</string>
@@ -353,7 +357,6 @@
     <string name="errorNoAccountFound">No account found</string>
     <string name="errorNoAdminAccountFound">No admin account found</string>
     <string name="errorNoDoctorAccountFound">No doctor account found</string>
-    <string name="errorNoEmailOnFileContactSupport">No email address on file. Please contact support.</string>
     <string name="errorNoPatientAccountFound">No patient account found</string>
     <string name="errorNoTokenReceived">No token received</string>
     <string name="errorNoTokenReceivedFromServer">No token received from server</string>
@@ -393,7 +396,7 @@
     <string name="errorVideoCallPaymentRequired">Payment is required before you can join this video consultation.</string>
     <string name="errorYourAccountHasBeenBlocked">Your account has been blocked</string>
     <string name="exampleValue">e.g., 120/80</string>
-    <string name="existingDoctorMessage">You already have a doctor account for %1$s. Create your patient account to use the patient app; you will use your doctor password to log in. A verification code will be sent to your phone.</string>
+    <string name="existingDoctorMessage">This phone number or email already has a doctor account. Create your patient account to use the patient app; you will use your doctor password to log in. A verification code will be sent to your phone.</string>
     <string name="existingDoctorTitle">Existing doctor account found</string>
     <string name="existingPatientMessage">An account with this email or phone already exists. Use Forgot Password to sign in, or enter a different email and phone number.</string>
     <string name="failedToBookAppointment">Failed to book appointment</string>
@@ -472,13 +475,14 @@
     <string name="information">Information</string>
     <string name="invalidEmail">Please enter a valid email address</string>
     <string name="invalidPhone">Please enter a valid phone number</string>
+    <string name="invalidEmailOrPhone">Please enter a valid email or phone number</string>
     <string name="invalidVerificationCode">Invalid or expired code</string>
     <string name="isTyping">is typing</string>
     <string name="join">Join</string>
     <string name="joinVideoCall">Join Video Call</string>
     <string name="justNow">Just now</string>
     <string name="language">Language</string>
-    <string name="languageChanged">Language changed to</string>
+    <string name="languageChanged">Language changed to %1$s</string>
     <string name="lastName">Last name</string>
     <string name="lastVisit">Last Visit</string>
     <string name="latitude">Latitude</string>
@@ -596,7 +600,9 @@
     <string name="passwordRequirementDigit">One number</string>
     <string name="passwordRequirementLowercase">One lowercase letter</string>
     <string name="passwordRequirementMaxLength">At most 128 characters</string>
+    <string name="passwordRequirementMet">Met</string>
     <string name="passwordRequirementMinLength">At least 8 characters</string>
+    <string name="passwordRequirementNotMet">Not met</string>
     <string name="passwordRequirementSpecialChar">One special character (!@#$%^&amp;* etc.)</string>
     <string name="passwordRequirementUppercase">One uppercase letter</string>
     <string name="passwordResetSuccess">Password reset successfully.</string>

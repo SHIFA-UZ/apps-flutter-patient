@@ -24,11 +24,16 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.bookings
+import shifa.composeapp.generated.resources.cancelled
+import shifa.composeapp.generated.resources.completed
+import shifa.composeapp.generated.resources.confirmed
+import shifa.composeapp.generated.resources.missed
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.myDoctors
 import shifa.composeapp.generated.resources.noAppointmentsFound
 import shifa.composeapp.generated.resources.noDoctorsFound
 import shifa.composeapp.generated.resources.pastAppointments
+import shifa.composeapp.generated.resources.pending
 import shifa.composeapp.generated.resources.recommendedDoctors
 import shifa.composeapp.generated.resources.retry
 import shifa.composeapp.generated.resources.search
@@ -44,9 +49,9 @@ import shifa.uz.ui.home.DoctorCard
 import shifa.uz.ui.home.HOME_ITEMS
 import shifa.uz.ui.home.HomeSection
 import shifa.uz.ui.home.slot
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaAppointmentStatus
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip
@@ -91,9 +96,10 @@ fun BookingsScreen(
         now = getCurrentInstant(),
         avatarUrl = avatarUrl,
         notificationCount = notificationCount,
-        onRefresh = viewModel::load,
+        onRefresh = { viewModel.load(pulled = true) },
         onSearch = viewModel::search,
         onFilter = viewModel::filterBy,
+        onNoticeGone = viewModel::clearNotice,
         onNotifications = onNotifications,
         onAccount = onAccount,
         onAppointment = onAppointment,
@@ -121,6 +127,7 @@ internal fun BookingsContent(
     onAppointment: (Appointment) -> Unit = {},
     onDoctor: (Doctor) -> Unit = {},
     onList: (BookingsList) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface)) {
@@ -145,11 +152,11 @@ internal fun BookingsContent(
                 }
             }
         }
-        PullToRefreshBox(state.isLoading && state.past != null, onRefresh, Modifier.weight(1f)) {
+        PullToRefreshBox(state.isRefreshing, onRefresh, Modifier.weight(1f)) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
                 ShifaPageElement(ShifaPageElementType.Body) {
                     Column(verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md)) {
-                        Banners(state.error, state.notice)
+                        Banners(state.error, state.notice, onNoticeGone = onNoticeGone)
                         // A first load that failed leaves the page empty: Retry, as on Messages.
                         if (state.error != null && state.past == null && !state.isLoading) {
                             ShifaSecondaryButton(stringResource(Res.string.retry), onRefresh, Modifier.fillMaxWidth())
@@ -257,6 +264,17 @@ internal fun PastCard(
                 appointment.isConfirmed || appointment.status == "COMPLETED" -> ShifaAppointmentStatus.Successful
                 else -> ShifaAppointmentStatus.Warning // never confirmed
             },
+        // The same words as the Home card's note.
+        statusLabel =
+            stringResource(
+                when {
+                    appointment.isCancelled -> Res.string.cancelled
+                    appointment.isNoShow -> Res.string.missed
+                    appointment.status == "COMPLETED" -> Res.string.completed
+                    appointment.isConfirmed -> Res.string.confirmed
+                    else -> Res.string.pending
+                },
+            ),
         video = appointment.isVideo,
         shadow = shadow,
         link = link,

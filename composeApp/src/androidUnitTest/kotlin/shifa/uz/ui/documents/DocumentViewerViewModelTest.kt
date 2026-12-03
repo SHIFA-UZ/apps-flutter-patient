@@ -139,6 +139,20 @@ class DocumentViewerViewModelTest {
         }
 
     @Test
+    fun `a faded saved notice is cleared so a second save shows it again`() =
+        runTest {
+            create()
+            advanceUntilIdle()
+            classToTest.download { name, _ -> Result.success(name) }
+
+            classToTest.clearNotice()
+            assertThat(state.notice).isNull()
+            classToTest.download { name, _ -> Result.success(name) }
+
+            assertThat(state.notice).isEqualTo(Res.string.documentSaved)
+        }
+
+    @Test
     fun `a failed save shows an error`() =
         runTest {
             create()

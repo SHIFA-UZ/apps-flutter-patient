@@ -45,7 +45,7 @@
   - Phone or email is required. A non-Uzbek phone needs an email, because SMS only goes to +998.
   - Phones are normalized like Login (`data/auth/Phone.kt`): 9 digits get `+998`.
   - Names are checked trimmed, and the email regex takes any TLD length. Both fix Q19.
-  - Next calls check-identifier (A2): a patient gets the "already exists" dialog; a doctor gets the "existing doctor" dialog; none (or a 404) goes on.
+  - Next calls check-identifier (A2): a patient gets the "already exists" dialog; a doctor gets the "existing doctor" dialog, which names no one (the backend no longer returns the holder's name, UIT B101); none (or a 404) goes on.
     A phone and an email of different accounts (or an account with another phone or email) is a 409 `IDENTIFIER_CONFLICT`: the step shows "This phone number and email belong to different accounts…" (2026-11-11).
 - Step 2: date of birth (Material date picker, no future dates), country, address. All optional.
   - Country: every ISO country from the OS (`utils/Country.kt`, expect/actual), since there is no country endpoint (15: local catalogs). The name shows in the device language; P2 gets the English name (TR stays "Turkey", like 07 appendix C). Uzbekistan comes first. The closed dropdown opens a searchable `CountryTray` in a bottom sheet, because ~250 rows don't fit the inline menu.
@@ -63,8 +63,8 @@
 ## Forgot password (`ui/forgotpassword/`, AUTH-06)
 
 - No Figma frames: the three steps (05 §3.7–3.9) reuse the register page layout, sub-logo, fields, banners, code entry and password checklist.
-- Step 1: email or phone. Emails are lowercased, phones normalized like Login. Both are validated before sending (Flutter sent anything non-empty, Q8). Send calls A9 with `identifier` and `app=patient`; the reply's `channel` (default email) picks the message: SMS, "sent to <email>", or "sent to the email on your account" for a phone.
-- Step 2: 6 digits, a 60 s resend cooldown, and a 10:00 `m:ss` expiry countdown that turns red in the last minute (display only). There is no verify call, so the code is only checked by A10.
+- Step 1: email or phone. Emails are lowercased, phones normalized like Login. Both are validated before sending (Flutter sent anything non-empty, Q8); without an @ the error asks for "a valid email or phone number", since either may have been meant. Send calls A9 with `identifier` and `app=patient`; the reply's `channel` (default email) picks the message: SMS, "sent to <email>", or "sent to the email on your account" for a phone.
+- Step 2: 6 digits, a 60 s resend cooldown, and a 10:00 `m:ss` expiry countdown that turns red in the last minute (display only). There is no verify call, so the code is only checked by A10. Under the resend button: "Didn't get a code? Check the email you entered." (or "…the phone number you entered, or the email on your account.", since an SMS the provider refuses goes to the account's email unannounced), because the backend answers an identifier without an account like any other (UIT B101) and step 1 always moves on.
 - Step 3: new password with the register checklist and rules, plus confirm. The password is sent as typed (Flutter trimmed it here, Q10).
 - A10 sends the pair the channel asks for: `phone` + `smsOtp`, or `email` + `emailOtp`. A phone whose code went to the account's email is sent as `email`: the backend accepts only these two pairs and looks a phone up in `email` (checked against `AuthController` 2026-11-10; phone + `emailOtp` answered 400). The returned token is saved and the app goes to Home.
 - A code error from A10 goes back to step 2 with the code cleared (Q12). Other errors stay on step 3.

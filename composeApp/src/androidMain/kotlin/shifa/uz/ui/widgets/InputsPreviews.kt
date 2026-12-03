@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 
 @Preview
 @Composable
@@ -51,10 +52,39 @@ internal fun DropdownPreview() =
         ShifaDropdown("label", options, "Option 1", {}, false, {}, wide, isError = true)
     }
 
+// UIT B126: a long list scrolls inside the menu instead of growing the page.
+@Preview
+@Composable
+internal fun DropdownLongListPreview() =
+    Gallery {
+        val options = (1..12).map { "Option $it" }
+        ShifaDropdown("label", options, "Option 3", {}, expanded = true, onExpandedChange = {}, Modifier.fillMaxWidth())
+    }
+
+@Preview
+@Composable
+internal fun DateFieldPreview() =
+    Gallery {
+        ShifaDateField("Birth Date", null, {}, Modifier.fillMaxWidth())
+        ShifaDateField("Birth Date", LocalDate(1994, 9, 22), {}, Modifier.fillMaxWidth())
+    }
+
+// UIT B123: the booking reason wraps up to three lines instead of scrolling sideways.
+@Preview
+@Composable
+internal fun InputFieldLinesPreview() =
+    Gallery {
+        val wide = Modifier.fillMaxWidth()
+        ShifaInputField("", {}, "Reason", wide, clearable = false, maxLines = 3)
+        ShifaInputField("Headaches", {}, "Reason", wide, clearable = false, maxLines = 3)
+        val long = "Recurring headaches and mild dizziness for two weeks, worse in the morning and after screen work."
+        ShifaInputField(long, {}, "Reason", wide, clearable = false, maxLines = 3)
+    }
+
 @Preview
 @Composable
 internal fun SwitchPreview() =
     Gallery {
-        ShifaSwitch(checked = false, onCheckedChange = {})
-        ShifaSwitch(checked = true, onCheckedChange = {})
+        ShifaSwitch(checked = false, onCheckedChange = {}, label = "Switch")
+        ShifaSwitch(checked = true, onCheckedChange = {}, label = "Switch")
     }

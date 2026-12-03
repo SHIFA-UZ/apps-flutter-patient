@@ -113,6 +113,8 @@
     <string name="clinicAddress">Adresse der Praxis</string>
     <string name="close">Schließen</string>
     <string name="codeExpiresIn">Code läuft ab in %1$s</string>
+    <string name="codeNotReceivedEmail">Keinen Code erhalten? Prüfen Sie die eingegebene E-Mail.</string>
+    <string name="codeNotReceivedPhone">Keinen Code erhalten? Prüfen Sie die eingegebene Telefonnummer oder die E-Mail Ihres Kontos.</string>
     <string name="codeSentAgain">Bestätigungscode erneut gesendet</string>
     <string name="comingSoon">Demnächst</string>
     <string name="comment">Kommentar</string>
@@ -228,6 +230,9 @@
     <string name="doctorsCount">%1$s verifizierte Ärzte</string>
     <string name="doctorsPageSummary">Seite %1$s von %2$s · %3$s Ärzte</string>
     <string name="document">Dokument</string>
+    <string name="fileSizeB">%1$s B</string>
+    <string name="fileSizeKb">%1$s KB</string>
+    <string name="fileSizeMb">%1$s MB</string>
     <string name="documentAccessApproved">Zugriff gewährt</string>
     <string name="documentAccessApprovedMessage">Ihre Anfrage für Dokumentenzugriff wurde genehmigt.</string>
     <string name="documentAccessApprovedTitle">Dokumentenzugriff genehmigt</string>
@@ -332,8 +337,7 @@
     <string name="errorFailedToSendSmsCode">SMS-Code konnte nicht gesendet werden</string>
     <string name="errorFailedToSendVerificationCode">Bestätigungscode konnte nicht gesendet werden</string>
     <string name="errorFirebaseVerificationNotConfigured">Firebase-Verifizierung nicht konfiguriert</string>
-    <string name="errorInvalidCredentials">Kein Konto mit dieser Telefonnummer oder E-Mail gefunden. Prüfen Sie Ihre Eingabe oder erstellen Sie ein Konto.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Falsches Passwort. Bitte erneut versuchen oder Passwort zurücksetzen.</string>
+    <string name="errorInvalidCredentials">Telefonnummer, E-Mail oder Passwort ist falsch. Bitte erneut versuchen oder Passwort zurücksetzen.</string>
     <string name="errorInvalidKey">Ungültiger Schlüssel</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Ungültiger oder abgelaufener E-Mail-Bestätigungscode</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Ungültige oder abgelaufene Telefonverifizierung</string>
@@ -353,7 +357,6 @@
     <string name="errorNoAccountFound">Konto nicht gefunden</string>
     <string name="errorNoAdminAccountFound">Admin-Konto nicht gefunden</string>
     <string name="errorNoDoctorAccountFound">Arztkonto nicht gefunden</string>
-    <string name="errorNoEmailOnFileContactSupport">Keine E-Mail-Adresse hinterlegt. Bitte kontaktieren Sie den Support.</string>
     <string name="errorNoPatientAccountFound">Patientenkonto nicht gefunden</string>
     <string name="errorNoTokenReceived">Kein Token erhalten</string>
     <string name="errorNoTokenReceivedFromServer">Kein Token vom Server erhalten</string>
@@ -393,7 +396,7 @@
     <string name="errorVideoCallPaymentRequired">Vor dem Beitritt zu dieser Videosprechstunde ist eine Zahlung erforderlich.</string>
     <string name="errorYourAccountHasBeenBlocked">Ihr Konto wurde gesperrt</string>
     <string name="exampleValue">z. B. 120/80</string>
-    <string name="existingDoctorMessage">Sie haben bereits ein Arztkonto für %1$s. Bestätigen Sie unten, um Ihr Patientenkonto zu erstellen.</string>
+    <string name="existingDoctorMessage">Diese Telefonnummer oder E-Mail gehört bereits zu einem Arztkonto. Bestätigen Sie unten, um Ihr Patientenkonto zu erstellen.</string>
     <string name="existingDoctorTitle">Bestehendes Arztkonto gefunden</string>
     <string name="existingPatientMessage">Ein Konto mit dieser E-Mail-Adresse oder Telefonnummer existiert bereits. Melden Sie sich über „Passwort vergessen“ an oder geben Sie eine andere E-Mail-Adresse und Telefonnummer ein.</string>
     <string name="failedToBookAppointment">Termin konnte nicht gebucht werden</string>
@@ -472,13 +475,14 @@
     <string name="information">Informationen</string>
     <string name="invalidEmail">Bitte geben Sie eine gültige E-Mail-Adresse ein</string>
     <string name="invalidPhone">Bitte geben Sie eine gültige Telefonnummer ein</string>
+    <string name="invalidEmailOrPhone">Bitte geben Sie eine gültige E-Mail-Adresse oder Telefonnummer ein</string>
     <string name="invalidVerificationCode">Ungültiger oder abgelaufener Code</string>
     <string name="isTyping">schreibt</string>
     <string name="join">Beitreten</string>
     <string name="joinVideoCall">Videoanruf beitreten</string>
     <string name="justNow">Gerade eben</string>
     <string name="language">Sprache</string>
-    <string name="languageChanged">Sprache geändert zu</string>
+    <string name="languageChanged">Sprache geändert: %1$s</string>
     <string name="lastName">Nachname</string>
     <string name="lastVisit">Letzter Besuch</string>
     <string name="latitude">Breitengrad</string>
@@ -596,7 +600,9 @@
     <string name="passwordRequirementDigit">Eine Ziffer</string>
     <string name="passwordRequirementLowercase">Ein Kleinbuchstabe</string>
     <string name="passwordRequirementMaxLength">Höchstens 128 Zeichen</string>
+    <string name="passwordRequirementMet">Erfüllt</string>
     <string name="passwordRequirementMinLength">Mindestens 8 Zeichen</string>
+    <string name="passwordRequirementNotMet">Nicht erfüllt</string>
     <string name="passwordRequirementSpecialChar">Ein Sonderzeichen (!@#$%^&amp;* usw.)</string>
     <string name="passwordRequirementUppercase">Ein Großbuchstabe</string>
     <string name="passwordResetSuccess">Passwort erfolgreich zurückgesetzt.</string>

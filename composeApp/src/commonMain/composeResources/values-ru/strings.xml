@@ -113,6 +113,8 @@
     <string name="clinicAddress">Адрес клиники</string>
     <string name="close">Закрыть</string>
     <string name="codeExpiresIn">Код истекает через %1$s</string>
+    <string name="codeNotReceivedEmail">Не пришёл код? Проверьте введённый email.</string>
+    <string name="codeNotReceivedPhone">Не пришёл код? Проверьте введённый номер телефона или email вашего аккаунта.</string>
     <string name="codeSentAgain">Код подтверждения отправлен снова</string>
     <string name="comingSoon">Скоро</string>
     <string name="comment">Комментарий</string>
@@ -228,6 +230,9 @@
     <string name="doctorsCount">%1$s проверенных врачей</string>
     <string name="doctorsPageSummary">Стр. %1$s из %2$s · %3$s врачей</string>
     <string name="document">Документ</string>
+    <string name="fileSizeB">%1$s Б</string>
+    <string name="fileSizeKb">%1$s КБ</string>
+    <string name="fileSizeMb">%1$s МБ</string>
     <string name="documentAccessApproved">Доступ разрешён</string>
     <string name="documentAccessApprovedMessage">Ваш запрос на доступ к документу одобрен.</string>
     <string name="documentAccessApprovedTitle">Доступ к документу одобрен</string>
@@ -332,8 +337,7 @@
     <string name="errorFailedToSendSmsCode">Не удалось отправить SMS-код</string>
     <string name="errorFailedToSendVerificationCode">Не удалось отправить код подтверждения</string>
     <string name="errorFirebaseVerificationNotConfigured">Верификация Firebase не настроена</string>
-    <string name="errorInvalidCredentials">Аккаунт с этим номером телефона или email не найден. Проверьте данные или создайте аккаунт.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Неверный пароль. Попробуйте ещё раз или сбросьте пароль.</string>
+    <string name="errorInvalidCredentials">Неверный номер телефона, email или пароль. Попробуйте ещё раз или сбросьте пароль.</string>
     <string name="errorInvalidKey">Неверный ключ</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Неверный или просроченный код подтверждения email</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Неверная или просроченная проверка телефона</string>
@@ -353,7 +357,6 @@
     <string name="errorNoAccountFound">Аккаунт не найден</string>
     <string name="errorNoAdminAccountFound">Аккаунт администратора не найден</string>
     <string name="errorNoDoctorAccountFound">Аккаунт врача не найден</string>
-    <string name="errorNoEmailOnFileContactSupport">Email не указан в аккаунте. Обратитесь в поддержку.</string>
     <string name="errorNoPatientAccountFound">Аккаунт пациента не найден</string>
     <string name="errorNoTokenReceived">Токен не получен</string>
     <string name="errorNoTokenReceivedFromServer">Токен от сервера не получен</string>
@@ -393,7 +396,7 @@
     <string name="errorVideoCallPaymentRequired">Чтобы присоединиться к видеоконсультации, необходима оплата.</string>
     <string name="errorYourAccountHasBeenBlocked">Ваш аккаунт заблокирован</string>
     <string name="exampleValue">напр., 120/80</string>
-    <string name="existingDoctorMessage">У вас уже есть аккаунт врача для %1$s. Подтвердите ниже, чтобы создать аккаунт пациента.</string>
+    <string name="existingDoctorMessage">Этот номер телефона или email уже привязан к аккаунту врача. Подтвердите ниже, чтобы создать аккаунт пациента.</string>
     <string name="existingDoctorTitle">Найден аккаунт врача</string>
     <string name="existingPatientMessage">Аккаунт с этим email или телефоном уже существует. Используйте «Забыли пароль» для входа или укажите другие данные.</string>
     <string name="failedToBookAppointment">Не удалось записаться</string>
@@ -472,13 +475,14 @@
     <string name="information">Информация</string>
     <string name="invalidEmail">Пожалуйста, введите действительный адрес электронной почты</string>
     <string name="invalidPhone">Пожалуйста, введите действительный номер телефона</string>
+    <string name="invalidEmailOrPhone">Пожалуйста, введите действительный email или номер телефона</string>
     <string name="invalidVerificationCode">Неверный или истёкший код</string>
     <string name="isTyping">печатает</string>
     <string name="join">Присоединиться</string>
     <string name="joinVideoCall">Присоединиться к видеозвонку</string>
     <string name="justNow">Только что</string>
     <string name="language">Язык</string>
-    <string name="languageChanged">Язык изменен на</string>
+    <string name="languageChanged">Язык изменён: %1$s</string>
     <string name="lastName">Фамилия</string>
     <string name="lastVisit">Последний визит</string>
     <string name="latitude">Широта</string>
@@ -596,7 +600,9 @@
     <string name="passwordRequirementDigit">Одна цифра</string>
     <string name="passwordRequirementLowercase">Одна строчная буква</string>
     <string name="passwordRequirementMaxLength">Не более 128 символов</string>
+    <string name="passwordRequirementMet">Выполнено</string>
     <string name="passwordRequirementMinLength">Не менее 8 символов</string>
+    <string name="passwordRequirementNotMet">Не выполнено</string>
     <string name="passwordRequirementSpecialChar">Один спецсимвол (!@#$%^&amp;* и т. д.)</string>
     <string name="passwordRequirementUppercase">Одна заглавная буква</string>
     <string name="passwordResetSuccess">Пароль успешно сброшен.</string>

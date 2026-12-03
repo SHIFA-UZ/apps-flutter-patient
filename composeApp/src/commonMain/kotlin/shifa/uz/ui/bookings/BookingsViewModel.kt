@@ -58,19 +58,26 @@ class BookingsViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     /**
      * First open and pull to refresh: B2 (past + my doctors) and D1. The lists stay on screen meanwhile.
      * [warmFilters]: also fetch the other chips' lists; off for the reload after a booking change, which then
      * costs one D1 instead of four (the other chips load when tapped).
+     * [pulled]: the user pulled to refresh, so the indicator shows; other reloads run quietly under the lists.
      */
-    fun load(warmFilters: Boolean = true) {
+    fun load(
+        warmFilters: Boolean = true,
+        pulled: Boolean = false,
+    ) {
         if (_state.value.isLoading) return
-        update { copy(isLoading = true) }
+        update { copy(isLoading = true, isRefreshing = pulled) }
         searching?.cancel()
         searches.clear()
         viewModelScope.launch {
             val errors = listOf(async { loadAppointments() }, async { search(keepList = true) }).awaitAll()
-            update { copy(isLoading = false, error = errors.firstNotNullOfOrNull { it }) }
+            update { copy(isLoading = false, isRefreshing = false, error = errors.firstNotNullOfOrNull { it }) }
             if (warmFilters && _state.value.query.isBlank()) {
                 DoctorFilter.entries.forEach {
                     searchOf(

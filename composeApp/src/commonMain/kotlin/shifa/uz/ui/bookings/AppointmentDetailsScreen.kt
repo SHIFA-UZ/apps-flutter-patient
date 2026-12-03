@@ -44,7 +44,6 @@ import shifa.composeapp.generated.resources.appointmentLessThan24Hours
 import shifa.composeapp.generated.resources.appointmentNoShowMessage
 import shifa.composeapp.generated.resources.appointmentNoShowTitle
 import shifa.composeapp.generated.resources.areYouSureCancel
-import shifa.composeapp.generated.resources.cancel
 import shifa.composeapp.generated.resources.cancelAppointment
 import shifa.composeapp.generated.resources.cancelReasonDoctorUnavailable
 import shifa.composeapp.generated.resources.cancelReasonPatientRequest
@@ -89,7 +88,6 @@ import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.Doctor
 import shifa.uz.ui.doctors.DoctorHeaderCard
 import shifa.uz.ui.navigation.ScopedViewModels
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
@@ -97,6 +95,7 @@ import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.LocalCardOnSurface
 import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaBanner
@@ -225,7 +224,12 @@ internal fun AppointmentDetailsContent(
             ShifaSubHeader(stringResource(Res.string.appointmentDetails), onBack = onBack)
         }
         ShifaPageElement(ShifaPageElementType.FlexHeader) {
-            DoctorHeaderCard(doctor, state.now, onClick = { onDoctor(doctor) }.takeIf { doctor.id.isNotBlank() })
+            DoctorHeaderCard(
+                doctor,
+                state.now,
+                onClick = { onDoctor(doctor) }.takeIf { doctor.id.isNotBlank() },
+                showAvailability = false,
+            )
         }
         Column(
             Modifier
@@ -286,7 +290,7 @@ internal fun AppointmentDetailsContent(
                     enabled = state.canReschedule,
                 )
                 ShifaSecondaryButton(
-                    stringResource(Res.string.cancel),
+                    stringResource(Res.string.cancelAppointment),
                     onCancel,
                     Modifier.fillMaxWidth(),
                     enabled = state.canCancel,

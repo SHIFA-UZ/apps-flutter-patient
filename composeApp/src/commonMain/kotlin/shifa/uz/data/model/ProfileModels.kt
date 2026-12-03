@@ -14,6 +14,7 @@ data class ProfileUpdate(
     val photoUrl: String? = null,
     val locationCountry: String? = null,
     val locationStreetAddress: String? = null,
+    val timeZone: String? = null, // IANA id; task schedules and reminders run in it (15 §Time zone)
 )
 
 /** P1 and P2, the keys the app reads (15 §5.1). */
@@ -29,6 +30,7 @@ data class PatientProfile(
     val language: String? = null,
     val photoUrl: String? = null,
     val locationStreetAddress: String? = null,
+    val timeZone: String? = null,
     val subscriptionTier: String? = null,
     val features: List<String> = emptyList(),
 )

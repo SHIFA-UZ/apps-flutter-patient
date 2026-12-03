@@ -231,6 +231,8 @@ Other URL fields are used as-is, without normalization: document `fileUrl`, chat
 
 Legend: Auth ✔ means a Bearer token is sent. Auth ✘ means no token. "public+tok" means the path is under `/public` but a token is sent anyway when stored; a 401 there never logs the user out.
 
+Token required on `/public/doctors/**` (backend 2026-12-03, UIT B03): D1–D5 answer 401 without a valid token of any role. The KMP app calls them only signed in (every caller sits behind sign-in, and the client adds the token to every path outside the public auth list), so nothing changes for it; a 401 there still never logs out (P1 does that). `/public/config` (G1) stays open.
+
 ### 2.1 Auth (10)
 
 | # | Method | Path | Auth | Call site | Purpose |
@@ -384,7 +386,10 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   - `token` is required. Its absence throws `No token received from server`.
   - `forcePasswordReset` defaults to false. When true, the router forces `/reset-password` (A8).
 - **Errors**: go through the sanitizer (default `Login failed`).
-  - 401 → `Invalid credentials`.
+  - 401 → `Invalid credentials`. Since UIT B101 the backend answers a wrong password and an unknown phone or email
+    with the same 401 `Invalid credentials - password mismatch` (the legacy wrong-password text, so builds up to 1.2.x
+    say "Incorrect password…"); this app shows both it and `Invalid credentials` as the neutral
+    `errorInvalidCredentials`.
   - 403 → the doctor-needs-patient-account message, if the backend sends it.
 - **Client behaviour**: failed attempts are counted locally by `LoginAttemptService`, which persists `login_failed_attempts` and `login_lockout_until_epoch_ms` in SharedPreferences. The lockout is client-side only.
 
@@ -392,6 +397,10 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Caller**: `features/auth/presentation/screens/create_account_screen.dart:394`.
 - **Req**: `{ "phone"?: "<trimmed>", "email"?: "<trimmed>" }`. At least one key is present.
 - **Res 200**: `{ "type": "doctor" | "patient" | "none", "firstName"?: string, "lastName"?: string }`.
+  - Since UIT B101 (backend 2026-12) the names are no longer the account holder's: `firstName` echoes the email (or
+    phone) typed for a `doctor`, `lastName` is null. The app reads `type` only; builds up to 1.2.8 print `firstName`
+    in the existing-doctor dialog.
+  - The backend allows 6 lookups a minute per IP (429 `RATE_LIMITED` past that).
   - A missing `type` is treated as `none`.
   - A null body is treated as `none`.
 - **404**: treated as `{type:"none"}`. Other errors are sanitized.
@@ -405,7 +414,8 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 
 #### A3 `POST /auth/check-existing-doctor` (DEAD)
 - **Req**: `{ phone?, email? }`.
-- **Res**: `{ firstName, lastName }`. A 404, `{exists:false}` or `{found:false}` means not found.
+- **Res**: `{ firstName, lastName }`. A 404, `{exists:false}` or `{found:false}` means not found. Since UIT B101
+  `firstName` echoes the typed email or phone and `lastName` is empty.
 
 #### A4 `POST /auth/send-email-otp`
 - **Callers**:
@@ -464,6 +474,13 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Callers**: `forgot_password_screen.dart:41` (first send) and `forgot_password_otp_screen.dart:108` (resend).
 - **Req**: `{ "identifier": "<email or phone, trimmed>", "app": "patient" }`.
 - **Res 200**: `{ "channel": "sms" | "email" }`, default `email`.
+- **Since UIT B101** (backend 2026-12): every identifier gets the same answer, so an unknown one goes on to the code
+  screen too (the screen hints "Didn't get a code? Check the email you entered." or "…the phone number you entered,
+  or the email on your account."). The channel follows what was typed: an Uzbek mobile number gets `sms` (when the SMS
+  provider refuses the text, the code goes to the account's email in the background, without a different answer; A10
+  with `phone` + `smsOtp` accepts that code too), anything else `email` (the account's email). Disabled accounts and
+  accounts without the patient side get no code. The 404 `No account found` and 400 `No email address on file…`
+  answers are gone. Past the hourly cap: 429 (email, or a foreign number) or 503 (Uzbek number), for every identifier.
 - **Quirk**: the client stores `email = identifier` when the channel is `email`, and `phone = identifier` when it is `sms`. If a phone identifier comes back with `channel: "email"`, the phone string ends up in the `email` field of A10. The backend needs exactly that: A10 reads `email` + `emailOtp` (and finds a phone in `email`) or `phone` + `smsOtp`, nothing else.
 
 #### A10 `POST /auth/forgot-password-reset`
@@ -473,6 +490,8 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 - **Firebase variant** (`auth_repository.dart:380`): `{ "idToken", "newPassword" }`. **DEAD**, because nothing sets a Firebase idToken any more.
 - **Res 200**: `{ "token": "<JWT>" }`. The token is stored and the user is logged in. `forcePasswordReset` is set to false.
 - The OTP is checked only here. The OTP screen just collects the code.
+- Since UIT B101 an unknown identifier (or one without an email) is a 401 `Invalid or expired verification code`, not
+  a 404 or 400; the disabled and app refusals (403) come only after a valid code.
 
 ### 3.2 Profile, account, device
 
@@ -487,6 +506,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   - `profile_screen.dart:430` (language only)
   - `profile_screen.dart:572` (photoUrl after upload)
   - `profile_provider.dart:135` (timeZone sync)
+  - KMP: `ProfileRepository.syncTimeZone` sends `{"timeZone": "<device IANA id>"}` after each Home profile load (start, sign-in, resume after a minute away, a push) when it differs from the profile's `timeZone`; failures are ignored and retried on the next load. The profile (§5.1) returns `timeZone`.
 - **Req**: only non-null keys are sent.
   ```json
   {
@@ -500,6 +520,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
   }
   ```
 - **Res 200**: the updated PatientProfile (§5.1).
+- **Clearing**: an omitted key leaves the stored value unchanged, so the KMP edit form sends a cleared `address` or `locationStreetAddress` as `""` (the backend clears it; older backends stored `""`, read the same as no value).
 - **No `phone`**: the backend's request has no such key and ignores one (checked 2026-11-10), so the app shows the phone read-only and does not send it.
 - **Asymmetry**: the client sends `firstName` and `lastName`, but the response is parsed only for `fullName`.
 - Location fields come from Google reverse geocoding (§4.1). `address` is a formatted string built on the client.

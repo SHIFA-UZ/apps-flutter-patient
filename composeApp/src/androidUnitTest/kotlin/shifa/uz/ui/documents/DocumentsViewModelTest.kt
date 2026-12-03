@@ -21,6 +21,7 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.cameraPermissionDenied
 import shifa.composeapp.generated.resources.documentDeleted
 import shifa.composeapp.generated.resources.documentUploadedSuccessfully
 import shifa.composeapp.generated.resources.enterDocumentTitle
@@ -125,6 +126,16 @@ class DocumentsViewModelTest {
     }
 
     @Test
+    fun `a photo is titled Photo and the date, not the picker's name, and Change still replaces it`() {
+        classToTest.pick("20.jpg", byteArrayOf(1), "photo", "Photo")
+        assertThat(state.draft?.title).matches("Photo \\d{2}\\.\\d{2}\\.\\d{4}")
+        assertThat(state.draft?.fileName).isEqualTo("20.jpg")
+
+        classToTest.pick("Blood panel.pdf", byteArrayOf(2), "file")
+        assertThat(state.draft?.title).isEqualTo("Blood panel")
+    }
+
+    @Test
     fun `the same category again clears it`() {
         classToTest.pick("a.pdf", byteArrayOf(1))
 
@@ -132,6 +143,17 @@ class DocumentsViewModelTest {
         assertThat(state.draft?.category).isEqualTo("MRI")
         classToTest.selectCategory("MRI")
         assertThat(state.draft?.category).isNull()
+    }
+
+    @Test
+    fun `a denied camera says so, in the popup when it is open`() {
+        classToTest.showError(Res.string.cameraPermissionDenied)
+        assertThat(state.error).isEqualTo(Res.string.cameraPermissionDenied)
+
+        classToTest.pick("a.pdf", byteArrayOf(1))
+        classToTest.showError(Res.string.cameraPermissionDenied)
+        assertThat(state.draft?.error).isEqualTo(Res.string.cameraPermissionDenied)
+        assertThat(state.draft?.fileName).isEqualTo("a.pdf")
     }
 
     @Test

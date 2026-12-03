@@ -35,9 +35,9 @@ import shifa.uz.data.model.Doctor
 import shifa.uz.ui.doctors.DoctorHeaderCard
 import shifa.uz.ui.home.DoctorCard
 import shifa.uz.ui.home.HomeSection
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
 import shifa.uz.ui.widgets.ShifaSubHeader

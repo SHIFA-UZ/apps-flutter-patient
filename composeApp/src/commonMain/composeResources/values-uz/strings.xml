@@ -113,6 +113,8 @@
     <string name="clinicAddress">Klinika manzili</string>
     <string name="close">Yopish</string>
     <string name="codeExpiresIn">Kod %1$s da tugaydi</string>
+    <string name="codeNotReceivedEmail">Kod kelmadimi? Kiritilgan emailni tekshiring.</string>
+    <string name="codeNotReceivedPhone">Kod kelmadimi? Kiritilgan telefon raqamini yoki hisobingizdagi emailni tekshiring.</string>
     <string name="codeSentAgain">Tasdiqlash kodi qayta yuborildi</string>
     <string name="comingSoon">Tez orada</string>
     <string name="comment">Izoh</string>
@@ -228,6 +230,9 @@
     <string name="doctorsCount">%1$s tasdiqlangan shifokor</string>
     <string name="doctorsPageSummary">%1$s/%2$s-sahifa · %3$s shifokor</string>
     <string name="document">Hujjat</string>
+    <string name="fileSizeB">%1$s B</string>
+    <string name="fileSizeKb">%1$s KB</string>
+    <string name="fileSizeMb">%1$s MB</string>
     <string name="documentAccessApproved">Kirish ruxsat etildi</string>
     <string name="documentAccessApprovedMessage">Hujjatga kirish so'rovingiz tasdiqlandi.</string>
     <string name="documentAccessApprovedTitle">Hujjatga kirish tasdiqlandi</string>
@@ -332,8 +337,7 @@
     <string name="errorFailedToSendSmsCode">SMS kodi yuborilmadi</string>
     <string name="errorFailedToSendVerificationCode">Tasdiqlash kodi yuborilmadi</string>
     <string name="errorFirebaseVerificationNotConfigured">Firebase tasdiqlash sozlanmagan</string>
-    <string name="errorInvalidCredentials">Bu telefon raqami yoki email bilan hisob topilmadi. Ma'lumotlarni tekshiring yoki yangi hisob yarating.</string>
-    <string name="errorInvalidCredentialsPasswordMismatch">Parol noto'g'ri. Qaytadan urinib ko'ring yoki parolni tiklang.</string>
+    <string name="errorInvalidCredentials">Telefon raqami, email yoki parol noto'g'ri. Qaytadan urinib ko'ring yoki parolni tiklang.</string>
     <string name="errorInvalidKey">Kalit noto'g'ri</string>
     <string name="errorInvalidOrExpiredEmailVerificationCode">Email tasdiqlash kodi noto'g'ri yoki muddati tugagan</string>
     <string name="errorInvalidOrExpiredPhoneVerification">Telefon tasdiqlash noto'g'ri yoki muddati tugagan</string>
@@ -353,7 +357,6 @@
     <string name="errorNoAccountFound">Hisob topilmadi</string>
     <string name="errorNoAdminAccountFound">Admin hisobi topilmadi</string>
     <string name="errorNoDoctorAccountFound">Shifokor hisobi topilmadi</string>
-    <string name="errorNoEmailOnFileContactSupport">Hisobda email manzil yo'q. Iltimos, qo'llab-quvvatlash xizmatiga murojaat qiling.</string>
     <string name="errorNoPatientAccountFound">Bemor hisobi topilmadi</string>
     <string name="errorNoTokenReceived">Token olinmadi</string>
     <string name="errorNoTokenReceivedFromServer">Serverdan token olinmadi</string>
@@ -393,7 +396,7 @@
     <string name="errorVideoCallPaymentRequired">Ushbu video konsultatsiyaga qo'shilishdan oldin to'lov talab qilinadi.</string>
     <string name="errorYourAccountHasBeenBlocked">Hisobingiz bloklangan</string>
     <string name="exampleValue">Masalan: 120/80</string>
-    <string name="existingDoctorMessage">%1$s uchun sizda allaqachon shifokor hisobi bor. Bemor hisobini yaratish uchun quyida tasdiqlang.</string>
+    <string name="existingDoctorMessage">Bu telefon raqami yoki email bilan shifokor hisobi allaqachon mavjud. Bemor hisobini yaratish uchun quyida tasdiqlang.</string>
     <string name="existingDoctorTitle">Mavjud shifokor hisobi topildi</string>
     <string name="existingPatientMessage">Ushbu email yoki telefon raqami bilan hisob mavjud. Kirish uchun Parolni unutdingizmi? dan foydalaning yoki boshqa email va telefon raqamini kiriting.</string>
     <string name="failedToBookAppointment">Uchrashuvni bron qilishda xatolik</string>
@@ -472,13 +475,14 @@
     <string name="information">Ma'lumot</string>
     <string name="invalidEmail">Iltimos, to'g'ri email manzil kiriting</string>
     <string name="invalidPhone">Iltimos, to'g'ri telefon raqam kiriting</string>
+    <string name="invalidEmailOrPhone">Iltimos, to'g'ri email yoki telefon raqam kiriting</string>
     <string name="invalidVerificationCode">Noto'g'ri yoki muddati o'tgan kod</string>
     <string name="isTyping">yozmoqda</string>
     <string name="join">Qo'shilish</string>
     <string name="joinVideoCall">Video qo'ng'iroqqa qo'shilish</string>
     <string name="justNow">Hozir</string>
     <string name="language">Til</string>
-    <string name="languageChanged">Til o'zgartirildi</string>
+    <string name="languageChanged">Til o'zgartirildi: %1$s</string>
     <string name="lastName">Familiya</string>
     <string name="lastVisit">Oxirgi tashrif</string>
     <string name="latitude">Kenglik</string>
@@ -596,7 +600,9 @@
     <string name="passwordRequirementDigit">Kamida bitta raqam</string>
     <string name="passwordRequirementLowercase">Kamida bitta kichik harf</string>
     <string name="passwordRequirementMaxLength">128 belgidan oshmasligi kerak</string>
+    <string name="passwordRequirementMet">Bajarildi</string>
     <string name="passwordRequirementMinLength">Kamida 8 belgi</string>
+    <string name="passwordRequirementNotMet">Bajarilmadi</string>
     <string name="passwordRequirementSpecialChar">Kamida bitta maxsus belgi (!@#$%^&amp;* va hokazo)</string>
     <string name="passwordRequirementUppercase">Kamida bitta bosh harf</string>
     <string name="passwordResetSuccess">Parol muvaffaqiyatli tiklandi.</string>

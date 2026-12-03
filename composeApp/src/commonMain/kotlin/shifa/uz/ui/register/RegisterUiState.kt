@@ -32,9 +32,7 @@ enum class RegisterStep { Account, Info, Photo, Otp }
 sealed interface RegisterDialog {
     data object ExistingPatient : RegisterDialog
 
-    data class ExistingDoctor(
-        val name: String,
-    ) : RegisterDialog
+    data object ExistingDoctor : RegisterDialog
 
     /** 05 §2.4 step 6: SMS failed, ask for an email. Not dismissible. */
     data object EmailFallback : RegisterDialog

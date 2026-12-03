@@ -39,11 +39,11 @@ import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.analytics.paymentFailureReason
 import shifa.uz.data.model.Appointment
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaBanner
 import shifa.uz.ui.widgets.ShifaBannerType
 import shifa.uz.ui.widgets.ShifaPageElement
@@ -112,6 +112,7 @@ fun PaymentScreen(
                         if (viewModel.state.value.providerSaidPaid) onKeep() else onBack()
                     },
                     Modifier.fillMaxWidth(),
+                    destructive = true,
                 )
             }
         }
@@ -171,7 +172,8 @@ internal fun PaymentContent(
         }
         ShifaPageElement(ShifaPageElementType.ActionTray, Modifier.navigationBarsPadding()) {
             if (failure == null) {
-                Banners(null, state.notice)
+                // Every notice here is a pending payment or a failed check, never a success.
+                Banners(null, state.notice, ShifaBannerType.Warning, noticeStays = true)
                 state.holdLeft?.takeIf { it > Duration.ZERO }?.let {
                     Text(
                         stringResource(Res.string.paymentSlotHeld, countdown(it)),

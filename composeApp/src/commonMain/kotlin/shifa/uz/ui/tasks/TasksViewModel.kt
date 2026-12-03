@@ -69,6 +69,8 @@ class TasksViewModel(
         }
     }
 
+    fun clearNotice() = update { copy(notice = null) }
+
     /** A check-in went through (T4): reload, with a notice. */
     fun onSubmitted() {
         update { copy(notice = Res.string.checkInSubmittedSuccessfully) }

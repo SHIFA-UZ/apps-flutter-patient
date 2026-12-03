@@ -130,4 +130,21 @@ class ProfileRepositoryTest {
             assertThat(Json.parseToJsonElement((request.body as TextContent).text))
                 .isEqualTo(Json.parseToJsonElement("""{"challengeId":"c1","smsOtp":"654321"}"""))
         }
+
+    @Test
+    fun `the device zone is patched only when it differs from the profile's`() =
+        runTest {
+            body = """{"timeZone":"Europe/Berlin"}"""
+
+            assertThat(classToTest.syncTimeZone(PatientProfile(timeZone = "Europe/Berlin"), "Europe/Berlin")).isNull()
+            assertThat(classToTest.syncTimeZone(PatientProfile(), "")).isNull()
+            assertThat(engine.requestHistory).isEmpty()
+
+            val synced = classToTest.syncTimeZone(PatientProfile(timeZone = "Asia/Tashkent"), "Europe/Berlin")
+
+            assertThat(synced?.getOrThrow()?.timeZone).isEqualTo("Europe/Berlin")
+            assertThat(request.method).isEqualTo(HttpMethod.Patch)
+            assertThat(Json.parseToJsonElement((request.body as TextContent).text))
+                .isEqualTo(Json.parseToJsonElement("""{"timeZone":"Europe/Berlin"}"""))
+        }
 }

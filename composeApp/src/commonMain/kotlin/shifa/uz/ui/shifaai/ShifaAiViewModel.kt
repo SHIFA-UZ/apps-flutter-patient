@@ -59,6 +59,9 @@ class ShifaAiViewModel(
         _state.value = _state.value.transform()
     }
 
+    /** The notice has faded, so the same one can show again. */
+    fun clearNotice() = update { copy(notice = null) }
+
     fun search(query: String) = update { copy(query = query) }
 
     fun edit(input: String) = update { copy(input = input) }
@@ -195,13 +198,18 @@ class ShifaAiViewModel(
         ask(put(open.copy(messages = open.messages + CopilotMessage(CopilotMessage.USER, text, now()))))
     }
 
-    /** Figma's refresh on the last reply (1673:14621): drop it and ask X1 again with the same question. */
+    /**
+     * Figma's refresh on the last reply (1673:14621): drop it and ask X1 again with the same question. A last question
+     * with no reply (left mid-stream, a failed or empty stream; 09 Q14) is asked again as it is.
+     */
     fun regenerate() {
         val state = _state.value
         val open = state.chat ?: return
-        if (state.isSending || state.rateLimited || open.messages.lastOrNull()?.isUser != false) return
+        val last = open.messages.lastOrNull() ?: return
+        if (state.isSending || state.rateLimited) return
         analytics.track(AnalyticsEvent.AiReplyAction("regenerate", turn()))
-        ask(put(open.copy(messages = open.messages.dropLast(1))), isRegenerate = true)
+        val asked = if (last.isUser) open.messages else open.messages.dropLast(1)
+        ask(put(open.copy(messages = asked)), isRegenerate = true)
     }
 
     private fun ask(

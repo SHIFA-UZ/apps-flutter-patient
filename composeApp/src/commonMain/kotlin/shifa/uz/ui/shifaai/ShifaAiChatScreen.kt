@@ -42,7 +42,9 @@ import shifa.composeapp.generated.resources.copied
 import shifa.composeapp.generated.resources.delete
 import shifa.composeapp.generated.resources.deleteChatMessage
 import shifa.composeapp.generated.resources.deleteChatTitle
+import shifa.composeapp.generated.resources.ic_refresh_cw_16
 import shifa.composeapp.generated.resources.monthsShort
+import shifa.composeapp.generated.resources.regenerate
 import shifa.composeapp.generated.resources.shifaAiDisclaimer
 import shifa.composeapp.generated.resources.transcribing
 import shifa.uz.data.analytics.Analytics
@@ -50,10 +52,11 @@ import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.CopilotMessage
 import shifa.uz.ui.documents.UploadTray
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.MessagePopUp
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
+import shifa.uz.ui.widgets.ShifaActionButton
 import shifa.uz.ui.widgets.ShifaChatBar
 import shifa.uz.ui.widgets.ShifaChatBubble
 import shifa.uz.ui.widgets.ShifaChatBubbleType
@@ -69,6 +72,7 @@ import shifa.uz.utils.getCurrentInstant
 import shifa.uz.utils.rememberMicPermission
 import shifa.uz.utils.rememberTextShare
 import shifa.uz.utils.rememberVoiceRecorder
+import shifa.uz.utils.systemConfirmsCopy
 
 /**
  * 09 (AI-01, AI-02): the open chat, over the tab shell. The mic records until the bar's stop is tapped (Figma
@@ -126,9 +130,11 @@ fun ShifaAiChatScreen(
         onCopy = {
             viewModel.onReplyAction("copy", it)
             clipboard.setText(AnnotatedString(it.content))
-            viewModel.showNotice(Res.string.copied)
+            // Android 13+ shows its own clipboard preview; two confirmations were one too many.
+            if (!systemConfirmsCopy) viewModel.showNotice(Res.string.copied)
         },
         onRegenerate = viewModel::regenerate,
+        onNoticeGone = viewModel::clearNotice,
         onShare = {
             viewModel.onReplyAction("share", it)
             share(it.content)
@@ -169,6 +175,7 @@ internal fun ShifaAiChatContent(
     onCopy: (CopilotMessage) -> Unit = {},
     onRegenerate: () -> Unit = {},
     onShare: (CopilotMessage) -> Unit = {},
+    onNoticeGone: () -> Unit = {},
     now: Instant = getCurrentInstant(),
 ) {
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding().imePadding()) {
@@ -177,7 +184,7 @@ internal fun ShifaAiChatContent(
             Column(
                 Modifier.padding(horizontal = ShifaSpacing.Inset.Md),
                 verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
-            ) { Banners(state.error, state.notice) }
+            ) { Banners(state.error, state.notice, onNoticeGone = onNoticeGone) }
         }
         val months = stringArrayResource(Res.array.monthsShort)
         // Reversed, so the newest turn (and a streaming reply) stays in view; Top keeps a short chat at the top.
@@ -201,11 +208,26 @@ internal fun ShifaAiChatContent(
             fun timeOf(message: CopilotMessage) =
                 message.sentAt?.let { formatSentTime(Instant.fromEpochMilliseconds(it), now, months) }
             itemsIndexed(messages.asReversed()) { i, it ->
+                // Regenerate only on the newest turn, once nothing is streaming (Figma 1673:14621).
+                val newest = i == 0 && !state.isSending && !state.rateLimited
                 if (it.isUser) {
-                    ShifaChatBubble(it.content, ShifaChatBubbleType.Sent, time = timeOf(it))
+                    // A question left without a reply (Back mid-stream, a failed stream) can be asked again.
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
+                        horizontalAlignment = Alignment.End,
+                    ) {
+                        ShifaChatBubble(it.content, ShifaChatBubbleType.Sent, time = timeOf(it))
+                        if (newest) {
+                            ShifaActionButton(
+                                onRegenerate,
+                                icon = Res.drawable.ic_refresh_cw_16,
+                                contentDescription = stringResource(Res.string.regenerate),
+                                secondary = true,
+                            )
+                        }
+                    }
                 } else {
-                    // Regenerate only on the newest reply, once nothing is streaming (Figma 1673:14621).
-                    val newest = i == 0 && !state.isSending && !state.rateLimited
                     ShifaChatReplyBubble(
                         it.content,
                         time = timeOf(it),

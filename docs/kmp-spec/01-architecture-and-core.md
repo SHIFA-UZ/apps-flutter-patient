@@ -597,7 +597,6 @@ Steps:
 | Could not send verification SMS. Please try again later. | errorFailedToSendSmsCode |
 | Could not send verification email. Please try again later. | errorFailedToSendEmailCode |
 | Could not send verification code | errorFailedToSendVerificationCode |
-| No email address on file. Please contact support. | errorNoEmailOnFileContactSupport |
 | No account found | errorNoAccountFound |
 | No doctor account found | errorNoDoctorAccountFound |
 | No patient account found | errorNoPatientAccountFound |
@@ -620,8 +619,8 @@ Steps:
 | Username is required | errorUsernameRequired |
 | Password is required | errorPasswordRequired |
 | Invalid credentials | errorInvalidCredentials |
+| Invalid credentials - password mismatch | errorInvalidCredentials (UIT B101: every failed sign-in) |
 | Account is locked | errorAccountLocked |
-| Invalid credentials - password mismatch | errorInvalidCredentialsPasswordMismatch |
 | You need to create a patient account first. Use Create Account in the patient app and link your doctor account. | errorCreatePatientAccountFirst |
 | Phone verification not configured | errorPhoneVerificationNotConfigured |
 | Invalid or expired phone verification | errorInvalidOrExpiredPhoneVerification |
@@ -705,7 +704,7 @@ Dart `Exception('x').toString()` produces `Exception: x`. That is why the unwrap
 - Delegate: `isSupported` for `en`, `de`, `uz`, `ru`. `load` is effectively synchronous. `shouldReload = false`.
 - Many typed getters (`l10n.appName`, `l10n.login`, …) are thin wrappers over `translate`, and some are typed `String?`.
 - **No plural support** anywhere. Counts are interpolated into fixed strings.
-- `languageChanged(lang)` = `translate('languageChanged') + ' ' + lang`.
+- `languageChanged(lang)` = `translate('languageChanged') + ' ' + lang` in Flutter, which reads wrong in Uzbek ("Til o'zgartirildi O'zbek"). The KMP string has a placeholder instead (`%1$s`, `{language}` in `strings/*.json`).
 
 Helper methods that fill placeholders (all use `{{…}}`):
 

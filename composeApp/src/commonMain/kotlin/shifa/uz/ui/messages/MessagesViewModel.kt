@@ -80,14 +80,27 @@ class MessagesViewModel(
             }
     }
 
-    /** 08 §5.3 `_startConversation`: the list is refetched for [user]'s chat; without one a new chat opens. */
+    /**
+     * 08 §5.3 `_startConversation`: the list is refetched for [user]'s chat; without one a new chat opens. The search
+     * ends, so Back shows the chats with the new one (a failed start keeps the results to try again).
+     */
     fun start(user: ChatUser) {
         if (_state.value.isStarting) return
         update { copy(isStarting = true) }
         viewModelScope.launch {
             chat.conversations().fold(
                 onSuccess = { list ->
-                    update { copy(isStarting = false, conversations = list, error = null) }
+                    searching?.cancel()
+                    update {
+                        copy(
+                            isStarting = false,
+                            conversations = list,
+                            error = null,
+                            query = "",
+                            results = null,
+                            isSearching = false,
+                        )
+                    }
                     val found = list.find { it.participantId == user.id }
                     _open.send(ChatTarget(found?.id, user.id.takeIf { found == null }, user.name, user.photoUrl))
                 },

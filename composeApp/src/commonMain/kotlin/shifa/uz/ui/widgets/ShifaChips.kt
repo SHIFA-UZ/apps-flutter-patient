@@ -10,16 +10,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
 import org.jetbrains.compose.resources.painterResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.ic_check_16
@@ -41,6 +50,13 @@ fun ShifaChip(
     modifier: Modifier = Modifier,
     type: ShifaChipType = ShifaChipType.Filter,
 ) {
+    // A chip that becomes selected scrolls fully into view (a half-shown tab in a carousel stayed cut).
+    val requester = remember { BringIntoViewRequester() }
+    var wasSelected by remember { mutableStateOf(selected) }
+    LaunchedEffect(selected) {
+        if (selected && !wasSelected) requester.bringIntoView()
+        wasSelected = selected
+    }
     val slot = type == ShifaChipType.Slot
     val style =
         (if (slot) ShifaTextStyles.chipSlot() else ShifaTextStyles.chipFilter())
@@ -53,6 +69,7 @@ fun ShifaChip(
         }
     Row(
         modifier
+            .bringIntoViewRequester(requester)
             .clip(ShifaRadius.Full)
             .background(bg)
             .then(
@@ -89,14 +106,30 @@ fun <T> ShifaChipGrid(
     }
 }
 
-/** Figma carousel: horizontally scrolling row of slots. Figma uses 4dp for chips, 8dp for cards. */
+/**
+ * Figma carousel: horizontally scrolling row of slots. Figma uses 4dp for chips, 8dp for cards. In a page element's
+ * gutter ([edgeToEdge]) the row starts on the gutter but scrolls on under it to the screen edge, where Figma clips; a
+ * carousel inside a card keeps to the card's padding.
+ */
 @Composable
 fun ShifaCarousel(
     modifier: Modifier = Modifier,
     spacing: Dp = ShifaSpacing.Gap.Xs,
+    edgeToEdge: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) = Row(
-    modifier.horizontalScroll(rememberScrollState()),
+    modifier
+        .then(if (edgeToEdge) Modifier.bleed(ShifaSpacing.Inset.Md) else Modifier)
+        .horizontalScroll(rememberScrollState())
+        .then(if (edgeToEdge) Modifier.padding(horizontal = ShifaSpacing.Inset.Md) else Modifier),
     horizontalArrangement = Arrangement.spacedBy(spacing),
     content = content,
 )
+
+// Measures [gutter] wider on both sides and reports the original width, so what follows reaches into the gutters.
+private fun Modifier.bleed(gutter: Dp) =
+    layout { measurable, constraints ->
+        val extra = (gutter * 2).roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = extra))
+        layout((placeable.width - extra).coerceAtLeast(0), placeable.height) { placeable.place(-extra / 2, 0) }
+    }

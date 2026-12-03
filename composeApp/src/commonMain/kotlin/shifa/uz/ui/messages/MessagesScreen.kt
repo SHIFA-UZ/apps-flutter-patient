@@ -43,10 +43,10 @@ import shifa.composeapp.generated.resources.voiceMessage
 import shifa.uz.data.model.ChatContact
 import shifa.uz.data.model.ChatUser
 import shifa.uz.ui.notifications.DayHeader
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaListSkeleton
 import shifa.uz.ui.widgets.ShifaMainHeader
@@ -77,7 +77,6 @@ fun MessagesScreen(
     val open by rememberUpdatedState(onOpen)
     val signedOut by rememberUpdatedState(onSignedOut)
     LaunchedEffect(viewModel) {
-        if (viewModel.state.value.conversations == null) viewModel.load()
         launch { viewModel.open.collect { open(it) } }
         viewModel.signedOut.collect { signedOut() }
     }

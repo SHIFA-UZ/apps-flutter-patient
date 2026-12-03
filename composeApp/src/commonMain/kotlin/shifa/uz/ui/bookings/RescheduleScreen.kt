@@ -36,9 +36,9 @@ import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.AvailableSlot
 import shifa.uz.data.model.shownDoctor
 import shifa.uz.ui.doctors.DoctorHeaderCard
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
 import shifa.uz.ui.widgets.ShifaPrimaryButton
@@ -109,7 +109,9 @@ internal fun RescheduleContent(
         ShifaPageElement(ShifaPageElementType.Header) {
             ShifaSubHeader(stringResource(Res.string.rescheduleAppointment), onBack = onBack)
         }
-        ShifaPageElement(ShifaPageElementType.FlexHeader) { DoctorHeaderCard(state.doctor, now) }
+        ShifaPageElement(ShifaPageElementType.FlexHeader) {
+            DoctorHeaderCard(state.doctor, now, showAvailability = false)
+        }
         Column(
             Modifier
                 .weight(1f)
@@ -140,7 +142,6 @@ internal fun RescheduleContent(
                 onBack,
                 Modifier.fillMaxWidth(),
                 enabled = !state.isBooking,
-                destructive = true,
             )
         }
     }

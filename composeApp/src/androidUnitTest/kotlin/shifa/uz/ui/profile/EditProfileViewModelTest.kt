@@ -113,13 +113,14 @@ class EditProfileViewModelTest {
         }
 
     @Test
-    fun `save sends the fields without the photo and applies the language`() =
+    fun `save sends the fields without the photo, a cleared address as empty, and applies the language`() =
         runTest {
             val saved = patient.copy(fullName = "Aziz Karimov")
             wheneverBlocking { profile.updateProfile(any()) } doReturn Result.success(saved)
             create()
             classToTest.onLastNameChange(" Karimov ")
             classToTest.onAddressChange(" ")
+            classToTest.onStreetAddressChange("")
             classToTest.onLanguageChange(AppLanguage.Russian)
 
             classToTest.events.test {
@@ -135,9 +136,9 @@ class EditProfileViewModelTest {
                         lastName = "Karimov",
                         birthDate = "1990-05-12",
                         gender = "Female",
-                        address = null,
+                        address = "",
                         language = "ru",
-                        locationStreetAddress = "Amir Temur 1",
+                        locationStreetAddress = "",
                     ),
                 )
             }

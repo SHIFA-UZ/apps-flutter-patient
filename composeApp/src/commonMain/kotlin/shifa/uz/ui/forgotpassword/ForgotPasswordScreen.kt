@@ -20,6 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.codeNotReceivedEmail
+import shifa.composeapp.generated.resources.codeNotReceivedPhone
 import shifa.composeapp.generated.resources.confirmPassword
 import shifa.composeapp.generated.resources.emailOrPhone
 import shifa.composeapp.generated.resources.enterNewPassword
@@ -35,7 +37,6 @@ import shifa.composeapp.generated.resources.verify
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.analytics.analyticsName
 import shifa.uz.data.model.OtpChannel
-import shifa.uz.ui.register.Banners
 import shifa.uz.ui.register.CodeEntry
 import shifa.uz.ui.register.Field
 import shifa.uz.ui.register.PasswordChecklist
@@ -43,6 +44,7 @@ import shifa.uz.ui.register.PasswordEye
 import shifa.uz.ui.register.RegisterPage
 import shifa.uz.ui.register.SubLogo
 import shifa.uz.ui.theme.ShifaColors
+import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.TrackScreen
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -130,6 +132,11 @@ internal fun ForgotPasswordContent(
                     onResend = onResend,
                     onDone = onNext,
                     expiresInSeconds = state.expiresInSeconds,
+                    // UIT B101: the backend answers an email or number without an account like any other.
+                    hint =
+                        stringResource(
+                            if (state.isEmail) Res.string.codeNotReceivedEmail else Res.string.codeNotReceivedPhone,
+                        ),
                 )
             ForgotPasswordStep.NewPassword -> {
                 Intro(stringResource(Res.string.enterNewPassword))
@@ -145,7 +152,7 @@ internal fun ForgotPasswordContent(
                     transformation,
                     eye,
                 )
-                if (state.password.isNotEmpty()) PasswordChecklist(state.password)
+                PasswordChecklist(state.password)
                 Field(
                     state.confirmPassword,
                     onConfirmPasswordChange,

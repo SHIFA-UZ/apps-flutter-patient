@@ -60,6 +60,9 @@ object ShifaDimens {
     val TertiaryButtonPaddingEnd = 15.dp
     val TertiaryButtonPaddingVertical = 10.dp
 
+    // action-button with an icon only: the 16 icon and Inset.Xs either side
+    val IconActionButton = ShifaSize.S16 + ShifaSpacing.Inset.Xs * 2
+
     // page-header
     val PageHeaderAvatar = 40.dp
 
@@ -83,7 +86,7 @@ object ShifaDimens {
     val InteractiveChipIconGap = 5.dp
 
     // dropdown
-    val DropdownMenuPaddingBottom = 13.dp
+    val DropdownMenuMaxHeight = 264.dp // 5.5 options of 48 dp: a longer list scrolls, the half row hints at more
 
     // switch
     val SwitchWidth = 40.dp

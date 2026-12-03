@@ -248,7 +248,7 @@ internal fun <T> HomeSection(
     ShifaSection(title?.let { stringResource(it) }, type = type, onMore = onMore) {
         when {
             items == null && carousel ->
-                ShifaCarousel(Modifier.fillMaxWidth(), ShifaSpacing.Gap.Sm) {
+                ShifaCarousel(Modifier.fillMaxWidth(), ShifaSpacing.Gap.Sm, edgeToEdge = false) {
                     repeat(2) {
                         ShifaCardSkeleton(
                             avatar = ShifaDimens.DoctorAvatarIn,
@@ -270,6 +270,7 @@ internal fun <T> HomeSection(
                 ShifaCarousel(
                     Modifier.fillMaxWidth(),
                     ShifaSpacing.Gap.Sm,
+                    edgeToEdge = false,
                 ) { items.take(limit).forEach { card(it) } }
             else ->
                 Column(verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -340,6 +341,7 @@ internal fun TaskCard(
     onClick: (() -> Unit)?,
     progress: Boolean = false,
     due: String? = null, // instead of the start date
+    descriptionMaxLines: Int = 1, // Int.MAX_VALUE: the whole instructions (12 §3.1-3.2)
 ) {
     val (type, category) =
         when (task.category) {
@@ -363,6 +365,7 @@ internal fun TaskCard(
         tag = stringResource(category),
         completed = task.progress?.completedCheckIns?.takeIf { progress } ?: 0,
         total = task.progress?.totalCheckIns?.takeIf { progress } ?: 0,
+        descriptionMaxLines = descriptionMaxLines,
         onClick = onClick,
     )
 }
