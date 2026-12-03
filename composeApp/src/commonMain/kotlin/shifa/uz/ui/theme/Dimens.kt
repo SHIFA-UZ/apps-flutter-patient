@@ -60,6 +60,9 @@ object ShifaDimens {
     val TertiaryButtonPaddingEnd = 15.dp
     val TertiaryButtonPaddingVertical = 10.dp
 
+    // action-button with an icon only: the 16 icon and Inset.Xs either side
+    val IconActionButton = ShifaSize.S16 + ShifaSpacing.Inset.Xs * 2
+
     // page-header
     val PageHeaderAvatar = 40.dp
 

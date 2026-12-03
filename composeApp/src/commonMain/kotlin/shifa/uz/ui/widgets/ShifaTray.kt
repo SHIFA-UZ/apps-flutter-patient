@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material3.Text
@@ -28,6 +30,7 @@ import shifa.composeapp.generated.resources.ic_plus_18
 import shifa.composeapp.generated.resources.ic_x_16
 import shifa.composeapp.generated.resources.send
 import shifa.uz.ui.theme.ShifaColors
+import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaShadow
 import shifa.uz.ui.theme.ShifaSpacing
@@ -113,6 +116,8 @@ internal fun TrayHeader(
     title: String,
     onClose: () -> Unit,
 ) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // As wide as the close button, so the title is centred on the tray, not on what the button leaves.
+    Spacer(Modifier.width(ShifaDimens.IconActionButton))
     Text(
         title,
         Modifier.weight(1f),

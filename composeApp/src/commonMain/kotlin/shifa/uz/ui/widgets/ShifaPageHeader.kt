@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import org.jetbrains.compose.resources.painterResource
@@ -28,6 +30,7 @@ import shifa.composeapp.generated.resources.ic_check_square_16
 import shifa.composeapp.generated.resources.ic_more_vertical_16
 import shifa.composeapp.generated.resources.more
 import shifa.composeapp.generated.resources.notifications
+import shifa.composeapp.generated.resources.profile
 import shifa.composeapp.generated.resources.select
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
@@ -66,19 +69,31 @@ fun ShifaMainHeader(
                     )
                 }
             }
+            // The avatar opens Profile: a button with that name (the photo itself is decorative).
+            val profileLabel = stringResource(Res.string.profile)
             ShifaAvatar(
                 avatarUrl,
                 ShifaDimens.PageHeaderAvatar,
-                Modifier.clip(
-                    ShifaRadius.Full,
-                ).then(if (onAvatar != null) Modifier.clickable(onClick = onAvatar) else Modifier),
+                Modifier.clip(ShifaRadius.Full).then(
+                    if (onAvatar != null) {
+                        Modifier
+                            .clickable(role = Role.Button, onClick = onAvatar)
+                            .semantics { contentDescription = profileLabel }
+                    } else {
+                        Modifier
+                    },
+                ),
                 placeholder = ShifaColors.Icon.Primary,
             )
         }
     }
 }
 
-/** Figma page-header, page = sub. Each action shows only when its callback is set; [avatar] puts a chat's photo before the title. */
+/**
+ * Figma page-header, page = sub. Each action shows only when its callback is set; [avatar] puts a chat's photo before
+ * the title. [checkLabel] names the check action for screen readers. The title is centred on the full width, clear of
+ * the wider side's buttons by Gap.Md, so it sits in the same place with or without actions and a long one ellipsises.
+ */
 @Composable
 fun ShifaSubHeader(
     title: String,
@@ -88,23 +103,24 @@ fun ShifaSubHeader(
     onMore: (() -> Unit)? = null,
     avatar: Boolean = false,
     avatarUrl: String? = null,
+    checkLabel: String = stringResource(Res.string.select),
 ) {
-    Row(
-        modifier.fillMaxWidth().height(ShifaSize.S64).padding(horizontal = ShifaSpacing.Inset.Md),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val buttons = maxOf(if (onBack != null) 1 else 0, listOfNotNull(onCheck, onMore).size)
+    val side = (ShifaDimens.IconActionButton + ShifaSpacing.Gap.Md) * buttons
+    Box(modifier.fillMaxWidth().height(ShifaSize.S64).padding(horizontal = ShifaSpacing.Inset.Md)) {
         onBack?.let {
             ShifaActionButton(
                 it,
+                Modifier.align(Alignment.CenterStart),
                 icon = Res.drawable.ic_arrow_left_16,
                 contentDescription = stringResource(Res.string.back),
                 secondary = true,
             )
         }
+        val middle = Modifier.align(Alignment.Center).padding(horizontal = side)
         if (avatar) {
             Row(
-                Modifier.weight(1f, fill = false),
+                middle,
                 horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -112,9 +128,10 @@ fun ShifaSubHeader(
                 HeaderTitle(title, MaterialTheme.typography.headlineSmall, Modifier.weight(1f, fill = false))
             }
         } else {
-            HeaderTitle(title, MaterialTheme.typography.headlineSmall, Modifier.weight(1f, fill = false))
+            HeaderTitle(title, MaterialTheme.typography.headlineSmall, middle)
         }
         Row(
+            Modifier.align(Alignment.CenterEnd),
             horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -122,7 +139,7 @@ fun ShifaSubHeader(
                 ShifaActionButton(
                     it,
                     icon = Res.drawable.ic_check_square_16,
-                    contentDescription = stringResource(Res.string.select),
+                    contentDescription = checkLabel,
                     secondary = true,
                 )
             }

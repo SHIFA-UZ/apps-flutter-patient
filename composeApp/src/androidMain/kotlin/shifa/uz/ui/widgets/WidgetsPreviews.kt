@@ -253,6 +253,17 @@ internal fun PageHeaderPreview() =
         ShifaSubHeader("Page Name", onBack = {}, onCheck = {}, onMore = {})
     }
 
+// The title is centred on the full width whatever the actions, and a long one ellipsises clear of the buttons.
+@Preview
+@Composable
+internal fun SubHeaderTitlesPreview() =
+    Gallery {
+        ShifaSubHeader("Profile", onBack = {})
+        ShifaSubHeader("Notifications", onBack = {}, onCheck = {})
+        ShifaSubHeader("L4 Headache care recommendations for the patient", onBack = {}, onMore = {})
+        ShifaSubHeader("Dr. Abdurakhmonov Jasur Rakhimovich", onBack = {}, avatar = true)
+    }
+
 @Preview
 @Composable
 internal fun NavBarPreview() =
