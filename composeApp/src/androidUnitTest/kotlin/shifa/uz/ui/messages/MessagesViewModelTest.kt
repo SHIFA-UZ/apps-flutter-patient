@@ -107,6 +107,21 @@ class MessagesViewModelTest {
         }
 
     @Test
+    fun `opening a chat from the search ends the search`() =
+        runTest {
+            wheneverBlocking { chat.search("Az") } doReturn Result.success(listOf(ChatUser("11", "Aziz")))
+            classToTest.search("Az")
+            advanceUntilIdle()
+
+            classToTest.start(ChatUser("11", "Aziz"))
+            advanceUntilIdle()
+
+            assertThat(state.query).isEmpty()
+            assertThat(state.results).isNull()
+            assertThat(state.isSearch).isFalse()
+        }
+
+    @Test
     fun `a failed start shows its error and opens nothing`() =
         runTest {
             wheneverBlocking { chat.conversations() } doReturn Result.failure(ApiException.ServerError("x"))

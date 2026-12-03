@@ -5,7 +5,7 @@
 - Figma: `1772:16842`. The Messages tab. The header is Home's (avatar → Profile, bell → Notifications with the badge).
 - C1, newest first, grouped by day ("Today", "Yesterday", "Sep 20"; Figma's "Last Week" isn't used). Each row shows the doctor's photo, the last message ("No messages" when empty, the backend's "photo" localized), its time and the unread count.
 - Loads on the first open, on pull to refresh, when a chat closes and when a push arrives.
-- Search finds doctors (C5, 400 ms after typing stops; Flutter searched on every key). Picking one refetches C1 for their chat (08 §5.3 `_startConversation`), or opens a new chat. Figma's placeholder is "Search".
+- Search finds doctors (C5, 400 ms after typing stops; Flutter searched on every key). Picking one refetches C1 for their chat (08 §5.3 `_startConversation`), or opens a new chat; the search clears, so Back shows the chats. Figma's placeholder is "Search".
 - No initials when there's no photo (08 §5.6): the kit's avatar has none.
 
 ## Chat (`ConversationScreen.kt`, CHAT-02, partly CHAT-03/05)
