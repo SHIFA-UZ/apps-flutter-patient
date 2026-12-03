@@ -325,13 +325,15 @@ fun ShifaDoctorServiceCard(
 
 /**
  * Figma display-card in the Confirm Payment tray (1876:18609): the provider and the amount, on a brand tile.
- * Not in Figma: the brand border on the [selected] one, for a choice of several providers.
+ * Not in Figma: the provider's [logo] on a neutral tile (the Figma dot stays for a provider without one), and the
+ * brand border on the [selected] one, for a choice of several providers.
  */
 @Composable
 fun ShifaPaymentMethodCard(
     name: String,
     amount: String,
     modifier: Modifier = Modifier,
+    logo: DrawableResource? = null,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) = DisplayCard(
@@ -344,10 +346,23 @@ fun ShifaPaymentMethodCard(
         Box(
             Modifier
                 .size(ShifaDimens.TaskIcon)
-                .background(ShifaColors.Bg.SuccessSubtle, ShifaRadius.ControlMd)
-                .padding(ShifaSpacing.Inset.Xs)
-                .background(ShifaColors.Icon.Brand, ShifaRadius.Full),
-        )
+                .background(
+                    if (logo != null) ShifaColors.Bg.Canvas else ShifaColors.Bg.SuccessSubtle,
+                    ShifaRadius.ControlMd,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (logo != null) {
+                Image(painterResource(logo), null)
+            } else {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(ShifaSpacing.Inset.Xs)
+                        .background(ShifaColors.Icon.Brand, ShifaRadius.Full),
+                )
+            }
+        }
     },
     trailing = {},
 ) {

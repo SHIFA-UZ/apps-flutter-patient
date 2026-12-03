@@ -231,6 +231,8 @@ Other URL fields are used as-is, without normalization: document `fileUrl`, chat
 
 Legend: Auth ✔ means a Bearer token is sent. Auth ✘ means no token. "public+tok" means the path is under `/public` but a token is sent anyway when stored; a 401 there never logs the user out.
 
+Token required on `/public/doctors/**` (backend 2026-12-03, UIT B03): D1–D5 answer 401 without a valid token of any role. The KMP app calls them only signed in (every caller sits behind sign-in, and the client adds the token to every path outside the public auth list), so nothing changes for it; a 401 there still never logs out (P1 does that). `/public/config` (G1) stays open.
+
 ### 2.1 Auth (10)
 
 | # | Method | Path | Auth | Call site | Purpose |

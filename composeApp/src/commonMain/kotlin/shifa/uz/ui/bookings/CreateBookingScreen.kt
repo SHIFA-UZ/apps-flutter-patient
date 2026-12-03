@@ -64,6 +64,8 @@ import shifa.composeapp.generated.resources.ic_check_12
 import shifa.composeapp.generated.resources.ic_check_16
 import shifa.composeapp.generated.resources.ic_info_16
 import shifa.composeapp.generated.resources.ic_paperclip_16
+import shifa.composeapp.generated.resources.img_click_logo
+import shifa.composeapp.generated.resources.img_stripe_logo
 import shifa.composeapp.generated.resources.months
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.noAvailableTimeSlots
@@ -467,6 +469,12 @@ internal fun ConfirmPaymentTray(
             it.name,
             it.price,
             Modifier.fillMaxWidth(),
+            logo =
+                when (it.provider) {
+                    "CLICK" -> Res.drawable.img_click_logo
+                    "STRIPE" -> Res.drawable.img_stripe_logo
+                    else -> null
+                },
             selected = methods.size > 1 && it.provider == state.provider,
             onClick = { onProvider(it.provider) }.takeIf { methods.size > 1 },
         )
