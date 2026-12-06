@@ -1,12 +1,20 @@
-name: iOS TestFlight Deployment
+name: Deploy Patient iOS (TestFlight)
+run-name: Patient iOS → TestFlight (${{ github.ref_name }})
 
-# Tests run on pull requests (ci.yml), not here.
+# Run by hand from the Actions tab. Tests run on pull requests (ci.yml), not here. TestFlight is the testing track;
+# the App Store release is submitted from that build in App Store Connect.
+# Do not rename this file: the build number counts this workflow's runs, and a renamed file starts again at 1.
 on:
   workflow_dispatch:
 
+# The job only reads the repository; nothing here needs to write to it.
+permissions:
+  contents: read
+
+# One upload at a time, never cancelled half-way: each run takes the next build number.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: testflight-deploy
+  cancel-in-progress: false
 
 env:
   # build number = offset + github.run_number. Set offset so the first run is above
@@ -21,15 +29,60 @@ jobs:
     timeout-minutes: 40
 
     steps:
-      #########################
-      # PHASE 1: CHECKOUT & SETUP
-      #########################
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Runs first, before the ~25 minute build, so a malformed key fails in
+      # seconds instead of at the upload step.
+      - name: Prepare App Store Connect API key
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+
+          # GitHub stores secrets verbatim, so a stray newline from copy/paste
+          # survives into the JWT `kid`/`iss` claims and Apple answers 401 —
+          # indistinguishable from a wrong key, and invisible because the value
+          # is masked in logs. Trim before anything else uses these.
+          ASC_KEY_ID=$(printf '%s' "$API_KEY_ID" | tr -d '[:space:]')
+          ASC_ISSUER_ID=$(printf '%s' "$API_ISSUER_ID" | tr -d '[:space:]')
+          echo "::add-mask::$ASC_KEY_ID"
+          echo "::add-mask::$ASC_ISSUER_ID"
+
+          if [ "${#API_KEY_ID}" -ne "${#ASC_KEY_ID}" ]; then
+            echo "::warning::APP_STORE_CONNECT_KEY_ID contained whitespace (trimmed)"
+          fi
+          if [ "${#API_ISSUER_ID}" -ne "${#ASC_ISSUER_ID}" ]; then
+            echo "::warning::APP_STORE_CONNECT_ISSUER_ID contained whitespace (trimmed)"
+          fi
+
+          mkdir -p ~/private_keys
+          ASC_P8_PATH="$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+
+          # Accept the secret either as raw PEM or base64-wrapped PEM.
+          if printf '%s' "$API_KEY_CONTENT" | grep -q 'BEGIN PRIVATE KEY'; then
+            printf '%s\n' "$API_KEY_CONTENT" > "$ASC_P8_PATH"
+          else
+            printf '%s' "$API_KEY_CONTENT" | tr -d '[:space:]' \
+              | base64 --decode > "$ASC_P8_PATH"
+          fi
+          chmod 600 "$ASC_P8_PATH"
+
+          if ! openssl pkey -in "$ASC_P8_PATH" -noout 2>/dev/null; then
+            echo "::error::APP_STORE_CONNECT_API_KEY_P8 is not a valid private key."
+            echo "Paste the whole AuthKey_<id>.p8 file including the BEGIN/END lines."
+            exit 1
+          fi
+          echo "p8 public key sha256: $(openssl pkey -in "$ASC_P8_PATH" -pubout \
+            -outform DER | shasum -a 256 | cut -d' ' -f1)"
+
+          echo "ASC_KEY_ID=$ASC_KEY_ID" >> "$GITHUB_ENV"
+          echo "ASC_ISSUER_ID=$ASC_ISSUER_ID" >> "$GITHUB_ENV"
+
       - name: Setup Xcode
-        uses: maxim-lobanov/setup-xcode@v1
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1
         with:
           xcode-version: '26.0'
 
@@ -56,12 +109,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: konan-${{ runner.os }}-
-
-      #########################
-      # PHASE 2: FIREBASE CONFIGURATION
-      #########################
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Decode Firebase iOS config
         env:
@@ -74,31 +123,19 @@ jobs:
           echo "$FIREBASE_IOS_CONFIG_BASE64" | base64 --decode > iosApp/iosApp/GoogleService-Info.plist
           plutil -lint iosApp/iosApp/GoogleService-Info.plist
 
-      #########################
-      # PHASE 3: FASTLANE
-      #########################
-
       - name: Setup Ruby & cache gems (Fastlane)
-        uses: ruby/setup-ruby@v1
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
         with:
           ruby-version: '3.2'
           working-directory: iosApp
           bundler-cache: true
 
-      #########################
-      # PHASE 4: VERSIONING
-      #########################
-
       - name: Calculate version
         id: version
         run: |
-          BUILD_NUMBER=$(( BUILD_NUMBER_OFFSET + ${{ github.run_number }} ))
-          echo "build_number=$BUILD_NUMBER" >> $GITHUB_OUTPUT
+          BUILD_NUMBER=$(( BUILD_NUMBER_OFFSET + GITHUB_RUN_NUMBER ))
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "Build: $BUILD_NUMBER"
-
-      #########################
-      # PHASE 5: CODE SIGNING SETUP
-      #########################
 
       - name: Import iOS Distribution Certificate
         env:
@@ -141,41 +178,24 @@ jobs:
 
           rm -rf "$CERT_DIR"
 
-      #########################
-      # PHASE 6: FASTLANE - BUILD, SIGN, ARCHIVE & UPLOAD
-      #########################
-
-      - name: Setup App Store Connect API key
-        env:
-          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8 }}
-        run: |
-          mkdir -p ~/private_keys
-          echo "$API_KEY_CONTENT" > ~/private_keys/AuthKey_${API_KEY_ID}.p8
-          chmod 600 ~/private_keys/AuthKey_${API_KEY_ID}.p8
-
-      # Xcode's "Compile Kotlin Framework" phase reuses this; building it here prints Kotlin errors in full
-      # (fastlane only shows Xcode's summary).
       # docs/posthog/setup.md §2: release builds read the PostHog key from this gitignored xcconfig.
       - name: Write PostHog key
         env:
           POSTHOG_API_KEY_PROD: ${{ secrets.POSTHOG_API_KEY_PROD }}
         run: echo "POSTHOG_API_KEY_PROD = $POSTHOG_API_KEY_PROD" > iosApp/Configuration/Secrets.xcconfig
 
+      # Xcode's "Compile Kotlin Framework" phase reuses this; building it here prints Kotlin errors in full
+      # (fastlane only shows Xcode's summary).
       - name: Build Kotlin framework
         run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64 --no-daemon
 
       - name: Build, Sign and Upload to TestFlight with Fastlane
         working-directory: iosApp
         env:
-          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ env.ASC_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ env.ASC_ISSUER_ID }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: bundle exec fastlane beta
-
-      #########################
-      # PHASE 7: ARTIFACTS & CLEANUP
-      #########################
 
       - name: Upload build logs (on failure)
         if: failure()
@@ -192,31 +212,12 @@ jobs:
         if: always()
         run: rm -rf ~/private_keys
 
-      #########################
-      # PHASE 8: SUMMARY
-      #########################
+      - name: Summary
+        env:
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: echo "uz.shifa.patient build $BUILD_NUMBER → TestFlight, from \`$GITHUB_REF_NAME\` ($GITHUB_SHA). Apple processes it for 10–20 minutes." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Deployment Summary
-        if: success()
-        run: |
-          echo "============================================="
-          echo "  iOS TestFlight Deployment Successful"
-          echo "============================================="
-          echo "  Bundle ID: uz.shifa.patient"
-          echo "  Build: ${{ steps.version.outputs.build_number }}"
-          echo "  Branch: ${{ github.ref_name }}"
-          echo "  Commit: ${{ github.sha }}"
-          echo "  Apple processing: ~10-20 minutes"
-          echo "============================================="
-
-      - name: Failure Summary
+      - name: Failure hints
         if: failure()
         run: |
-          echo "============================================="
-          echo "  iOS TestFlight Deployment FAILED"
-          echo "============================================="
-          echo "  Common issues:"
-          echo "    - Missing or invalid secrets"
-          echo "    - Code signing problems"
-          echo "    - Build number already used (raise BUILD_NUMBER_OFFSET)"
-          echo "============================================="
+          echo "Common issues: missing or invalid secrets, code signing, build number already used (raise BUILD_NUMBER_OFFSET)."
