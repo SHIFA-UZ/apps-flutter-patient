@@ -67,7 +67,8 @@ Debug builds have Profile → Debug menu: demo data (a fake backend) and fake pu
   it). Build numbers come from CI.
 - **CI** (`.github/workflows/ci.yml`): ktlint, unit tests and screenshot verification on every pull request.
 - **Google Play** (`google_play_deploy.yml`) and **TestFlight** (`ios_testflight.yml`): run by hand from the Actions
-  tab. They don't run tests. The Play workflow uploads to the **production** track with a full rollout.
+  tab. They don't run tests. The Play workflow asks for the track: internal testing (the default), closed testing
+  (`alpha`), open testing (`beta`) or production; production only takes commits that are on `main`.
 
 ## Branches
 
