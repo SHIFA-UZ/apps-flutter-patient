@@ -9,6 +9,7 @@ import shifa.composeapp.generated.resources.paymentStatusPaid
 import shifa.composeapp.generated.resources.paymentStatusPartlyRefunded
 import shifa.composeapp.generated.resources.paymentStatusRefundPending
 import shifa.composeapp.generated.resources.paymentStatusRefunded
+import shifa.composeapp.generated.resources.refundByClinic
 import shifa.composeapp.generated.resources.refundReasonOvercharge
 import shifa.composeapp.generated.resources.refundReasonServiceNotProvided
 import shifa.composeapp.generated.resources.refundReasonVisitCancelled
@@ -31,6 +32,11 @@ class PaymentUiTest {
         ).forEach { (status, expected) ->
             val ui = Payment(status = status).statusUi()
             assertThat(ui.badge to ui.label).isEqualTo(expected)
+        }
+        // A refund the clinic still owes shows in the row, whatever the status.
+        listOf(Payment.PAID, Payment.PARTIALLY_REFUNDED).forEach {
+            val ui = Payment(status = it, refundDue = true).statusUi()
+            assertThat(ui.badge to ui.label).isEqualTo(Warning to Res.string.refundByClinic)
         }
     }
 

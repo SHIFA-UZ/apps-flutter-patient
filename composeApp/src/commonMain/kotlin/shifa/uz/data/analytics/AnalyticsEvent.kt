@@ -304,7 +304,7 @@ sealed class AnalyticsEvent(
     data class PaymentCheckoutFailed(val provider: String?, val reason: String) :
         AnalyticsEvent("payment_checkout_failed", "provider" to provider, "reason" to reason)
 
-    /** [result]: `paid` / `pending` / `failed`. */
+    /** [result]: `paid` / `pending` / `failed` / `refunded`. */
     data class PaymentCheckTapped(val result: String, val secondsOpen: Long) :
         AnalyticsEvent("payment_check_tapped", "result" to result, "seconds_open" to secondsOpen)
 

@@ -66,7 +66,7 @@ class BillingHistoryViewModel(
     fun refresh() {
         if (_state.value.isLoading) return
         nextPage?.cancel()
-        update { copy(isLoading = true, isLoadingMore = false) }
+        update { copy(isLoading = true, isLoadingMore = false, error = null) } // no old error over the new try
         val filter = _state.value.filter
         firstPage =
             viewModelScope.launch {

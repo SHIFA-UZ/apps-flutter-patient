@@ -29,7 +29,8 @@
 ## Push (NOTIF-03, NOTIF-04)
 
 - Android: `ShifaMessagingService` (Firebase Messaging, BOM in the catalog). iOS: `AppDelegate.swift` with the `FirebaseMessaging` Swift package, `iosApp.entitlements` (`aps-environment`), and the `remote-notification` background mode. They hand the token, taps and arrivals to the shared `Push` object (Android directly, iOS through `PushBridge.kt`).
-- `PushViewModel` lives with the signed-in shell. It sends P7 with the token, and again on each refresh; logout sends `""` (AuthRepository). A refresh while the app is closed is sent on the next open.
+- `PushViewModel` lives with the signed-in shell. It sends P7 with the token, and again on each refresh; logout sends `""` (AuthRepository) and clears the app's delivered pushes from the shade (`clearDeliveredPushes`:
+  Android `cancelAll`, iOS `removeAllDeliveredNotifications`), so the next account cannot read them. A refresh while the app is closed is sent on the next open.
 - `PushSetup()` runs once signed in (13 §11.3): Android 13+ asks for `POST_NOTIFICATIONS` and creates `shifa_patient_channel` with its localized name; iOS asks for alert, badge and sound. The token is registered either way, so a later grant works.
 - Background and closed: the OS draws the backend's English text (13 §3.2). On Android the manifest sets the channel, the "S" icon and the brand color. Foreground: Android posts a notification on the channel (tray id = server id), and iOS shows the banner. Both use the backend's text and refresh the bell.
 - Tap: the data (`AppNotification.fromPush`, with `entityId` mapped by type, 13 §6.2) is marked read with N3 when the id is a number. Then it routes like the tray's button, and everything open is closed first, like Flutter's `go`. Types without a route open the inbox. Taps that cold-start the app wait for sign-in. Android reads the data from the launch intent's extras (`singleTop`, so a tap on a running app arrives in `onNewIntent`).

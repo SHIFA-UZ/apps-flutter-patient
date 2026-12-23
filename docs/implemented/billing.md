@@ -14,7 +14,7 @@ attempts too.
   money is a load failure. A refund is shown only with its own amount above 0 and its own currency
   (`PaymentRefund.hasMoney`) and only when `REFUNDED` (or the reserved `IN_TRANSIT`): `shownRefunds`. The payment's
   currency is never used for a refund. Texts through `moneyText` ("150000.00 UZS"); nothing is added up in the app.
-- Reference rule: `Payment.REF` = `PAY-<digits>`. A row with another ref is dropped; the repository asks for nothing
+- Reference rule: `Payment.REF` = `PAY-` and 1 to 18 digits (the backend's `parsePaymentRef` reads no more). A row with another ref is dropped; the repository asks for nothing
   else (a ref goes into the path). `shownId` = `#PAY-n`, none for a `FAILED` attempt.
 - Date rule: `paidOn` and `refundedOn` are the server's `YYYY-MM-DD` (the clinic's day), read with `LocalDate.parse`
   only (`localDate`). No instant (`occurredAt`, `paidAt`, `refundedAt`) and no time zone is read; no time of day is
@@ -27,29 +27,38 @@ attempts too.
 `getPayments(page, filter = "ALL", size = 20)` → `Page<Payment>` (`content` and `last`, a bare array is one last
 page); `getPayment(ref)` (the answer must carry that same ref and money; a refund item that does not decode is dropped,
 the rest of the payment still loads); `getReceipt(ref)` → bytes (empty is a failure). A missing route is `ApiException.NotFound`,
-never an empty list: the screens say "not available yet" (a backend before the release answers 404).
+never an empty list (a backend before the release answers 404): Billing History says "not available yet", Payment
+Details says "This payment could not be found", and the receipt download shows its download error.
 
 ## Shared UI (`ui/billing/PaymentUi.kt`)
 
-`statusUi()` (badge and label; an unknown status is neutral), `methodLabel()` (clinic method translated, else the
-backend's `providerName`, else a name from the code, else "Online payment"), `statusLine()`, `refundReason(code)`
-(three codes) and `PaymentCard`: the past-appointment card with the amount on its own wrapping line, "{method} · d MMM"
-from `paidOn` and the status line. Goldens `PaymentCard_all.png`, `PaymentCard_largeFont.png` (long amount, font ×2,
+`statusUi()` (badge and label; a refund the clinic still owes, `refundDue`, comes first: warning badge and "Refund
+will be processed by the clinic"; an unknown status is neutral), `methodLabel()` (clinic method translated, else the
+backend's `providerName`, else a name from the code, else "Online payment"), `statusLine()` (`refundDue` first, the
+same text), `refundReason(code)` (three codes) and `PaymentCard`: the past-appointment card with the amount on its own
+wrapping line, "{method} · d MMM" from `paidOn` behind the calendar icon (`timeIcon`; a visit's time keeps the clock)
+and the status line. On a payment row (an amount or a status line) the name, service and method lines wrap instead
+of being cut; every other user of the card keeps one line each. The badge is not named for a screen reader where the
+status line already says it (failed, refund on its way, refund owed). Goldens `PaymentCard_all.png`, `PaymentCard_largeFont.png` (long amount, font ×2,
 320 dp wide). `providerLogo(code)` and the `ic_credit_card_24` icon are in the design system.
 
 ## Other changes
 
 - Checkout: `Appointment.isRefunded` (`paymentStatus = REFUNDED`). A booking refunded before the payment page's next
-  poll ends the polling, closes the page and is never cancelled by a close (see bookings.md). The Confirm Payment tray
+  poll ends the polling, closes the page (`closesCheckout`, whatever its status: also `EXPIRED` or `PAYMENT_FAILED`
+  after a late payment) and is never cancelled by a close (see bookings.md). Once the booking is final no further B4
+  is asked and a late answer (a poll and Complete Payment can overlap) is ignored. The Confirm Payment tray
   prints the backend's `providerName`.
 - Logs: a failed call on `patients/me/payments…` logs the path template, the status and the exception's class only
   (`failureLine`, `QUIET_FAILURES`); every other route logs as before. `receipt` is an endpoint word.
-- Android file saver: when the output stream cannot be opened, the empty Downloads entry is removed and the save
-  fails (it used to report success). Documents use the same saver.
+- Android file saver: when the output stream cannot be opened, the write fails, or publishing the entry updates no
+  row, the Downloads entry is removed and the save fails (it used to report success). Neither saver prints a stack trace (it can hold
+  the file's path, a receipt's `PAY-n`). Documents use the same saver.
 - `NotificationLink.ToPayment(ref, payment, notification)` (`routedTo` = `payment`); `Empty(title, body)` in
   `NotificationsScreen` is internal for reuse.
 - Analytics: screens `billing_history`, `payment_details`; events of docs/posthog/events.md §5.1.
-- Strings: 33 keys in en, de, ru, uz for the three screens.
+- Strings: 36 keys and the `monthsStandalone` array in en, de, ru, uz for the three screens (`downloadReceipt`,
+  `billingEmptyPayments`, `billingEmptyPaymentsBody` and the array added in the review round).
 
 ## Demo data (`data/debug/DemoBackend.kt`)
 

@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
-import shifa.composeapp.generated.resources.errorOpeningDocument
 import shifa.composeapp.generated.resources.errorSomethingWentWrong
 import shifa.composeapp.generated.resources.receiptSaved
 import shifa.composeapp.generated.resources.receiptUnsupported
@@ -119,7 +118,7 @@ class PaymentDetailsViewModel(
             val bytes =
                 payments.getReceipt(payment.ref).getOrElse {
                     if (it is ApiException.Unauthorized) _signedOut.send(Unit)
-                    return@launch receiptFailed(Res.string.errorOpeningDocument, it.analyticsReason())
+                    return@launch receiptFailed(it.toUserMessage(), it.analyticsReason())
                 }
             val extension =
                 documentExtension(bytes, null, null)?.takeIf { it != "webp" }

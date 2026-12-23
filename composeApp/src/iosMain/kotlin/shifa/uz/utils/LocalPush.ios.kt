@@ -23,3 +23,7 @@ actual fun rememberLocalPush(): (title: String, body: String, data: Map<String, 
             true
         }
     }
+
+actual fun clearDeliveredPushes() {
+    UNUserNotificationCenter.currentNotificationCenter().removeAllDeliveredNotifications()
+}

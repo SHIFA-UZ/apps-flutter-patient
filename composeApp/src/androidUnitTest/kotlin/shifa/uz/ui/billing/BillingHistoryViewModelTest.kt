@@ -247,6 +247,8 @@ class BillingHistoryViewModelTest {
 
             stub(0, "ALL", Result.success(Page(first, true)))
             classToTest.refresh()
+            assertThat(state.error).isNull() // Retry drops the old error while it loads
+            assertThat(state.isLoading).isTrue()
             advanceUntilIdle()
             assertThat(state.payments).isEqualTo(first)
             assertThat(state.error).isNull()

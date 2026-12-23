@@ -5,6 +5,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.ic_calendar_12
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.payment
 import shifa.composeapp.generated.resources.paymentAmountRefunded
@@ -19,6 +20,7 @@ import shifa.composeapp.generated.resources.paymentStatusPaid
 import shifa.composeapp.generated.resources.paymentStatusPartlyRefunded
 import shifa.composeapp.generated.resources.paymentStatusRefundPending
 import shifa.composeapp.generated.resources.paymentStatusRefunded
+import shifa.composeapp.generated.resources.refundByClinic
 import shifa.composeapp.generated.resources.refundReasonOvercharge
 import shifa.composeapp.generated.resources.refundReasonServiceNotProvided
 import shifa.composeapp.generated.resources.refundReasonVisitCancelled
@@ -36,16 +38,24 @@ internal class PaymentStatusUi(
     val label: StringResource,
 )
 
-/** An unknown status is neutral: a clock, "Payment", no status line. */
+/** A refund the clinic still owes comes first. An unknown status is neutral: a clock, "Payment", no status line. */
 internal fun Payment.statusUi(): PaymentStatusUi =
-    when (status) {
-        Payment.PAID -> PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusPaid)
-        Payment.REFUND_PENDING -> PaymentStatusUi(ShifaAppointmentStatus.Warning, Res.string.paymentStatusRefundPending)
-        Payment.REFUNDED -> PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusRefunded)
-        Payment.PARTIALLY_REFUNDED ->
-            PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusPartlyRefunded)
-        Payment.FAILED -> PaymentStatusUi(ShifaAppointmentStatus.Error, Res.string.paymentStatusFailed)
-        else -> PaymentStatusUi(ShifaAppointmentStatus.Warning, Res.string.payment)
+    if (refundDue) {
+        PaymentStatusUi(ShifaAppointmentStatus.Warning, Res.string.refundByClinic)
+    } else {
+        when (status) {
+            Payment.PAID -> PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusPaid)
+            Payment.REFUND_PENDING ->
+                PaymentStatusUi(
+                    ShifaAppointmentStatus.Warning,
+                    Res.string.paymentStatusRefundPending,
+                )
+            Payment.REFUNDED -> PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusRefunded)
+            Payment.PARTIALLY_REFUNDED ->
+                PaymentStatusUi(ShifaAppointmentStatus.Successful, Res.string.paymentStatusPartlyRefunded)
+            Payment.FAILED -> PaymentStatusUi(ShifaAppointmentStatus.Error, Res.string.paymentStatusFailed)
+            else -> PaymentStatusUi(ShifaAppointmentStatus.Warning, Res.string.payment)
+        }
     }
 
 /** The clinic's method, translated; else the backend's provider name, else one made from the code. */
@@ -67,13 +77,14 @@ internal fun Payment.methodLabel(): String =
 /** The card's last line: what happened to the money after it was paid. Null when there is nothing to add. */
 @Composable
 internal fun Payment.statusLine(): String? =
-    when (status) {
-        Payment.REFUND_PENDING ->
+    when {
+        refundDue -> stringResource(Res.string.refundByClinic)
+        status == Payment.REFUND_PENDING ->
             stringResource(Res.string.paymentStatusRefundPending) + (refunded?.let { " · $it" } ?: "")
-        Payment.REFUNDED, Payment.PARTIALLY_REFUNDED ->
+        status == Payment.REFUNDED || status == Payment.PARTIALLY_REFUNDED ->
             refunded?.let { stringResource(Res.string.paymentAmountRefunded, it) }
                 ?: stringResource(statusUi().label)
-        Payment.FAILED -> stringResource(Res.string.paymentRowFailed)
+        status == Payment.FAILED -> stringResource(Res.string.paymentRowFailed)
         else -> null
     }
 
@@ -105,10 +116,15 @@ internal fun PaymentCard(
         time = listOfNotNull(payment.methodLabel(), date).joinToString(" · "),
         avatarUrl = payment.doctorPhotoUrl,
         status = ui.badge,
-        statusLabel = stringResource(ui.label),
+        // Not named where the status line already says it, or a screen reader reads it twice.
+        statusLabel =
+            stringResource(ui.label).takeUnless {
+                payment.refundDue || payment.status == Payment.FAILED || payment.status == Payment.REFUND_PENDING
+            },
         amount = payment.amount.takeIf { payment.status != Payment.FAILED },
         statusText = payment.statusLine(),
         video = payment.isVideo == true,
+        timeIcon = Res.drawable.ic_calendar_12, // the payment's day, not a visit's time
         shadow = shadow,
         onClick = onClick,
     )

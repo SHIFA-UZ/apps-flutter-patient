@@ -21,6 +21,13 @@ class PaymentModelsTest {
     }
 
     @Test
+    fun `a ref has 1 to 18 digits, as the backend reads it`() {
+        assertThat(paid.copy(ref = "PAY-" + "9".repeat(18)).hasRef).isTrue()
+        assertThat(paid.copy(ref = "PAY-" + "9".repeat(19)).hasRef).isFalse()
+        assertThat(paid.copy(ref = "PAY-").hasRef).isFalse()
+    }
+
+    @Test
     fun `the date is the server's day, whatever the phone's zone`() {
         val phone = TimeZone.getDefault()
         try {

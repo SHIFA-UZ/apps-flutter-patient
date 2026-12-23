@@ -35,4 +35,9 @@ class BillingScreenshotTest {
     fun error() {
         captureRoboImage("screenshots/BillingHistory_error.png") { BillingHistoryErrorPreview() }
     }
+
+    @Test
+    fun `a failed page keeps the list and ends with Retry`() {
+        captureRoboImage("screenshots/BillingHistory_pageFailed.png") { BillingHistoryPageFailedPreview() }
+    }
 }

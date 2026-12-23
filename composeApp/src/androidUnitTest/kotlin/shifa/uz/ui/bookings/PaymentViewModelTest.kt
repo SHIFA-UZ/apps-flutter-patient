@@ -2,6 +2,7 @@ package shifa.uz.ui.bookings
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -15,6 +16,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verifyBlocking
@@ -146,6 +148,54 @@ class PaymentViewModelTest {
             assertThat(tracker.events.filterIsInstance<AnalyticsEvent.PaymentCompleted>()).isEmpty()
             assertThat(tracker.events.filterIsInstance<AnalyticsEvent.PaymentFailed>()).isEmpty()
             assertThat(classToTest.state.value.failure).isNull()
+        }
+
+    @Test
+    fun `a refunded booking closes the page whatever its status, and shows no failure`() {
+        listOf("CONFIRMED", Appointment.EXPIRED, Appointment.PAYMENT_FAILED).forEach {
+            val refunded = held.copy(status = it, paymentStatus = Appointment.REFUNDED)
+            assertThat(refunded.closesCheckout).isTrue()
+            assertThat(PaymentUiState(refunded, now).failure).isNull()
+        }
+        assertThat(held.copy(status = Appointment.EXPIRED, paymentStatus = "FAILED").closesCheckout).isFalse()
+        assertThat(held.copy(status = Appointment.EXPIRED, paymentStatus = Appointment.PAID).closesCheckout).isFalse()
+        assertThat(held.copy(status = "CONFIRMED", paymentStatus = Appointment.PAID).closesCheckout).isTrue()
+    }
+
+    @Test
+    fun `once refunded, a late pending answer of an overlapping check is ignored`() =
+        runTest {
+            val late = CompletableDeferred<Result<Appointment>>()
+            val refunded = held.copy(status = "CONFIRMED", paymentStatus = Appointment.REFUNDED, payment = null)
+            wheneverBlocking { bookings.getAppointment("50") }
+                .doSuspendableAnswer { late.await() }
+                .thenReturn(Result.success(refunded))
+            val classToTest = PaymentViewModel(held, bookings, tracker) { now }
+            classToTest.check() // its answer is on its way
+            runCurrent()
+            classToTest.done.test {
+                advanceTimeBy(3_100) // the poll sees the refund
+                awaitItem()
+            }
+            late.complete(Result.success(held.copy(payment = null)))
+            runCurrent()
+
+            assertThat(classToTest.state.value.appointment.isRefunded).isTrue()
+            assertThat(classToTest.state.value.notice).isNull()
+            assertThat(tracker.events).contains(AnalyticsEvent.PaymentCheckTapped("refunded", secondsOpen = 0))
+        }
+
+    @Test
+    fun `a poll already waiting sends nothing once a check found the booking final`() =
+        runTest {
+            wheneverBlocking { bookings.getAppointment("50") } doReturn
+                Result.success(held.copy(status = "CONFIRMED", paymentStatus = Appointment.PAID, payment = null))
+            val classToTest = PaymentViewModel(held, bookings, tracker) { now }
+            classToTest.check()
+            runCurrent()
+            advanceTimeBy(10_000)
+
+            verifyBlocking(bookings, times(1)) { getAppointment("50") }
         }
 
     @Test

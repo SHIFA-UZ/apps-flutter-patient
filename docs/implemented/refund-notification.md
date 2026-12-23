@@ -7,7 +7,7 @@ pieces (`ToPayment`, `PaymentCard`, the strings, the demo item 9611) are in bill
 
 1. Only the type `PAYMENT_REFUND_ISSUED` is routed to a payment. Every other type keeps its route, with or without a
    payment reference (a payment reminder still gets no button).
-2. A payment reference must be `PAY-<digits>` (`Payment.REF`). `AppNotification.payment` reads `paymentRef` (also
+2. A payment reference must be `PAY-` and 1 to 18 digits (`Payment.REF`). `AppNotification.payment` reads `paymentRef` (also
    `payment_ref`, or under `data`), trims it and drops a leading `#`; any other value is absent.
 3. A push tap never shows or follows anything taken from the push: not its title, message or `paymentRef`. A push can
    belong to the patient signed in before, and Android's exported activity accepts forged extras. Only its
@@ -19,7 +19,9 @@ pieces (`ToPayment`, `PaymentCard`, the strings, the demo item 9611) are in bill
 ## Inbox
 
 `NotificationLinks`: a refund item with a valid reference asks `GET patients/me/payments/{ref}` on every tap (the card
-is fresh) and links `ToPayment(ref, payment)`. The tray shows the server's title and message (the type is not in
+is fresh) and links `ToPayment(ref, payment)`. "View payment" shows at once (`ToPayment(ref)`, it needs only the
+ref); the card follows when the payment arrives. One lookup at a time: a tap drops the lookup of the tap before, so
+an older answer never replaces a newer card (every type). The tray shows the server's title and message (the type is not in
 `NOTIFICATION_TEXTS`), the payment as `PaymentCard`, and "View payment". A lookup that fails still links, with no card;
 Payment Details then shows its own error. A refund item without a valid reference falls through to today's rules (its
 appointment, else no button), as on installed builds. The item keeps the folder icon and the Payments chip. The

@@ -86,6 +86,7 @@ class PaymentViewModel(
             if (via == "check") {
                 val result =
                     when {
+                        a.isRefunded -> "refunded"
                         a.isPaid && !a.isPaymentDead -> "paid"
                         a.isPaymentDead -> "failed"
                         else -> "pending"
@@ -115,10 +116,13 @@ class PaymentViewModel(
 
     private fun secondsOpen() = (clock() - openedAt).inWholeSeconds
 
-    // A failed B4 just waits for the next one (and is returned, for Complete Payment); a 401 signs out.
-    private suspend fun refresh(via: String): Throwable? =
-        bookings.getAppointment(_state.value.appointment.id).fold(
+    // A failed B4 just waits for the next one (and is returned, for Complete Payment); a 401 signs out. Once the
+    // booking is final nothing is asked, and a late answer (a poll and a check can overlap) is ignored.
+    private suspend fun refresh(via: String): Throwable? {
+        if (finished) return null
+        return bookings.getAppointment(_state.value.appointment.id).fold(
             onSuccess = {
+                if (finished) return@fold null
                 update { copy(appointment = it.copy(payment = it.payment ?: checkout), now = clock()) }
                 if (finished) {
                     report(_state.value.appointment, via)
@@ -131,6 +135,7 @@ class PaymentViewModel(
                 it
             },
         )
+    }
 
     // Once: the poll and a check can both see the end.
     private fun report(

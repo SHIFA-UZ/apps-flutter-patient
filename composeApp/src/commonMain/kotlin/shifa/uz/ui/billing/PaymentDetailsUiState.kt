@@ -3,6 +3,7 @@ package shifa.uz.ui.billing
 import androidx.compose.runtime.Stable
 import org.jetbrains.compose.resources.StringResource
 import shifa.composeapp.generated.resources.Res
+import shifa.composeapp.generated.resources.paymentCompleted
 import shifa.composeapp.generated.resources.paymentRowFailed
 import shifa.composeapp.generated.resources.paymentStatusRefundPending
 import shifa.composeapp.generated.resources.paymentStatusRefunded
@@ -57,6 +58,7 @@ internal fun Payment.banner(method: String): PaymentBanner? {
             PaymentBanner(Res.string.refundBannerCard, listOf(method), ShifaBannerType.Success)
         newest != null || status == Payment.REFUNDED || status == Payment.PARTIALLY_REFUNDED ->
             PaymentBanner(Res.string.paymentStatusRefunded, emptyList(), ShifaBannerType.Success)
+        status == Payment.PAID -> PaymentBanner(Res.string.paymentCompleted, emptyList(), ShifaBannerType.Success)
         else -> null
     }
 }

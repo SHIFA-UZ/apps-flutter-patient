@@ -17,12 +17,16 @@ One payment of the patient: `ui/billing/PaymentDetailsScreen.kt`, `PaymentDetail
 1. The doctor card (doctor, else clinic; not tappable).
 2. Section "Payment": the method card (`methodLabel()`, the amount wrapping on as many lines as it needs; logo by
    provider code, the card icon for an app payment without a logo, the dot for a clinic payment) and one banner.
-3. Section "Payment Details", label/value pairs: Payment ID (`#PAY-n`, not for a failed attempt), "Paid on" ("Date"
-   for a failed attempt), one pair per shown refund ("{amount} · dd.MM.yyyy", the refund's own amount and currency;
+3. Section "Payment Details", label/value pairs (each one screen-reader stop): Service (`serviceTitle`, when not
+   blank), Payment ID (`#PAY-n`, not for a failed attempt), "Paid on" for paid, refund pending, refunded and partly
+   refunded ("Date" for any other status), one pair per shown refund ("{amount} · dd.MM.yyyy", the refund's own amount and currency;
    "Refund on its way" for the reserved `IN_TRANSIT`), the reason of the newest refund when it is one of the three codes.
-4. "From Appointment": the normal past-appointment card. It keeps the visit's own start time in the practice zone;
+4. "From Appointment": the normal past-appointment card, eased in (`AnimatedVisibility`, as the document viewer). It keeps the visit's own start time in the practice zone;
    the dates-only rule covers payment and refund dates.
-5. Download in the action tray, only for a receipt of kind `FILE`.
+5. "Download receipt" in the action tray, only for a receipt of kind `FILE`. A notice or an error scrolls the page to
+   its top, where the banner is.
+
+The header card shows the clinic under the doctor; without a doctor the clinic is the name and nothing is under it.
 
 Dates only: `paidOn` and `refundedOn` as sent. No instant and no time of day of a payment or a refund is read.
 
@@ -35,14 +39,16 @@ Dates only: `paidOn` and `refundedOn` as sent. No instant and no time of day of 
 4. Newest refund route `CLINIC` → "The clinic returned this refund to you directly.", success.
 5. Newest refund route `CARD` (reserved) → "Refunded to your {method} card.", success.
 6. Any other shown refund, or `REFUNDED` / `PARTIALLY_REFUNDED` without one → "Refunded", success.
-7. Otherwise none.
+7. `PAID` → "Payment Completed", success (as Appointment Details).
+8. Otherwise none.
 
 ## Receipt
 
 `GET patients/me/payments/{ref}/receipt`. Only the bytes' signature decides: PDF, JPEG or PNG (WebP and anything else
 are refused with "This receipt is not a PDF or an image, so it cannot be saved."). The declared type and file name
 are never read. Saved as `receipt-PAY-n.<ext>` through the file saver (Downloads on Android, the app's Documents
-folder on iOS). "Receipt saved" only when the saver succeeds; a failed save says "Something went wrong". A second tap
+folder on iOS). "Receipt saved" only when the saver succeeds; a failed save says "Something went wrong"; a failed
+download says the call's own error (offline says offline). A second tap
 while the receipt loads does nothing.
 
 ## Analytics

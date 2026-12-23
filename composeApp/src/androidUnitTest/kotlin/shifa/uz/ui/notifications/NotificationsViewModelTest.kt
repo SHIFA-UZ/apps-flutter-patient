@@ -253,6 +253,27 @@ class NotificationsViewModelTest {
         }
 
     @Test
+    fun `a refund's button shows at once, and reopening it drops the older lookup`() =
+        runTest {
+            val older = CompletableDeferred<Result<Payment>>()
+            val newer = paid.copy(refundedMinor = 100)
+            wheneverBlocking { payments.getPayment(any()) }
+                .doSuspendableAnswer { older.await() }
+                .thenReturn(Result.success(newer))
+            open()
+            classToTest.open(refund)
+            runCurrent()
+            assertThat(state.link).isEqualTo(NotificationLink.ToPayment("PAY-7")) // before the payment is there
+
+            classToTest.close()
+            assertThat(tap(refund)).isEqualTo(NotificationLink.ToPayment("PAY-7", newer))
+            older.complete(Result.success(paid))
+            advanceUntilIdle()
+
+            assertThat(state.link).isEqualTo(NotificationLink.ToPayment("PAY-7", newer))
+        }
+
+    @Test
     fun `a payment that fails to load still links, without a card`() =
         runTest {
             wheneverBlocking { payments.getPayment(any()) } doReturn
@@ -287,7 +308,7 @@ class NotificationsViewModelTest {
         assertThat(ref(""""data":{"paymentRef":"PAY-7"}""")).isEqualTo("PAY-7")
         assertThat(ref(""""paymentRef":"#PAY-7"""")).isEqualTo("PAY-7")
         assertThat(ref(""""paymentRef":" PAY-7 """")).isEqualTo("PAY-7")
-        listOf("", "7", "pay-7", "PAY-", "PAY-7/receipt", "../appointments/5").forEach {
+        listOf("", "7", "pay-7", "PAY-", "PAY-7/receipt", "../appointments/5", "PAY-" + "9".repeat(19)).forEach {
             assertThat(ref(""""paymentRef":"$it"""")).isNull()
         }
         assertThat(AppNotification.fromPush(mapOf("type" to "PAYMENT_REFUND_ISSUED", "paymentRef" to "PAY-7")).payment)

@@ -908,6 +908,21 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>Jan</item>
         <item>Feb</item>
@@ -996,6 +1011,8 @@
     <string name="billingEmptyBody">Payments for your appointments will appear here.</string>
     <string name="billingEmptyRefunds">No refunds</string>
     <string name="billingEmptyRefundsBody">Refunds for your payments will appear here.</string>
+    <string name="billingEmptyPayments">No payments without a refund</string>
+    <string name="billingEmptyPaymentsBody">Payments with a refund are under Refunds.</string>
     <string name="billingUnavailable">Billing history is not available yet. Please try again later.</string>
     <string name="paymentStatusPaid">Paid</string>
     <string name="paymentStatusRefundPending">Refund on its way</string>
@@ -1020,6 +1037,7 @@
     <string name="refundBannerClinic">The clinic returned this refund to you directly.</string>
     <string name="paymentNotFound">This payment could not be found.</string>
     <string name="receiptSaved">Receipt saved</string>
+    <string name="downloadReceipt">Download receipt</string>
     <string name="receiptUnsupported">This receipt is not a PDF or an image, so it cannot be saved.</string>
     <string name="notificationActionViewPayment">View payment</string>
 </resources>

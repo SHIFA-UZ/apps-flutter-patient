@@ -54,6 +54,7 @@ import shifa.uz.data.model.TokenResponse
 import shifa.uz.data.notifications.Push
 import shifa.uz.data.storage.CopilotStorage
 import shifa.uz.data.storage.TokenStorage
+import shifa.uz.utils.clearDeliveredPushes
 
 private const val KEY_HAS_LAUNCHED = "has_launched_before"
 
@@ -253,6 +254,7 @@ class AuthRepository(
         tokenStorage.clear()
         copilot.clear()
         Push.opened.value = null // a push tapped for this account is not routed for the next one
+        clearDeliveredPushes() // nor left in the shade for the next one to read
         // The analytics identity goes with the session (docs/posthog/events.md §1.2).
         resetAnalytics()
     }

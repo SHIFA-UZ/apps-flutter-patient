@@ -22,8 +22,8 @@ import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.errorNetworkConnection
-import shifa.composeapp.generated.resources.errorOpeningDocument
 import shifa.composeapp.generated.resources.errorSomethingWentWrong
+import shifa.composeapp.generated.resources.paymentCompleted
 import shifa.composeapp.generated.resources.paymentRowFailed
 import shifa.composeapp.generated.resources.paymentStatusRefundPending
 import shifa.composeapp.generated.resources.paymentStatusRefunded
@@ -36,6 +36,7 @@ import shifa.composeapp.generated.resources.refundByClinic
 import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.RecordingTracker
 import shifa.uz.data.api.NETWORK_ERROR
+import shifa.uz.data.api.toUserMessage
 import shifa.uz.data.bookings.BookingsRepository
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.Appointment
@@ -202,7 +203,7 @@ class PaymentDetailsViewModelTest {
                 advanceUntilIdle()
                 awaitItem()
             }
-            assertThat(state.error).isEqualTo(Res.string.errorOpeningDocument)
+            assertThat(state.error).isEqualTo(ApiException.Unauthorized("Unauthorized").toUserMessage())
         }
 
     @Test
@@ -289,16 +290,16 @@ class PaymentDetailsViewModelTest {
         runTest {
             loaded()
             wheneverBlocking { payments.getReceipt("PAY-7") } doReturn
-                Result.failure(ApiException.NotFound("Receipt not found"))
+                Result.failure(ApiException.NetworkError(NETWORK_ERROR))
             classToTest.receipt { name, _ -> Result.success(name) }
             advanceUntilIdle()
-            assertThat(state.error).isEqualTo(Res.string.errorOpeningDocument)
+            assertThat(state.error).isEqualTo(Res.string.errorNetworkConnection) // offline says offline
             assertThat(state.isGettingReceipt).isFalse()
 
             receiptOf(pdf) { _, _ -> Result.failure(IllegalStateException()) }
             assertThat(state.error).isEqualTo(Res.string.errorSomethingWentWrong)
             assertThat(tracker.events.filterIsInstance<AnalyticsEvent.PaymentReceiptFailed>()).containsExactly(
-                AnalyticsEvent.PaymentReceiptFailed("not_found"),
+                AnalyticsEvent.PaymentReceiptFailed("network"),
                 AnalyticsEvent.PaymentReceiptFailed("save"),
             )
         }
@@ -347,7 +348,9 @@ class PaymentDetailsViewModelTest {
         assertThat(paid.copy(status = Payment.REFUNDED).shown()).isEqualTo(refunded)
         assertThat(paid.copy(status = Payment.PARTIALLY_REFUNDED).shown()).isEqualTo(refunded)
         // 7
-        assertThat(paid.shown()).isNull()
+        assertThat(paid.shown())
+            .isEqualTo(Triple(Res.string.paymentCompleted, emptyList<String>(), ShifaBannerType.Success))
+        // 8
         assertThat(paid.copy(status = "DISPUTED").shown()).isNull()
     }
 
@@ -363,7 +366,7 @@ class PaymentDetailsViewModelTest {
         val payment = paid.copy(refunds = listOf(refund("REQUESTED"), refund("FAILED"), refund("LOST"), refund(null)))
 
         assertThat(payment.shownRefunds).isEmpty()
-        assertThat(payment.banner("Cash")).isNull()
+        assertThat(payment.banner("Cash")?.text).isEqualTo(Res.string.paymentCompleted) // no refund banner
     }
 
     @Test

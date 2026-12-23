@@ -1385,7 +1385,7 @@ A notification is read when `readAt` is non-null. There is no `isRead` field.
 (null for a clinic payment), payeeName, reasonCode (VISIT_CANCELLED, SERVICE_NOT_PROVIDED, OVERCHARGE, else null) }`;
 `refund` is null on every other type. On the refund item `patientName` is null, there is no `doctorName`, and
 `refund.currency`, `route` and `payeeName` may be `""`. `title` and `message` are the backend's sentences (en, ru,
-uz, de). The app reads only `paymentRef` (top level, `payment_ref`, or under `data`; must match `PAY-<digits>`) and
+uz, de). The app reads only `paymentRef` (top level, `payment_ref`, or under `data`; must match `PAY-<1 to 18 digits>`) and
 only on this type: the tray shows the title, message and the payment from $5, and "View payment" opens Payment
 Details. `paymentRefundId` and `refund` are not read.
 
@@ -1430,7 +1430,7 @@ Details. `paymentRefundId` and `refund` are not read.
                  "expectedDaysMin": null, "expectedDaysMax": null } ] /*oldest first*/,
   "receipt": { "kind": "FILE" /*reserved PROVIDER_LINK*/, "fileName", "contentType", "sizeBytes" } | null }
 ```
-App rules: a row without an integer amount, a 3-letter currency or a `PAY-<digits>` ref is dropped (a detail like that
+App rules: a row without an integer amount, a 3-letter currency or a `PAY-<1 to 18 digits>` ref is dropped (a detail like that
 is a load failure); a refund is shown only with its own amount above 0 and its own currency, and only when `REFUNDED`
 (or the reserved `IN_TRANSIT`). Dates only: `paidOn` and `refundedOn`, read as dates; no instant is read. Only a
 clinic payment can have a receipt.

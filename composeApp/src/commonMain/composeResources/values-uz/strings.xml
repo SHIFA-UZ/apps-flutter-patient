@@ -908,6 +908,21 @@
         <item>noyabr</item>
         <item>dekabr</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentabr</item>
+        <item>Oktabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>yan</item>
         <item>fev</item>
@@ -996,6 +1011,8 @@
     <string name="billingEmptyBody">Qabullaringiz uchun to'lovlar shu yerda ko'rinadi.</string>
     <string name="billingEmptyRefunds">Qaytarishlar yo'q</string>
     <string name="billingEmptyRefundsBody">To'lovlaringiz bo'yicha qaytarilgan pullar shu yerda ko'rinadi.</string>
+    <string name="billingEmptyPayments">Qaytarishsiz to'lovlar yo'q</string>
+    <string name="billingEmptyPaymentsBody">Qaytarishi bor to'lovlar «Qaytarishlar» bo'limida.</string>
     <string name="billingUnavailable">To'lovlar tarixi hozircha mavjud emas. Keyinroq qayta urinib ko'ring.</string>
     <string name="paymentStatusPaid">To'langan</string>
     <string name="paymentStatusRefundPending">Qaytarish yo'lda</string>
@@ -1020,6 +1037,7 @@
     <string name="refundBannerClinic">Klinika bu pulni sizga bevosita qaytardi.</string>
     <string name="paymentNotFound">Bu to'lov topilmadi.</string>
     <string name="receiptSaved">Chek saqlandi</string>
+    <string name="downloadReceipt">Chekni yuklab olish</string>
     <string name="receiptUnsupported">Bu chek PDF yoki rasm emas, shuning uchun uni saqlab bo'lmaydi.</string>
     <string name="notificationActionViewPayment">To'lovni ko'rish</string>
 </resources>

@@ -160,16 +160,27 @@ class NotificationsViewModel(
                 ageHoursBucket = ageHoursBucket(notification.createdAt, clock()),
             ),
         )
-        update { copy(selected = notification, link = null) }
+        // A refund's button needs only its ref, so it shows at once; the payment card follows.
+        update {
+            copy(
+                selected = notification,
+                link = notification.payment?.takeIf { notification.isRefund }?.let(::ToPayment),
+            )
+        }
         if (!notification.isRead && notification.id > 0) {
             markedRead { it.id == notification.id }
             viewModelScope.launch { notifications.markRead(notification.id).onSuccess { _read.send(Unit) } }
         }
-        viewModelScope.launch {
-            val link = links.of(notification)
-            if (_state.value.selected == notification) update { copy(link = link) }
-        }
+        // One lookup at a time: reopening the same item drops the older one, whose answer could be staler.
+        linking?.cancel()
+        linking =
+            viewModelScope.launch {
+                val link = links.of(notification)
+                if (_state.value.selected == notification) update { copy(link = link) }
+            }
     }
+
+    private var linking: Job? = null
 
     fun close() = update { copy(selected = null, link = null) }
 

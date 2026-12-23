@@ -910,6 +910,21 @@
         <item>ноября</item>
         <item>декабря</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>янв</item>
         <item>фев</item>
@@ -998,6 +1013,8 @@
     <string name="billingEmptyBody">Здесь появятся платежи за ваши приёмы.</string>
     <string name="billingEmptyRefunds">Возвратов нет</string>
     <string name="billingEmptyRefundsBody">Здесь появятся возвраты по вашим платежам.</string>
+    <string name="billingEmptyPayments">Нет платежей без возврата</string>
+    <string name="billingEmptyPaymentsBody">Платежи с возвратом — в разделе «Возвраты».</string>
     <string name="billingUnavailable">История платежей пока недоступна. Попробуйте позже.</string>
     <string name="paymentStatusPaid">Оплачено</string>
     <string name="paymentStatusRefundPending">Возврат в пути</string>
@@ -1022,6 +1039,7 @@
     <string name="refundBannerClinic">Клиника вернула эти деньги вам напрямую.</string>
     <string name="paymentNotFound">Этот платёж не найден.</string>
     <string name="receiptSaved">Чек сохранён</string>
+    <string name="downloadReceipt">Скачать чек</string>
     <string name="receiptUnsupported">Этот чек не PDF и не изображение, поэтому его нельзя сохранить.</string>
     <string name="notificationActionViewPayment">Открыть платёж</string>
 </resources>

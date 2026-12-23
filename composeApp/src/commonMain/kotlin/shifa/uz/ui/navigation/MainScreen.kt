@@ -508,30 +508,33 @@ fun MainScreen(
             page?.let {
                 BackHandler { page = null }
                 // Each page gets fresh ViewModels, cleared when it closes.
-                key(it) {
-                    ScopedViewModels {
-                        when (it) {
-                            Page.Account ->
-                                ProfileScreen(
-                                    onBack = { page = null },
-                                    onLogOut = { onLogOut("profile") },
-                                    onSignedOut = { onLogOut("session_expired") },
-                                    onAccountDeleted = onAccountDeleted,
-                                    onProfileChanged = home::onProfileChanged,
-                                    onPayment = { payment = PaymentTarget(it, "billing_history") },
-                                )
-                            Page.Notifications ->
-                                NotificationsScreen(
-                                    homeState.fullName,
-                                    onBack = { page = null },
-                                    onLink = follow,
-                                    onRead = home::refreshUnread,
-                                    onCheckInSubmitted = {
-                                        tasks.onSubmitted()
-                                        home.refresh()
-                                    },
-                                    onSignedOut = { onLogOut("session_expired") },
-                                )
+                // Under Payment Details: hidden from screen readers, like the tabs' layer.
+                Box(Modifier.fillMaxSize().then(if (payment != null) Modifier.clearAndSetSemantics {} else Modifier)) {
+                    key(it) {
+                        ScopedViewModels {
+                            when (it) {
+                                Page.Account ->
+                                    ProfileScreen(
+                                        onBack = { page = null },
+                                        onLogOut = { onLogOut("profile") },
+                                        onSignedOut = { onLogOut("session_expired") },
+                                        onAccountDeleted = onAccountDeleted,
+                                        onProfileChanged = home::onProfileChanged,
+                                        onPayment = { payment = PaymentTarget(it, "billing_history") },
+                                    )
+                                Page.Notifications ->
+                                    NotificationsScreen(
+                                        homeState.fullName,
+                                        onBack = { page = null },
+                                        onLink = follow,
+                                        onRead = home::refreshUnread,
+                                        onCheckInSubmitted = {
+                                            tasks.onSubmitted()
+                                            home.refresh()
+                                        },
+                                        onSignedOut = { onLogOut("session_expired") },
+                                    )
+                            }
                         }
                     }
                 }

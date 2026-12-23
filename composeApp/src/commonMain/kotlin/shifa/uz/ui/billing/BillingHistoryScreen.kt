@@ -29,12 +29,14 @@ import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.billingEmptyBody
+import shifa.composeapp.generated.resources.billingEmptyPayments
+import shifa.composeapp.generated.resources.billingEmptyPaymentsBody
 import shifa.composeapp.generated.resources.billingEmptyRefunds
 import shifa.composeapp.generated.resources.billingEmptyRefundsBody
 import shifa.composeapp.generated.resources.billingEmptyTitle
 import shifa.composeapp.generated.resources.billingHistory
 import shifa.composeapp.generated.resources.billingUnavailable
-import shifa.composeapp.generated.resources.months
+import shifa.composeapp.generated.resources.monthsStandalone
 import shifa.composeapp.generated.resources.retry
 import shifa.uz.data.analytics.Analytics
 import shifa.uz.data.analytics.AnalyticsEvent
@@ -101,6 +103,7 @@ internal fun BillingHistoryScreenContent(
     LaunchedEffect(atEnd, state.hasMore, state.isLoadingMore, state.isLoading, state.payments?.size) {
         if (atEnd && state.hasMore && !state.isLoadingMore && !state.isLoading && state.payments != null) onLoadMore()
     }
+    LaunchedEffect(state.filter) { scroll.scrollTo(0) } // a new chip's list starts at its top
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
             ShifaSubHeader(stringResource(Res.string.billingHistory), onBack = onBack)
@@ -143,15 +146,19 @@ internal fun BillingHistoryScreenContent(
                             color = ShifaColors.Text.Tertiary,
                             textAlign = TextAlign.Center,
                         )
-                    // Empty only when the history is complete: not before the next page, not after a failed one.
-                    payments.isEmpty() && !state.hasMore && state.error == null ->
-                        if (state.filter == BillingFilter.Refunds) {
-                            Empty(Res.string.billingEmptyRefunds, Res.string.billingEmptyRefundsBody)
-                        } else {
-                            Empty(Res.string.billingEmptyTitle, Res.string.billingEmptyBody)
+                    // Empty only when the history is complete: not before the next page, not after a failed one,
+                    // not while a retry loads.
+                    payments.isEmpty() && !state.hasMore && state.error == null && !state.isLoading ->
+                        when (state.filter) {
+                            BillingFilter.All -> Empty(Res.string.billingEmptyTitle, Res.string.billingEmptyBody)
+                            // A payment with a refund is under Refunds, so this chip never says "no payments".
+                            BillingFilter.Payments ->
+                                Empty(Res.string.billingEmptyPayments, Res.string.billingEmptyPaymentsBody)
+                            BillingFilter.Refunds ->
+                                Empty(Res.string.billingEmptyRefunds, Res.string.billingEmptyRefundsBody)
                         }
                     else -> {
-                        val months = stringArrayResource(Res.array.months)
+                        val months = stringArrayResource(Res.array.monthsStandalone)
                         state.groups.forEach { (month, rows) ->
                             month?.let { MonthHeader("${months[it.monthNumber - 1]} ${it.year}") }
                             rows.forEach { PaymentCard(it, onClick = { onPayment(it) }) }
@@ -162,6 +169,10 @@ internal fun BillingHistoryScreenContent(
                                 ShifaColors.Icon.Brand,
                                 ShifaSize.S2,
                             )
+                        }
+                        // Paging stopped on a failure: the list's end says so, not only the banner at its top.
+                        if (state.error != null && !state.isLoading) {
+                            ShifaSecondaryButton(stringResource(Res.string.retry), onRetry)
                         }
                     }
                 }

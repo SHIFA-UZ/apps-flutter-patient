@@ -33,3 +33,13 @@ internal fun BillingHistoryUnavailablePreview() =
 @Composable
 internal fun BillingHistoryErrorPreview() =
     PreviewTheme { BillingHistoryScreenContent(BillingHistoryUiState(error = Res.string.errorNetworkConnection)) }
+
+// A next page or a refresh failed: the list stays, the banner on top, Retry at the list's end.
+@Preview(widthDp = 393, heightDp = 852)
+@Composable
+internal fun BillingHistoryPageFailedPreview() =
+    PreviewTheme {
+        BillingHistoryScreenContent(
+            BillingHistoryUiState(samplePayments.take(2), error = Res.string.errorNetworkConnection),
+        )
+    }

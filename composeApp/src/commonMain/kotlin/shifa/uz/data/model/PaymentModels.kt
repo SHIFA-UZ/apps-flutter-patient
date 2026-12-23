@@ -75,8 +75,11 @@ data class Payment(
         const val REFUND_IN_TRANSIT = "IN_TRANSIT" // reserved
         const val RECEIPT_FILE = "FILE"
 
-        /** The only form of a payment reference the app accepts: from a row, a notification or a caller. */
-        val REF = Regex("PAY-\\d+")
+        /**
+         * The only form of a payment reference the app accepts: from a row, a notification or a caller. 1 to 18
+         * digits, as the backend's `parsePaymentRef` reads it.
+         */
+        val REF = Regex("PAY-\\d{1,18}")
 
         private val SHOWN_REFUNDS = setOf(REFUND_DONE, REFUND_IN_TRANSIT)
     }

@@ -101,9 +101,11 @@ private fun Cards(payments: List<Payment>) =
         payments.forEach { PaymentCard(it) }
     }
 
+// Every row state, then a refund the clinic still owes.
 @Preview(widthDp = 402, heightDp = 1400)
 @Composable
-internal fun PaymentCardPreview() = PreviewTheme { Cards(samplePayments) }
+internal fun PaymentCardPreview() =
+    PreviewTheme { Cards(samplePayments + samplePayments[0].copy(ref = "PAY-9001", refundDue = true)) }
 
 // The long amount and a partly refunded row at twice the font size: every amount wraps and stays whole.
 @Preview(widthDp = 320, heightDp = 900)

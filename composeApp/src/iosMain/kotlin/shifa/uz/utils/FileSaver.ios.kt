@@ -44,7 +44,7 @@ actual class FileSaver {
                 Result.failure(Exception("Failed to write file"))
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // No stack trace: the exception can hold the file's path (a receipt's name is its PAY-n).
             Result.failure(e)
         }
     }

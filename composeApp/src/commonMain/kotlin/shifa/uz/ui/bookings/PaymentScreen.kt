@@ -80,7 +80,7 @@ fun PaymentScreen(
     // A paid booking goes on by itself, and so does a refunded one (the page closes; nothing is cancelled); a failed
     // one waits for Book again.
     LaunchedEffect(viewModel) {
-        viewModel.done.collect { if ((it.isPaid || it.isRefunded) && !it.isPaymentDead) done(it) }
+        viewModel.done.collect { if (it.closesCheckout) done(it) }
     }
     LaunchedEffect(viewModel) { viewModel.signedOut.collect { signedOut() } }
     var asking by remember { mutableStateOf(false) }

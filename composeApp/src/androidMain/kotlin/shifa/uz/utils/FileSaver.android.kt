@@ -30,7 +30,7 @@ actual class FileSaver {
                 saveFileLegacy(ctx, fileName, fileBytes)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // No stack trace: on Android 7-9 the exception can hold the file's path (a receipt's name is its PAY-n).
             Result.failure(e)
         }
     }
@@ -53,16 +53,19 @@ actual class FileSaver {
                 contentValues,
             ) ?: return Result.failure(Exception("Failed to create file"))
 
-        val stream = context.contentResolver.openOutputStream(uri)
-        if (stream == null) {
-            context.contentResolver.delete(uri, null, null) // no empty "saved" file is left behind
-            return Result.failure(Exception("Failed to open file"))
+        val written =
+            runCatching {
+                val stream = context.contentResolver.openOutputStream(uri) ?: error("Failed to open file")
+                stream.use { it.write(fileBytes) }
+                contentValues.clear()
+                contentValues.put(MediaStore.Downloads.IS_PENDING, 0)
+                check(context.contentResolver.update(uri, contentValues, null, null) > 0) { "Failed to publish file" }
+            }
+        // Not opened, not written or not published: no empty or hidden entry is left behind, and it is not "saved".
+        written.exceptionOrNull()?.let {
+            context.contentResolver.delete(uri, null, null)
+            return Result.failure(it)
         }
-        stream.use { it.write(fileBytes) }
-
-        contentValues.clear()
-        contentValues.put(MediaStore.Downloads.IS_PENDING, 0)
-        context.contentResolver.update(uri, contentValues, null, null)
 
         return Result.success(uri.toString())
     }

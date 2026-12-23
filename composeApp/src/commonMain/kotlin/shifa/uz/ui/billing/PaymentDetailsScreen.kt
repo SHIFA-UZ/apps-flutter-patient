@@ -1,5 +1,6 @@
 package shifa.uz.ui.billing
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,12 +21,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.date
-import shifa.composeapp.generated.resources.download
+import shifa.composeapp.generated.resources.downloadReceipt
 import shifa.composeapp.generated.resources.fromAppointment
 import shifa.composeapp.generated.resources.ic_alert_circle_16
 import shifa.composeapp.generated.resources.ic_check_16
@@ -41,6 +43,7 @@ import shifa.composeapp.generated.resources.paymentStatusRefundPending
 import shifa.composeapp.generated.resources.paymentStatusRefunded
 import shifa.composeapp.generated.resources.refundReason
 import shifa.composeapp.generated.resources.retry
+import shifa.composeapp.generated.resources.service
 import shifa.composeapp.generated.resources.unknownDoctor
 import shifa.uz.data.analytics.Analytics
 import shifa.uz.data.analytics.AnalyticsEvent
@@ -108,6 +111,11 @@ internal fun PaymentDetailsScreenContent(
     onAppointment: (Appointment) -> Unit = {},
     onNoticeGone: () -> Unit = {},
 ) {
+    // The receipt's result shows at the top: a page scrolled down to Download goes up to it.
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.notice, state.error) {
+        if (state.notice != null || state.error != null) scroll.animateScrollTo(0)
+    }
     Column(Modifier.fillMaxSize().background(ShifaColors.Bg.Surface).statusBarsPadding()) {
         ShifaPageElement(ShifaPageElementType.Header) {
             ShifaSubHeader(stringResource(Res.string.paymentDetails), onBack = onBack)
@@ -134,7 +142,7 @@ internal fun PaymentDetailsScreenContent(
         ShifaPageElement(ShifaPageElementType.FlexHeader) {
             ShifaDoctorCard(
                 name = payment.doctorName ?: payment.clinicName ?: stringResource(Res.string.unknownDoctor),
-                specialty = payment.clinicName.orEmpty(),
+                specialty = payment.clinicName.takeIf { payment.doctorName != null }.orEmpty(), // else it is the name
                 avatarUrl = payment.doctorPhotoUrl,
                 verified = false,
                 shadow = false,
@@ -145,7 +153,7 @@ internal fun PaymentDetailsScreenContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .background(ShifaColors.Bg.Canvas)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(ShifaSpacing.Inset.Md),
             verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm),
         ) {
@@ -166,16 +174,19 @@ internal fun PaymentDetailsScreenContent(
                 }
             }
             ShifaSection(stringResource(Res.string.paymentDetails)) { Pairs(payment) }
-            state.appointment?.let {
-                ShifaSection(stringResource(Res.string.fromAppointment), type = ShifaSectionType.CardTransparent) {
-                    PastCard(it, onAppointment, link = true)
+            // It comes after the payment (a second call): it eases in, as in the document viewer.
+            AnimatedVisibility(state.appointment != null) {
+                state.appointment?.let {
+                    ShifaSection(stringResource(Res.string.fromAppointment), type = ShifaSectionType.CardTransparent) {
+                        PastCard(it, onAppointment, link = true)
+                    }
                 }
             }
         }
         if (payment.hasReceipt) {
             ShifaPageElement(ShifaPageElementType.ActionTray, Modifier.navigationBarsPadding()) {
                 ShifaPrimaryButton(
-                    stringResource(Res.string.download),
+                    stringResource(Res.string.downloadReceipt),
                     onReceipt,
                     Modifier.fillMaxWidth(),
                     icon = Res.drawable.ic_download_22,
@@ -185,6 +196,9 @@ internal fun PaymentDetailsScreenContent(
         }
     }
 }
+
+/** "Paid on" only where the money was paid; a failed or unknown status says "Date". */
+private val PAID_STATUSES = setOf(Payment.PAID, Payment.REFUND_PENDING, Payment.REFUNDED, Payment.PARTIALLY_REFUNDED)
 
 private val ShifaBannerType.icon
     get() =
@@ -198,10 +212,11 @@ private val ShifaBannerType.icon
 @Composable
 private fun Pairs(payment: Payment) =
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
+        payment.serviceTitle?.takeIf { it.isNotBlank() }?.let { LabelValue(stringResource(Res.string.service), it) }
         payment.shownId?.let { LabelValue(stringResource(Res.string.paymentId), it) }
         payment.day?.let {
             LabelValue(
-                stringResource(if (payment.status == Payment.FAILED) Res.string.date else Res.string.paidOn),
+                stringResource(if (payment.status in PAID_STATUSES) Res.string.paidOn else Res.string.date),
                 formatDate(it),
             )
         }
@@ -227,7 +242,10 @@ private fun Pairs(payment: Payment) =
 private fun LabelValue(
     label: String,
     value: String,
-) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs)) {
+) = Column(
+    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, // one screen-reader stop: label and value
+    verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
+) {
     Text(label, style = ShifaTextStyles.profileName(), color = ShifaColors.Text.Primary)
     Text(value, style = MaterialTheme.typography.bodyLarge, color = ShifaColors.Text.Primary)
 }
