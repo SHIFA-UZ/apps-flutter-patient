@@ -53,9 +53,12 @@ actual class FileSaver {
                 contentValues,
             ) ?: return Result.failure(Exception("Failed to create file"))
 
-        context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-            outputStream.write(fileBytes)
+        val stream = context.contentResolver.openOutputStream(uri)
+        if (stream == null) {
+            context.contentResolver.delete(uri, null, null) // no empty "saved" file is left behind
+            return Result.failure(Exception("Failed to open file"))
         }
+        stream.use { it.write(fileBytes) }
 
         contentValues.clear()
         contentValues.put(MediaStore.Downloads.IS_PENDING, 0)

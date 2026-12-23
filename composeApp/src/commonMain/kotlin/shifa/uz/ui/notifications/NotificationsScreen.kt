@@ -327,7 +327,7 @@ internal fun DayHeader(
 }
 
 @Composable
-private fun Empty(
+internal fun Empty(
     title: StringResource,
     body: StringResource,
 ) {

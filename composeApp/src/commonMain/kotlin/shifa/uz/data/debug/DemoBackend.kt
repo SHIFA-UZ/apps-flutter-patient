@@ -15,7 +15,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.Parameters
 import io.ktor.http.Url
+import io.ktor.http.decodeURLPart
 import io.ktor.http.headersOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +48,7 @@ import shifa.uz.data.api.apiJson
 import shifa.uz.data.api.createHttpEngine
 import shifa.uz.data.model.BookingRequest
 import shifa.uz.data.model.CheckInRequest
+import shifa.uz.data.model.Payment
 import shifa.uz.data.model.ProfileUpdate
 import shifa.uz.data.model.ReviewRequest
 import shifa.uz.data.model.SendMessageRequest
@@ -95,7 +98,9 @@ class DemoBackend(
         MockEngine { request ->
             val body = if (request.method == HttpMethod.Get) "" else request.body.toByteArray().decodeToString()
             val reply = mutex.withLock { route(request, body) }
-            if (reply != null) {
+            if (reply?.bytes != null) {
+                respond(reply.bytes, reply.status, headersOf(HttpHeaders.ContentType, reply.type.toString()))
+            } else if (reply != null) {
                 respond(reply.body, reply.status, headersOf(HttpHeaders.ContentType, reply.type.toString()))
             } else {
                 val forwarded =
@@ -119,6 +124,7 @@ class DemoBackend(
         val status: HttpStatusCode,
         val body: String,
         val type: ContentType = ContentType.Application.Json,
+        val bytes: ByteArray? = null, // a file (the demo receipt); [body] is then unused
     )
 
     private fun ok(json: JsonElement) = Reply(HttpStatusCode.OK, apiJson.encodeToString(JsonElement.serializer(), json))
@@ -182,6 +188,9 @@ class DemoBackend(
                 ) && p[3] == "check-in" -> data.submitCheckIn(p[2], body)
             post && path == Endpoints.CONSULTATION_CHECKOUT -> data.checkout(body)
             get && path == Endpoints.PAYMENT_METHODS -> ok(data.paymentMethods(request.url.parameters["serviceId"]))
+            get && path == Endpoints.PAYMENTS -> data.paymentsPage(request.url.parameters)
+            get && p.size == 5 && path.startsWith("${Endpoints.PAYMENTS}/") && p[4] == "receipt" -> data.receipt(p[3])
+            get && p.size == 4 && path.startsWith("${Endpoints.PAYMENTS}/") -> data.payment(p[3])
             get && path == Endpoints.NOTIFICATIONS -> ok(JsonArray(data.notifications))
             get && path == Endpoints.NOTIFICATIONS_PAGE ->
                 ok(page(data.notifications, request.url.parameters["page"], request.url.parameters["size"]))
@@ -355,18 +364,22 @@ class DemoBackend(
                 visit(9102, "9002", at(1, 10), status = "REQUESTED"),
                 visit(9103, "9001", at(3, 15), video = true, payment = "PENDING"),
                 visit(9104, "9002", at(5, 9, 30)),
-                visit(9105, "9001", at(-10, 11), status = "COMPLETED"),
-                visit(9108, "9001", at(-15, 16), video = true, status = "NO_SHOW"),
-                visit(9106, "9002", at(-20, 14), status = "CANCELLED").let {
+                // The past visits carry the payments of Billing History (PAY-9001 … PAY-9005).
+                visit(9105, "9001", at(-10, 11), status = "COMPLETED", payment = "PAID"),
+                visit(9108, "9001", at(-15, 16), video = true, status = "NO_SHOW", payment = "PAID"),
+                // Paid, then cancelled by the doctor: the refund is still owed.
+                visit(9106, "9002", at(-20, 14), status = "CANCELLED", payment = "PAID").let {
                     JsonObject(
                         it +
                             obj(
                                 "cancelReasonCode" to "DOCTOR_UNAVAILABLE",
                                 "cancelNote" to "I'm away at a conference that day. Please book another time.",
+                                "refundRequired" to true,
                             ),
                     )
                 },
-                visit(9107, "9002", at(-30, 10), status = "COMPLETED"),
+                // Refunded in full: the backend then sends REFUNDED and no badge.
+                visit(9107, "9002", at(-30, 10), status = "COMPLETED", payment = "REFUNDED"),
             )
 
         // D4 per doctor; B7 per visit. 9107 is reviewed already, 9105 can be.
@@ -439,8 +452,10 @@ class DemoBackend(
                 "reason" to reason,
                 "status" to status,
                 "paymentStatus" to payment,
-                "paymentAmountMinor" to 15_000_000.takeIf { payment == "PENDING" },
-                "paymentCurrency" to "UZS".takeIf { payment == "PENDING" },
+                "paymentAmountMinor" to 15_000_000.takeIf { payment != "NOT_REQUIRED" },
+                "paymentCurrency" to "UZS".takeIf { payment != "NOT_REQUIRED" },
+                "serviceTitle" to "Consultation".takeIf { payment != "NOT_REQUIRED" },
+                "paymentBadge" to "PAID".takeIf { payment == "PAID" },
             )
         }
 
@@ -598,8 +613,149 @@ class DemoBackend(
             if (!payNow) return JsonArray(emptyList())
             val amount = service!!.list("prices").firstOrNull()?.jsonObject?.long("amountMinor") ?: 0
             return JsonArray(
-                listOf("CLICK", "STRIPE").map { obj("provider" to it, "amountMinor" to amount, "currency" to "UZS") },
+                listOf("CLICK" to "Click", "STRIPE" to "Stripe").map { (code, name) ->
+                    obj("provider" to code, "amountMinor" to amount, "currency" to "UZS", "providerName" to name)
+                },
             )
+        }
+
+        // Billing History (finance BE-R6): five payments on the past visits, numbered by time, newest first.
+        private val payments =
+            listOf(
+                // PAY-9005: paid in cash at the visit, partly refunded the next day, with the clinic's receipt.
+                demoPayment(
+                    9005,
+                    "9105",
+                    at(-10, 11),
+                    Payment.PARTIALLY_REFUNDED,
+                    Payment.CLINIC,
+                    "CASH",
+                    refunds = listOf(demoRefund(9702, 3_000_000, at(-9, 12), "OVERCHARGE")),
+                    receipt = true,
+                ),
+                // PAY-9004: the second attempt for the missed video visit, with a provider this build has no logo for.
+                demoPayment(9004, "9108", at(-16, 10, 5), Payment.PAID, Payment.APP, "PAYME", "Payme"),
+                // PAY-9003: the first attempt for the same visit failed.
+                demoPayment(9003, "9108", at(-16, 10), Payment.FAILED, Payment.APP, "STRIPE", "Stripe"),
+                // PAY-9002: paid, then the doctor cancelled: the refund is owed (the visit's refundRequired).
+                demoPayment(9002, "9106", at(-22, 12), Payment.PAID, Payment.APP, "CLICK", "Click", refundDue = true),
+                // PAY-9001: refunded in full by the clinic the day after the visit.
+                demoPayment(
+                    9001,
+                    "9107",
+                    at(-31, 12),
+                    Payment.REFUNDED,
+                    Payment.APP,
+                    "CLICK",
+                    "Click",
+                    refunds = listOf(demoRefund(9701, 15_000_000, at(-29, 12), "SERVICE_NOT_PROVIDED")),
+                ),
+            )
+
+        private fun day(at: Instant) = at.toLocalDateTime(zone).date.toString()
+
+        private fun demoRefund(
+            id: Long,
+            amount: Long,
+            at: Instant,
+            reason: String,
+        ) = obj(
+            "id" to id,
+            "amountMinor" to amount,
+            "currency" to "UZS",
+            "route" to Payment.ROUTE_CLINIC,
+            "status" to Payment.REFUND_DONE,
+            "refundedAt" to at.toString(),
+            "refundedOn" to day(at),
+            "reasonCode" to reason,
+            "expectedDaysMin" to null,
+            "expectedDaysMax" to null,
+        )
+
+        /** A payment's detail answer; the list row is the same object without the six detail keys. */
+        private fun demoPayment(
+            number: Long,
+            visitId: String,
+            at: Instant,
+            status: String,
+            channel: String,
+            method: String,
+            providerName: String? = null,
+            refunds: List<JsonObject> = emptyList(),
+            receipt: Boolean = false,
+            refundDue: Boolean = false,
+        ): JsonObject {
+            val visit = appointments.first { it.str("id") == visitId }
+            val app = channel == Payment.APP
+            return obj(
+                "ref" to "PAY-$number",
+                "status" to status,
+                "channel" to channel,
+                "amountMinor" to 15_000_000,
+                "refundedMinor" to refunds.sumOf { it.long("amountMinor") ?: 0 },
+                "currency" to "UZS",
+                "occurredAt" to at.toString(),
+                "paidOn" to day(at),
+                "providerCode" to method.takeIf { app },
+                "providerName" to providerName.takeIf { app },
+                "clinicMethod" to method.takeUnless { app },
+                "serviceTitle" to "Consultation",
+                "appointmentId" to visitId.toLong(),
+                "isVideo" to (visit["isVideo"] as? JsonPrimitive)?.booleanOrNull,
+                "doctorName" to visit.str("doctorName"),
+                "clinicName" to DEMO_CLINIC,
+                "doctorPhotoUrl" to null,
+                "refundDue" to refundDue,
+                "hasReceipt" to receipt,
+                "paidAt" to at.toString().takeIf { status != Payment.FAILED },
+                "payeeName" to DEMO_CLINIC,
+                "doctorId" to visit.str("doctorId").toLong(),
+                "appointmentStartAt" to visit.str("startAt"),
+                "refunds" to refunds,
+                "receipt" to
+                    obj(
+                        "kind" to "FILE",
+                        "fileName" to "receipt-PAY-$number.pdf",
+                        "contentType" to "application/pdf",
+                        "sizeBytes" to DEMO_RECEIPT.encodeToByteArray().size,
+                    ).takeIf { receipt },
+            )
+        }
+
+        /** As the backend: 400 for a bad filter, page or size (checked before the shared, lenient [page]). */
+        fun paymentsPage(parameters: Parameters): Reply {
+            val filter = parameters["filter"]
+            val page = parameters["page"]
+            val size = parameters["size"]
+            val badFilter = filter != null && filter !in listOf("ALL", "PAYMENTS", "REFUNDS")
+            val badPage = page != null && (page.toIntOrNull() ?: -1) < 0
+            val badSize = size != null && (size.toIntOrNull() ?: 0) !in 1..50
+            if (badFilter || badPage || badSize) return fail(HttpStatusCode.BadRequest, "Invalid request")
+            val shown =
+                payments
+                    .filter {
+                        val refunded = (it.long("refundedMinor") ?: 0) > 0
+                        when (filter) {
+                            "REFUNDS" -> refunded
+                            "PAYMENTS" -> !refunded
+                            else -> true
+                        }
+                    }.map { JsonObject(it - DETAIL_KEYS) }
+            return ok(page(shown, page, size))
+        }
+
+        /** The ref as the backend reads it (`parsePaymentRef`): `PAY-12`, `pay-12`, `#PAY-12` or `12`. */
+        private fun findPayment(ref: String): JsonObject? {
+            val number = PAYMENT_REF.matchEntire(ref.decodeURLPart().trim())?.groupValues?.get(1) ?: return null
+            return payments.firstOrNull { it.str("ref") == "PAY-${number.toLong()}" }
+        }
+
+        fun payment(ref: String) = findPayment(ref)?.let(::ok) ?: fail(HttpStatusCode.NotFound, "Payment not found")
+
+        fun receipt(ref: String): Reply {
+            val payment = findPayment(ref) ?: return fail(HttpStatusCode.NotFound, "Payment not found")
+            if (payment["receipt"] !is JsonObject) return fail(HttpStatusCode.NotFound, "Receipt not found")
+            return Reply(HttpStatusCode.OK, "", ContentType.Application.Pdf, DEMO_RECEIPT.encodeToByteArray())
         }
 
         // B4 adds the signing flags that B2 leaves out, as production does. The visit to join now asks for one.
@@ -869,6 +1025,32 @@ class DemoBackend(
                     now - 2.hours,
                     "documentId" to "9701",
                 ),
+                // BE-R7: the refund of PAY-9001, with its payment and refund at the top level.
+                notification(
+                    9611,
+                    "PAYMENT_REFUND_ISSUED",
+                    "Refund issued",
+                    "$DEMO_CLINIC refunded 150 000 UZS for Consultation. The clinic returned it to you directly.",
+                    at(-29, 12),
+                    "appointmentId" to "9107",
+                    extra =
+                        obj(
+                            "doctorName" to null, // BE-R7: the refund item names no person
+                            "appointmentId" to 9107,
+                            "appointmentStartAt" to appointments.first { it.str("id") == "9107" }.str("startAt"),
+                            "paymentRef" to "PAY-9001",
+                            "paymentRefundId" to 9701,
+                            "refund" to
+                                obj(
+                                    "amountMinor" to 15_000_000,
+                                    "currency" to "UZS",
+                                    "route" to "CLINIC",
+                                    "providerName" to "Click",
+                                    "payeeName" to DEMO_CLINIC,
+                                    "reasonCode" to "SERVICE_NOT_PROVIDED",
+                                ),
+                        ),
+                ),
             )
 
         private fun notification(
@@ -880,16 +1062,19 @@ class DemoBackend(
             link: Pair<String, String>,
             read: Boolean = false,
             data: JsonObject? = null,
-        ) = obj(
-            "id" to id,
-            "type" to type,
-            "title" to title,
-            "message" to message,
-            "createdAt" to at.toString(),
-            "readAt" to at.toString().takeIf { read },
-            "doctorName" to "Aziza Karimova",
-            "data" to data,
-            link,
+            extra: JsonObject? = null, // more top-level keys, over the ones above
+        ) = JsonObject(
+            obj(
+                "id" to id,
+                "type" to type,
+                "title" to title,
+                "message" to message,
+                "createdAt" to at.toString(),
+                "readAt" to at.toString().takeIf { read },
+                "doctorName" to "Aziza Karimova",
+                "data" to data,
+                link,
+            ) + extra.orEmpty(),
         )
 
         fun unread() = notifications.count { it["readAt"] == null || it["readAt"] is JsonNull }
@@ -1118,6 +1303,19 @@ class DemoBackend(
             "data: This is a demo reply.\n\ndata:  Demo mode doesn't ask the real Shifa AI.\n\n"
         private const val DEMO_TRANSCRIPT = "This is a demo transcript of your voice message."
         private const val DEMO_CHECKOUT = "https://shifa.uz/"
+
+        private val PAYMENT_REF = Regex("(?i)(?:#?PAY-)?(\\d{1,18})")
+
+        // The detail answer's keys that a list row of Billing History does not carry.
+        private val DETAIL_KEYS = setOf("paidAt", "payeeName", "doctorId", "appointmentStartAt", "refunds", "receipt")
+
+        // The clinic's uploaded receipt of PAY-9005: a minimal one-page PDF, served as bytes (no network, no file).
+        // The xref offsets are the objects' byte positions: change an object, recount them.
+        private const val DEMO_RECEIPT =
+            "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n" +
+                "3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 144]>>endobj\n" +
+                "xref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000052 00000 n \n0000000101 00000 n \n" +
+                "trailer<</Size 4/Root 1 0 R>>\nstartxref\n164\n%%EOF\n"
     }
 }
 

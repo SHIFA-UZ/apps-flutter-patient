@@ -16,6 +16,8 @@ import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verifyBlocking
 import org.mockito.kotlin.wheneverBlocking
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.paymentExpiredSlotReleased
@@ -126,6 +128,24 @@ class PaymentViewModelTest {
                 awaitItem()
             }
             assertThat(tracker.events).containsExactly(AnalyticsEvent.PaymentFailed("expired", "click", 0))
+        }
+
+    @Test
+    fun `a booking refunded before the next poll ends the polling and is handed on`() =
+        runTest {
+            val refunded = held.copy(status = "CONFIRMED", paymentStatus = Appointment.REFUNDED, payment = null)
+            wheneverBlocking { bookings.getAppointment("50") } doReturn Result.success(refunded)
+            val classToTest = PaymentViewModel(held, bookings, tracker) { now }
+            classToTest.done.test {
+                advanceTimeBy(3_100)
+                assertThat(awaitItem().isRefunded).isTrue()
+            }
+            advanceTimeBy(10_000)
+
+            verifyBlocking(bookings, times(1)) { getAppointment("50") }
+            assertThat(tracker.events.filterIsInstance<AnalyticsEvent.PaymentCompleted>()).isEmpty()
+            assertThat(tracker.events.filterIsInstance<AnalyticsEvent.PaymentFailed>()).isEmpty()
+            assertThat(classToTest.state.value.failure).isNull()
         }
 
     @Test

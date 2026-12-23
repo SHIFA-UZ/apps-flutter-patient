@@ -72,7 +72,8 @@ class PaymentViewModel(
     }
 
     private val finished get() =
-        _state.value.appointment.let { it.isPaymentDead || (it.isPaid && !it.isAwaitingPayment) }
+        // A refunded booking (paid, then refunded in full before the next poll) is final too.
+        _state.value.appointment.let { it.isPaymentDead || it.isRefunded || (it.isPaid && !it.isAwaitingPayment) }
 
     /** Complete Payment: asks now, and says so when the backend hasn't seen the payment yet. */
     fun check(via: String = "check") {
@@ -136,7 +137,7 @@ class PaymentViewModel(
         a: Appointment,
         via: String,
     ) {
-        if (reported) return
+        if (reported || a.isRefunded) return // a refund is neither "completed" nor "failed"
         reported = true
         val provider = a.payment?.provider?.lowercase()
         val failure = a.paymentFailureReason()

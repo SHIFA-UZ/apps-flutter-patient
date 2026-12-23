@@ -77,8 +77,11 @@ fun PaymentScreen(
     TrackScreen(AnalyticsScreen.Payment, "provider" to appointment.payment?.provider?.lowercase())
     val done by rememberUpdatedState(onDone)
     val signedOut by rememberUpdatedState(onSignedOut)
-    // A paid booking goes on by itself; a failed one waits for Book again.
-    LaunchedEffect(viewModel) { viewModel.done.collect { if (it.isPaid && !it.isPaymentDead) done(it) } }
+    // A paid booking goes on by itself, and so does a refunded one (the page closes; nothing is cancelled); a failed
+    // one waits for Book again.
+    LaunchedEffect(viewModel) {
+        viewModel.done.collect { if ((it.isPaid || it.isRefunded) && !it.isPaymentDead) done(it) }
+    }
     LaunchedEffect(viewModel) { viewModel.signedOut.collect { signedOut() } }
     var asking by remember { mutableStateOf(false) }
     val leave = {

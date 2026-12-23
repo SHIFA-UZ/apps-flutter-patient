@@ -160,6 +160,7 @@ fun MainScreen(
                 NotificationLink.ToTasks -> tasksOpen = true
                 is NotificationLink.ToChat -> chat = ChatTarget(link.chatId)
                 NotificationLink.ToMessages -> tab = ShifaTab.Messages
+                is NotificationLink.ToPayment -> Unit // wired in PAT-5
             }
         }
         // The reloads below run whatever tab is open, while each tab collects its own 401 only when shown: the

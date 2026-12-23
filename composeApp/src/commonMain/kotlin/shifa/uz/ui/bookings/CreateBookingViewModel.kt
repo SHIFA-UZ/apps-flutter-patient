@@ -300,7 +300,7 @@ class CreateBookingViewModel(
      * B5 and the day rescanned, so no pending visit is left behind. B4 is asked first, because the payment may have
      * landed since the page's last poll: a paid booking goes on as paid instead of being cancelled for a refund, and
      * when B4 can't answer nothing is cancelled (the hold expires by itself). A refused B5 (an older backend inside
-     * the 24 h lock) leaves the hold to expire the same way.
+     * the 24 h lock) leaves the hold to expire the same way. A refunded booking is never cancelled either.
      */
     fun onPaymentClosed() {
         val pending = _state.value.pending ?: return update { copy(paying = false) }
@@ -318,7 +318,7 @@ class CreateBookingViewModel(
                     )
                 }
                 var released = false
-                if (latest != null) {
+                if (latest != null && !latest.isRefunded) {
                     bookings.cancel(pending.id).onSuccess {
                         released = true
                         update { copy(notice = Res.string.paymentCancelledSlotReleased) }

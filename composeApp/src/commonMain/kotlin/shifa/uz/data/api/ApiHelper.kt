@@ -43,7 +43,7 @@ suspend inline fun <reified T> apiCall(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            httpLogger.log("FAILED $defaultMessage, no response: $e")
+            httpLogger.log(noResponseLine(defaultMessage, e))
             // events.md §13: no request object here, so no endpoint; the exception's class says what happened.
             apiAnalytics.track(AnalyticsEvent.ApiError(null, null, 0, e::class.simpleName ?: "Exception", null))
             return Result.failure(ApiException.NetworkError(networkErrorMessage(e)))
@@ -82,7 +82,7 @@ suspend inline fun <reified T> apiCall(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        logFailure(response, "unreadable body: ${e.message}")
+        logFailure(response, "unreadable body: ${e.message}", e)
         apiAnalytics.track(AnalyticsEvent.ApiError(endpoint, method, status, "UnreadableBody", null))
         Result.failure(ApiException.ServerError(defaultMessage))
     }
@@ -131,21 +131,46 @@ private val ENDPOINT_WORDS =
         "appointments", "submit-signature", "review", "tasks", "my-tasks", "check-ins", "check-in", "notifications",
         "page", "unread", "count", "read-all", "read", "documents", "public", "doctors", "reviews", "locations",
         "schedule", "available", "copilot", "stream", "transcribe", "messages", "conversations", "send", "search",
-        "upload-attachment", "video", "token", "payments", "methods",
+        "upload-attachment", "video", "token", "payments", "methods", "receipt",
     )
 
 // The backend's own reason, as the UI shows only the sanitized text. 01 §7: 300 characters at most.
 // ponytail: the reason is logged as sent, not key-redacted; only debug builds log (httpLogger).
+// The payment routes log less (failureLine): their path holds a payment ref and their texts can quote the answer.
 @PublishedApi
 internal fun logFailure(
     response: HttpResponse,
     reason: String?,
+    cause: Throwable? = null,
 ) {
     val request = response.call.request
-    httpLogger.log(
-        "FAILED ${response.status.value} ${request.method.value} ${request.url.encodedPath}: ${reason?.take(300)}",
-    )
+    httpLogger.log(failureLine(response.status.value, request.method.value, request.url.encodedPath, reason, cause))
 }
+
+/** The payment routes' default messages: their failures are logged without the exception's text (it can hold the URL). */
+@PublishedApi
+internal val QUIET_FAILURES = setOf(FAILED_TO_LOAD_PAYMENTS, FAILED_TO_LOAD_PAYMENT, FAILED_TO_LOAD_RECEIPT)
+
+/** A call that got no answer. Payment routes: the exception's class only (a timeout's text holds the URL). */
+@PublishedApi
+internal fun noResponseLine(
+    defaultMessage: String,
+    e: Exception,
+) = "FAILED $defaultMessage, no response: ${if (defaultMessage in QUIET_FAILURES) e::class.simpleName else e}"
+
+/** One failed call as a log line. Payment routes: template, status and the cause's class only. */
+internal fun failureLine(
+    status: Int,
+    method: String,
+    path: String,
+    reason: String?,
+    cause: Throwable? = null,
+): String =
+    if ("patients/me/payments" in path) {
+        "FAILED $status $method ${endpointTemplate(path)}" + (cause?.let { ": ${it::class.simpleName}" } ?: "")
+    } else {
+        "FAILED $status $method $path: ${reason?.take(300)}"
+    }
 
 @PublishedApi
 internal fun networkErrorMessage(e: Exception) =

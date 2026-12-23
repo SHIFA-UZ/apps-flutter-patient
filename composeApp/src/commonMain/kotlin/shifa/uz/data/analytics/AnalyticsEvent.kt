@@ -357,6 +357,55 @@ sealed class AnalyticsEvent(
 
     data object PaymentStillPendingShown : AnalyticsEvent("payment_still_pending_shown")
 
+    // ---- events.md §5.1: billing history ----
+
+    data class BillingHistoryViewed(val count: Int, val hasMore: Boolean) :
+        AnalyticsEvent("billing_history_viewed", "count" to count, "has_more" to hasMore)
+
+    /** [reason]: `analyticsReason()`; `not_found` is the route missing (a backend before the release). */
+    data class BillingHistoryFailed(val reason: String) : AnalyticsEvent("billing_history_failed", "reason" to reason)
+
+    /** [filter]: `all` / `payments` / `refunds`. */
+    data class BillingFilterSelected(val filter: String) :
+        AnalyticsEvent("billing_filter_selected", "filter" to filter)
+
+    /**
+     * [status]: `paid` / `refund_pending` / `refunded` / `partly_refunded` / `failed` / `other`; [channel]: `app` /
+     * `clinic` / `other`; [provider]: the lowercased provider code, or null; [source]: `billing_history` /
+     * `notification`. Never the payment's ref or exact amount.
+     */
+    data class PaymentDetailsViewed(
+        val status: String,
+        val channel: String,
+        val provider: String?,
+        val amountBucket: String?,
+        val currency: String?,
+        val hasRefund: Boolean,
+        val hasReceipt: Boolean,
+        val source: String,
+    ) : AnalyticsEvent(
+            "payment_details_viewed",
+            "status" to status,
+            "channel" to channel,
+            "provider" to provider,
+            "amount_bucket" to amountBucket,
+            "currency" to currency,
+            "has_refund" to hasRefund,
+            "has_receipt" to hasReceipt,
+            "source" to source,
+        )
+
+    data class PaymentDetailsFailed(val reason: String) : AnalyticsEvent("payment_details_failed", "reason" to reason)
+
+    /** [fileType]: `pdf` / `image`. */
+    data class PaymentReceiptSaved(val fileType: String) :
+        AnalyticsEvent("payment_receipt_saved", "file_type" to fileType)
+
+    /** [reason]: `analyticsReason()`, or `unsupported` (not a PDF or an image) / `save` (the phone could not write it). */
+    data class PaymentReceiptFailed(val reason: String) : AnalyticsEvent("payment_receipt_failed", "reason" to reason)
+
+    data object PaymentAppointmentOpened : AnalyticsEvent("payment_appointment_opened")
+
     // ---- events.md §6: the live visit, video call and signing ----
 
     data class LiveAppointmentViewed(val minutesToStart: Long?, val isVideo: Boolean, val signatureDue: Boolean) :
@@ -661,7 +710,7 @@ sealed class AnalyticsEvent(
 
     /**
      * [routedTo]: `appointment` / `live_appointment` / `document` / `documents_tab` / `task` / `tasks_list` / `chat` /
-     * `messages_tab` / `bookings_tab` / `inbox`.
+     * `messages_tab` / `bookings_tab` / `payment` / `inbox`.
      */
     data class PushOpened(val type: String?, val routedTo: String) :
         AnalyticsEvent("push_opened", "type" to type, "routed_to" to routedTo)
@@ -726,7 +775,10 @@ sealed class AnalyticsEvent(
 
     data object ProfileRefreshed : AnalyticsEvent("profile_refreshed")
 
-    /** [row]: `edit_profile` / `change_password` / `language` / `privacy` / `debug` / `delete_account` / `logout`. */
+    /**
+     * [row]: `edit_profile` / `change_password` / `language` / `privacy` / `debug` / `delete_account` / `logout` /
+     * `billing_history`.
+     */
     data class ProfileRowTapped(val row: String) : AnalyticsEvent("profile_row_tapped", "row" to row)
 
     /** [source]: `profile` / `edit_profile`. */
@@ -764,7 +816,10 @@ sealed class AnalyticsEvent(
     /** [feature]: `map` / `ai_camera` / `ai_photo` / `ai_file`. */
     data class ComingSoonTapped(val feature: String) : AnalyticsEvent("coming_soon_tapped", "feature" to feature)
 
-    /** [screen]: `doctor_profile` / `document_viewer` / `messages` / `notifications`. */
+    /**
+     * [screen]: `doctor_profile` / `document_viewer` / `messages` / `notifications` / `billing_history` /
+     * `payment_details`.
+     */
     data class RetryTapped(val screen: String) : AnalyticsEvent("retry_tapped", "screen" to screen)
 
     // ---- events.md §12: profile ----
