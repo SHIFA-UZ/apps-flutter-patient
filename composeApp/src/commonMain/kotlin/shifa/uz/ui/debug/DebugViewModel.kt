@@ -17,6 +17,7 @@ import shifa.uz.data.debug.BackendChoice
 import shifa.uz.data.debug.DemoBackend
 import shifa.uz.data.debug.DemoMode
 import shifa.uz.data.documents.DocumentsRepository
+import shifa.uz.data.notifications.NotificationsRepository
 import shifa.uz.data.profile.ProfileRepository
 import shifa.uz.data.tasks.TasksRepository
 import shifa.uz.utils.getCurrentInstant
@@ -28,6 +29,7 @@ class DebugViewModel(
     private val documents: DocumentsRepository = DocumentsRepository(),
     private val chat: ChatRepository = ChatRepository(),
     private val profile: ProfileRepository = ProfileRepository(),
+    private val notifications: NotificationsRepository = NotificationsRepository(),
     demo: StateFlow<Boolean> = DemoMode.enabled,
     private val setDemo: (Boolean) -> Unit = DemoMode::set,
     private val resetDemo: suspend () -> Unit = { DemoBackend.shared.reset() },
@@ -48,7 +50,8 @@ class DebugViewModel(
         load()
     }
 
-    // The link targets for the fake pushes: the next open visit, an open task, the newest document and chat.
+    // The link targets for the fake pushes: the next open visit, an open task, the newest document and chat, and the
+    // newest refund item of the inbox (a 401 is swallowed here: debug only, no sign-out wiring).
     private fun load() {
         viewModelScope.launch {
             val appointments = async { bookings.getAppointments().getOrNull().orEmpty() }
@@ -56,10 +59,12 @@ class DebugViewModel(
             val docs = async { documents.getDocuments().getOrNull().orEmpty() }
             val chats = async { chat.conversations().getOrNull().orEmpty() }
             val me = async { profile.getProfile().getOrNull()?.id?.trim()?.takeIf { it.isNotEmpty() } }
+            val inbox = async { notifications.getNotificationsPage(0).getOrNull()?.items.orEmpty() }
             val now = clock()
             val visit =
                 appointments.await().filter { it.isOpen && !it.isOver(now) }.minByOrNull { it.startAt }
                     ?: appointments.await().firstOrNull()
+            val refund = inbox.await().firstOrNull { it.isRefund && it.payment != null }
             _state.value =
                 _state.value.copy(
                     appointmentId = visit?.id,
@@ -67,6 +72,8 @@ class DebugViewModel(
                     documentId = docs.await().firstOrNull()?.id,
                     chatId = chats.await().firstOrNull()?.id,
                     analyticsId = me.await()?.let { "patient_$it" },
+                    refund = refund,
+                    refundVisitStart = appointments.await().find { it.id == refund?.appointment }?.startAt,
                 )
         }
     }

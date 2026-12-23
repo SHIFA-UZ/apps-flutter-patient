@@ -6,8 +6,10 @@ import kotlinx.datetime.Instant
 import shifa.uz.data.model.AppNotification
 import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.PatientDocument
+import shifa.uz.data.model.Payment
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.data.model.TaskProgress
+import shifa.uz.ui.billing.samplePayments
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.widgets.Gallery
 import shifa.uz.ui.widgets.PreviewTheme
@@ -150,6 +152,25 @@ internal fun NotificationTaskTrayPreview() =
                     progress = TaskProgress(totalCheckIns = 14, pendingCheckIns = 14),
                 ),
             ),
+            now,
+            null,
+        )
+    }
+
+// Not in Figma: BE-R7's refund item (the server's text) with its payment's card and "View payment".
+@Preview
+@Composable
+internal fun NotificationRefundTrayPreview() =
+    Gallery(background = ShifaColors.Bg.Canvas) {
+        NotificationTray(
+            AppNotification(
+                11,
+                "Refund issued",
+                "Shifa Demo Clinic refunded 150 000 UZS for Consultation. The clinic returned it to you directly.",
+                "PAYMENT_REFUND_ISSUED",
+                "2026-09-28T08:00:00Z",
+            ),
+            NotificationLink.ToPayment("PAY-9007", samplePayments.first { it.status == Payment.REFUNDED }),
             now,
             null,
         )

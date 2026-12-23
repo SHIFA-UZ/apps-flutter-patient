@@ -15,6 +15,7 @@ import kotlinx.datetime.Instant
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.wheneverBlocking
@@ -22,10 +23,13 @@ import shifa.uz.data.bookings.BookingsRepository
 import shifa.uz.data.chat.ChatRepository
 import shifa.uz.data.debug.Backend
 import shifa.uz.data.documents.DocumentsRepository
+import shifa.uz.data.model.AppNotification
 import shifa.uz.data.model.Appointment
+import shifa.uz.data.model.Page
 import shifa.uz.data.model.PatientDocument
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.model.RemoteCareTask
+import shifa.uz.data.notifications.NotificationsRepository
 import shifa.uz.data.profile.ProfileRepository
 import shifa.uz.data.tasks.TasksRepository
 
@@ -43,6 +47,19 @@ class DebugViewModelTest {
     private var signOuts = 0
     private val signedOut = CompletableDeferred<Unit>()
     private val profile = mock<ProfileRepository>()
+    private val notifications = mock<NotificationsRepository>()
+    private val refundItem =
+        AppNotification.fromPush(
+            mapOf(
+                "type" to "PAYMENT_REFUND_ISSUED",
+                "notificationId" to "7",
+                "title" to "Refund issued",
+                "message" to "m",
+                "paymentRef" to "PAY-7",
+                "appointmentId" to "next",
+                "createdAt" to "2026-10-10T09:00:00Z",
+            ),
+        )
 
     private val classToTest by lazy {
         DebugViewModel(
@@ -51,6 +68,7 @@ class DebugViewModelTest {
             documents,
             chat,
             profile,
+            notifications,
             MutableStateFlow(true),
             setDemo = { demo = it },
             resetDemo = { resets++ },
@@ -86,6 +104,19 @@ class DebugViewModelTest {
             )
         wheneverBlocking { documents.getDocuments() } doReturn Result.success(listOf(PatientDocument("d1")))
         wheneverBlocking { chat.conversations() } doReturn Result.failure(Exception())
+        wheneverBlocking { notifications.getNotificationsPage(any(), any()) } doReturn
+            Result.success(
+                Page(
+                    listOf(
+                        AppNotification.fromPush(mapOf("type" to "NEW_DOCUMENT", "notificationId" to "9")),
+                        refundItem,
+                        AppNotification.fromPush(
+                            mapOf("type" to "PAYMENT_REFUND_ISSUED", "notificationId" to "6", "paymentRef" to "PAY-6"),
+                        ),
+                    ),
+                    last = true,
+                ),
+            )
     }
 
     @After
@@ -165,5 +196,47 @@ class DebugViewModelTest {
 
             assertThat(classToTest.state.value.analyticsId).isEqualTo("patient_42")
             assertThat(classToTest.state.value.analyticsEvents).containsExactly("analytics_opted_in")
+        }
+
+    @Test
+    fun `the refund push copies the newest refund item of the inbox`() =
+        runTest {
+            classToTest
+            advanceUntilIdle()
+
+            val state = classToTest.state.value
+            assertThat(state.refund?.id).isEqualTo(7)
+            assertThat(state.pushes.single { it.type == "PAYMENT_REFUND_ISSUED" }.data).containsExactly(
+                "type",
+                "PAYMENT_REFUND_ISSUED",
+                "title",
+                "Refund issued",
+                "message",
+                "m",
+                "paymentRef",
+                "PAY-7",
+                "notificationId",
+                "7",
+                "id",
+                "7",
+                "appointmentId",
+                "next",
+                "createdAt",
+                "2026-10-10T09:00:00Z",
+                "appointmentStartAt",
+                "2026-10-12T09:00:00Z",
+            )
+        }
+
+    @Test
+    fun `with no refund in the inbox the refund push has no notification id`() =
+        runTest {
+            wheneverBlocking { notifications.getNotificationsPage(any(), any()) } doReturn
+                Result.success(Page(emptyList(), last = true))
+            classToTest
+            advanceUntilIdle()
+
+            val push = classToTest.state.value.pushes.single { it.type == "PAYMENT_REFUND_ISSUED" }
+            assertThat(push.data).doesNotContainKey("notificationId")
         }
 }

@@ -24,6 +24,7 @@ import shifa.uz.data.documents.DocumentsRepository
 import shifa.uz.data.model.ApiException
 import shifa.uz.data.model.AppNotification
 import shifa.uz.data.notifications.NotificationsRepository
+import shifa.uz.data.payments.PaymentsRepository
 import shifa.uz.data.tasks.TasksRepository
 import shifa.uz.ui.notifications.NotificationLink.ToAppointment
 import shifa.uz.ui.notifications.NotificationLink.ToBookings
@@ -31,6 +32,7 @@ import shifa.uz.ui.notifications.NotificationLink.ToChat
 import shifa.uz.ui.notifications.NotificationLink.ToDocument
 import shifa.uz.ui.notifications.NotificationLink.ToDocuments
 import shifa.uz.ui.notifications.NotificationLink.ToMessages
+import shifa.uz.ui.notifications.NotificationLink.ToPayment
 import shifa.uz.ui.notifications.NotificationLink.ToSigning
 import shifa.uz.ui.notifications.NotificationLink.ToTask
 import shifa.uz.ui.notifications.NotificationLink.ToTasks
@@ -42,16 +44,18 @@ class NotificationsViewModel(
     bookings: BookingsRepository = BookingsRepository(),
     documents: DocumentsRepository = DocumentsRepository(),
     tasks: TasksRepository = TasksRepository(),
+    payments: PaymentsRepository = PaymentsRepository(),
     private val analytics: AnalyticsTracker = Analytics,
     private val clock: () -> Instant = ::getCurrentInstant,
 ) : ViewModel() {
-    private val links = NotificationLinks(bookings, documents, tasks)
     private var viewed = false
     private val _state = MutableStateFlow(NotificationsUiState())
     val state: StateFlow<NotificationsUiState> = _state.asStateFlow()
 
     private val _signedOut = Channel<Unit>(Channel.BUFFERED)
     val signedOut: Flow<Unit> = _signedOut.receiveAsFlow()
+
+    private val links = NotificationLinks(bookings, documents, tasks, payments) { _signedOut.send(Unit) }
 
     /** N3 or N4 went through, so the bell's count is stale. */
     private val _read = Channel<Unit>(Channel.CONFLATED)
@@ -220,18 +224,24 @@ class NotificationsViewModel(
 
 /**
  * 13 §4.2's sheet routes that exist here, for the tray and for a tapped push. There's no get-by-id, so the linked
- * item is found in its list; when it isn't there (or the list fails) the list opens instead.
- * ponytail: payment, the 025-2 form and treatment plans aren't built, so those get no link.
+ * item is found in its list; when it isn't there (or the list fails) the list opens instead. A refund
+ * (PAYMENT_REFUND_ISSUED, the only type routed to a payment) with a valid `PAY-n` opens Payment Details; its card is
+ * the payment as loaded now, none when that fails. A 401 there calls [onSignedOut].
+ * ponytail: payment reminders, the 025-2 form and treatment plans aren't built, so those get no link.
  */
 internal class NotificationLinks(
     private val bookings: BookingsRepository,
     private val documents: DocumentsRepository,
     private val tasks: TasksRepository,
+    private val payments: PaymentsRepository,
+    private val onSignedOut: suspend () -> Unit,
 ) {
     suspend fun of(n: AppNotification): NotificationLink? {
         val kind = n.kind
+        val ref = n.payment?.takeIf { n.isRefund }
         return when {
             UNBUILT.any { kind.startsWith(it) } -> null
+            ref != null -> payment(ref)
             // 08 §5.1: Flutter opened the list whatever the id; with one, the chat opens here.
             kind == "CHAT_MESSAGE" || kind == "NEW_MESSAGE" -> n.chat?.let(::ToChat) ?: ToMessages
             "TASK" in kind ->
@@ -251,6 +261,12 @@ internal class NotificationLinks(
                 )?.let(::ToAppointment) ?: ToBookings
             else -> document(n.document) ?: n.document?.let { ToDocuments }
         }
+    }
+
+    private suspend fun payment(ref: String): ToPayment {
+        val payment = payments.getPayment(ref)
+        if (payment.exceptionOrNull() is ApiException.Unauthorized) onSignedOut()
+        return ToPayment(ref, payment.getOrNull())
     }
 
     private suspend fun appointment(id: String?) =
