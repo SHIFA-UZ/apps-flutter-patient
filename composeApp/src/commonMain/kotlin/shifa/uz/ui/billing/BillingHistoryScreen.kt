@@ -13,8 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -47,12 +44,11 @@ import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
-import shifa.uz.ui.theme.ShifaTextStyles
-import shifa.uz.ui.theme.lineBox
 import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip
+import shifa.uz.ui.widgets.ShifaGroupHeader
 import shifa.uz.ui.widgets.ShifaListSkeleton
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
@@ -139,13 +135,7 @@ internal fun BillingHistoryScreenContent(
                     // A failed first load offers a retry; the error is the banner's.
                     payments == null -> ShifaSecondaryButton(stringResource(Res.string.retry), onRetry)
                     // 404: the route is missing on this backend. No error and no retry; pull to refresh still works.
-                    state.unavailable ->
-                        Text(
-                            stringResource(Res.string.billingUnavailable),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ShifaColors.Text.Tertiary,
-                            textAlign = TextAlign.Center,
-                        )
+                    state.unavailable -> Message(stringResource(Res.string.billingUnavailable))
                     // Empty only when the history is complete: not before the next page, not after a failed one,
                     // not while a retry loads.
                     payments.isEmpty() && !state.hasMore && state.error == null && !state.isLoading ->
@@ -160,7 +150,7 @@ internal fun BillingHistoryScreenContent(
                     else -> {
                         val months = stringArrayResource(Res.array.monthsStandalone)
                         state.groups.forEach { (month, rows) ->
-                            month?.let { MonthHeader("${months[it.monthNumber - 1]} ${it.year}") }
+                            month?.let { ShifaGroupHeader("${months[it.monthNumber - 1]} ${it.year}") }
                             rows.forEach { PaymentCard(it, onClick = { onPayment(it) }) }
                         }
                         if (state.isLoadingMore) {
@@ -179,11 +169,4 @@ internal fun BillingHistoryScreenContent(
             }
         }
     }
-}
-
-/** The inbox's `DayHeader` look. */
-@Composable
-private fun MonthHeader(text: String) {
-    val style = ShifaTextStyles.profileName()
-    Text(text, Modifier.fillMaxWidth().lineBox(style), style = style, color = ShifaColors.Text.Primary)
 }

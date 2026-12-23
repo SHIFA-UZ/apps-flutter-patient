@@ -105,7 +105,6 @@ internal fun refundReason(code: String?): StringResource? =
 internal fun PaymentCard(
     payment: Payment,
     onClick: (() -> Unit)? = null,
-    shadow: Boolean = false,
 ) {
     val ui = payment.statusUi()
     val monthsShort = stringArrayResource(Res.array.monthsShort)
@@ -125,7 +124,7 @@ internal fun PaymentCard(
         statusText = payment.statusLine(),
         video = payment.isVideo == true,
         timeIcon = Res.drawable.ic_calendar_12, // the payment's day, not a visit's time
-        shadow = shadow,
+        shadow = false,
         onClick = onClick,
     )
 }

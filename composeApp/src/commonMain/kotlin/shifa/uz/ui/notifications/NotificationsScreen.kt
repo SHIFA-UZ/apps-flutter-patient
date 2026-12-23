@@ -85,13 +85,13 @@ import shifa.uz.ui.tasks.TaskCheckInTray
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
-import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.theme.lineBox
 import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.LocalCardOnSurface
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip
+import shifa.uz.ui.widgets.ShifaGroupHeader
 import shifa.uz.ui.widgets.ShifaListSkeleton
 import shifa.uz.ui.widgets.ShifaMessageNotification
 import shifa.uz.ui.widgets.ShifaNotification
@@ -316,16 +316,12 @@ internal fun DayHeader(
     day: LocalDate,
     today: LocalDate,
 ) {
-    val style = ShifaTextStyles.profileName() // Figma: Bold 16/16
-    Text(
+    ShifaGroupHeader(
         when (day.daysUntil(today)) {
             0 -> stringResource(Res.string.today)
             1 -> stringResource(Res.string.yesterday)
             else -> "${stringArrayResource(Res.array.monthsShort)[day.monthNumber - 1]} ${day.dayOfMonth}"
         },
-        Modifier.fillMaxWidth().lineBox(style),
-        style = style,
-        color = ShifaColors.Text.Primary,
     )
 }
 

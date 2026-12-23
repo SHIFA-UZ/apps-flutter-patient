@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.stringResource
@@ -53,10 +52,10 @@ import shifa.uz.data.model.Payment
 import shifa.uz.ui.bookings.PastCard
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSpacing
-import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaBanner
 import shifa.uz.ui.widgets.ShifaBannerType
+import shifa.uz.ui.widgets.ShifaDetailRow
 import shifa.uz.ui.widgets.ShifaDoctorCard
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
@@ -212,46 +211,29 @@ private val ShifaBannerType.icon
 @Composable
 private fun Pairs(payment: Payment) =
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
-        payment.serviceTitle?.takeIf { it.isNotBlank() }?.let { LabelValue(stringResource(Res.string.service), it) }
-        payment.shownId?.let { LabelValue(stringResource(Res.string.paymentId), it) }
+        payment.serviceTitle?.takeIf { it.isNotBlank() }?.let { ShifaDetailRow(Res.string.service, it) }
+        payment.shownId?.let { ShifaDetailRow(Res.string.paymentId, it) }
         payment.day?.let {
-            LabelValue(
-                stringResource(if (payment.status in PAID_STATUSES) Res.string.paidOn else Res.string.date),
-                formatDate(it),
-            )
+            ShifaDetailRow(if (payment.status in PAID_STATUSES) Res.string.paidOn else Res.string.date, formatDate(it))
         }
         val refunds = payment.shownRefunds
         refunds.forEach { refund ->
-            LabelValue(
-                stringResource(
-                    if (refund.status == Payment.REFUND_IN_TRANSIT) {
-                        Res.string.paymentStatusRefundPending
-                    } else {
-                        Res.string.paymentStatusRefunded
-                    },
-                ),
+            ShifaDetailRow(
+                if (refund.status == Payment.REFUND_IN_TRANSIT) {
+                    Res.string.paymentStatusRefundPending
+                } else {
+                    Res.string.paymentStatusRefunded
+                },
                 refund.text(),
             )
         }
         refundReason(refunds.lastOrNull()?.reasonCode)?.let {
-            LabelValue(stringResource(Res.string.refundReason), stringResource(it))
+            ShifaDetailRow(Res.string.refundReason, stringResource(it))
         }
     }
 
 @Composable
-private fun LabelValue(
-    label: String,
-    value: String,
-) = Column(
-    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, // one screen-reader stop: label and value
-    verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
-) {
-    Text(label, style = ShifaTextStyles.profileName(), color = ShifaColors.Text.Primary)
-    Text(value, style = MaterialTheme.typography.bodyLarge, color = ShifaColors.Text.Primary)
-}
-
-@Composable
-private fun Message(text: String) =
+internal fun Message(text: String) =
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
