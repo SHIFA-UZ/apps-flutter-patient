@@ -20,9 +20,10 @@
 - Button labels come from 13 §6.3 ("View appointment", "View document", "Open task", "Open bookings"), not Figma's placeholder copy. No arrow icon (Figma).
 - A task tray whose task is open (not COMPLETED or CANCELLED) leads with **Submit Check in** (Figma `1703:16483`), with Open task as the secondary button. It closes the tray and opens the check-in tray over the inbox (Figma `1891:22050`, the task page's tray): today's PENDING check-in only, so a finished day never reopens as another day's form. Success shows "Check-in submitted successfully" on the inbox and reloads My Tasks and Home. Nothing pending today, or T3 failing, opens the task page instead, whose calendar reaches the other days.
 - Not built:
-  - Buttons for payment, installment, treatment plan and 025-2 form signing. Those screens don't exist yet, so the tray shows only the message. Chat items open the chat (see messages.md).
+  - Buttons for payment reminders, installment, treatment plan and 025-2 form signing. Those screens don't exist yet, so the tray shows only the message. Chat items open the chat (see messages.md).
   - Approve and reject for access requests (NOTIF-02); the tray shows the document only.
   - The 280 max-height scroll for long messages.
+- A refund (`PAYMENT_REFUND_ISSUED`) shows its payment and "View payment", from the inbox and from a push: see [refund-notification.md](refund-notification.md).
 - Not tried on a device: mark read and mark all read (production data).
 
 ## Push (NOTIF-03, NOTIF-04)

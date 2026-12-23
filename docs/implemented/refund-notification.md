@@ -30,14 +30,14 @@ item's `paymentRefundId` and `refund` object are not read.
 `PushViewModel.refund(id)`, with the push's `notificationId` only (not its `id`): the tap is still marked read (N3) as
 for every type, then the inbox item is loaded and
 linked by the same `NotificationLinks` rule; `open` emits `ToPayment(ref, payment, notification = the inbox item)`, or
-null for the inbox. MainScreen shows `NotificationTraySheet` (now internal) for it (PAT-5). `PushOpened` tracks
+null for the inbox. MainScreen shows `NotificationTraySheet` (now internal) for it over the current tab. `PushOpened` tracks
 `payment` or `inbox`. Only the first page (the 20 newest) is searched; an older item opens the inbox, where it is
 listed.
 
 ## Sign-out
 
 A 401 from the payment lookup (inbox tray and push) or from the push's inbox call signs out: `NotificationsViewModel`
-and `PushViewModel` send `signedOut` (`PushViewModel.signedOut` is new; MainScreen collects it in PAT-5).
+and `PushViewModel` send `signedOut` (`PushViewModel.signedOut` is new; MainScreen collects it with the tabs' 401s).
 
 ## Debug screen
 

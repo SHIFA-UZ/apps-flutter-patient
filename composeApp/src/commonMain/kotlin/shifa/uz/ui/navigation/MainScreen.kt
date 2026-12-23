@@ -43,10 +43,13 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.comingSoon
+import shifa.uz.data.analytics.Analytics
+import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.Doctor
 import shifa.uz.data.model.PatientDocument
 import shifa.uz.data.model.RemoteCareTask
+import shifa.uz.ui.billing.PaymentDetailsScreen
 import shifa.uz.ui.bookings.AppointmentDetailsScreen
 import shifa.uz.ui.bookings.BookingsList
 import shifa.uz.ui.bookings.BookingsListScreen
@@ -66,8 +69,10 @@ import shifa.uz.ui.messages.ConversationScreen
 import shifa.uz.ui.messages.MessagesScreen
 import shifa.uz.ui.messages.MessagesViewModel
 import shifa.uz.ui.notifications.NotificationLink
+import shifa.uz.ui.notifications.NotificationTraySheet
 import shifa.uz.ui.notifications.NotificationsScreen
 import shifa.uz.ui.notifications.PushViewModel
+import shifa.uz.ui.notifications.routedTo
 import shifa.uz.ui.profile.ProfileScreen
 import shifa.uz.ui.shifaai.ShifaAiChatScreen
 import shifa.uz.ui.shifaai.ShifaAiScreen
@@ -82,6 +87,7 @@ import shifa.uz.ui.visit.VideoCallScreen
 import shifa.uz.ui.widgets.ShifaSubHeader
 import shifa.uz.ui.widgets.TrackScreen
 import shifa.uz.utils.PushSetup
+import shifa.uz.utils.getCurrentInstant
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeMark
@@ -91,6 +97,12 @@ import kotlin.time.TimeSource
 private enum class Page { Account, Notifications }
 
 private val STALE_AFTER = 1.minutes // shorter breaks (a picker, a permission dialog) reload nothing
+
+/** One opening of Payment Details. Not a data class: a new object each time, so the page loads the payment again. */
+private class PaymentTarget(
+    val ref: String,
+    val source: String,
+)
 
 /** The signed-in shell (02): tabs under the floating nav bar, pages over it. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -127,11 +139,13 @@ fun MainScreen(
         var booking by remember { mutableStateOf<Doctor?>(null) }
         var rescheduling by remember { mutableStateOf<Appointment?>(null) }
         var chat by remember { mutableStateOf<ChatTarget?>(null) }
+        var payment by remember { mutableStateOf<PaymentTarget?>(null) }
+        var refundTray by remember { mutableStateOf<NotificationLink.ToPayment?>(null) }
         // Every page that opens over the tabs (null when closed); a new one goes here.
         val openPages =
             listOf(
-                aiState.chat, chat, list, checkIn, appointment, rescheduling, live, doctor, booking, page, viewing,
-                upcomingOpen.takeIf { it }, tasksOpen.takeIf { it }, call.takeIf { !callMinimized },
+                aiState.chat, chat, list, checkIn, appointment, rescheduling, live, doctor, booking, page, payment,
+                viewing, upcomingOpen.takeIf { it }, tasksOpen.takeIf { it }, call.takeIf { !callMinimized },
             )
         val covered = openPages.any { it != null }
         // A field on the page left behind keeps the keyboard up (iOS has no key to hide it): opening a doctor from the
@@ -160,14 +174,14 @@ fun MainScreen(
                 NotificationLink.ToTasks -> tasksOpen = true
                 is NotificationLink.ToChat -> chat = ChatTarget(link.chatId)
                 NotificationLink.ToMessages -> tab = ShifaTab.Messages
-                is NotificationLink.ToPayment -> Unit // wired in PAT-5
+                is NotificationLink.ToPayment -> payment = PaymentTarget(link.ref, "notification")
             }
         }
         // The reloads below run whatever tab is open, while each tab collects its own 401 only when shown: the
         // shell collects them too, so an expired session logs out from any tab.
         val logOut by rememberUpdatedState(onLogOut)
-        LaunchedEffect(home, messages, bookings, documents) {
-            merge(home.signedOut, messages.signedOut, bookings.signedOut, documents.signedOut)
+        LaunchedEffect(home, messages, bookings, documents, push) {
+            merge(home.signedOut, messages.signedOut, bookings.signedOut, documents.signedOut, push.signedOut)
                 .collect { logOut("session_expired") }
         }
         // The chats load with the shell, not with their tab, so the Messages tab's unread badge shows from the start.
@@ -206,15 +220,24 @@ fun MainScreen(
                 rescheduling = null
                 viewing = null
                 chat = null
+                payment = null
+                refundTray = null
                 shifaAi.close()
-                link?.let(follow) ?: run { page = Page.Notifications }
+                if (link is NotificationLink.ToPayment && link.notification != null) {
+                    // Decision 7d: a refund push shows its tray first; "View payment" then follows the link. The
+                    // tray shows this patient's inbox item (PushViewModel.refund), never the push's own text.
+                    page = null
+                    refundTray = link
+                } else {
+                    link?.let(follow) ?: run { page = Page.Notifications }
+                }
             }
         }
         BackHandler(
             enabled =
-                page == null && list == null && !upcomingOpen && !tasksOpen && checkIn == null && viewing == null &&
-                    appointment == null && live == null && (call == null || callMinimized) && doctor == null &&
-                    booking == null && rescheduling == null && aiState.chat == null && chat == null &&
+                page == null && payment == null && list == null && !upcomingOpen && !tasksOpen && checkIn == null &&
+                    viewing == null && appointment == null && live == null && (call == null || callMinimized) &&
+                    doctor == null && booking == null && rescheduling == null && aiState.chat == null && chat == null &&
                     tab != ShifaTab.Home,
         ) { tab = ShifaTab.Home }
         // 09 §7: the tab goes when the profile shuts Shifa AI out.
@@ -305,7 +328,8 @@ fun MainScreen(
                     badges = mapOf(ShifaTab.Messages to messagesState.conversations.orEmpty().sumOf { it.unreadCount }),
                 )
             }
-            // Overlays, later ones on top: a Shifa AI chat → a doctor's chat → a full list → Upcoming → My Tasks → a check-in → details → a live visit → its doctor → Create Booking → a page → a certificate / document → a call.
+            // Overlays, later ones on top: a Shifa AI chat → a doctor's chat → a full list → Upcoming → My Tasks → a check-in → details → a live visit → its doctor → Create Booking → a page → Payment Details → a certificate / document → a call;
+            // a refund push's tray is a sheet over them.
             // An open page covers the tabs. Without this layer a tap or drag on its empty parts (a header, the canvas)
             // reached the tab underneath: its buttons, its search field, its pull-to-refresh.
             if (covered) Box(Modifier.fillMaxSize().pointerInput(Unit) {})
@@ -494,6 +518,7 @@ fun MainScreen(
                                     onSignedOut = { onLogOut("session_expired") },
                                     onAccountDeleted = onAccountDeleted,
                                     onProfileChanged = home::onProfileChanged,
+                                    onPayment = { payment = PaymentTarget(it, "billing_history") },
                                 )
                             Page.Notifications ->
                                 NotificationsScreen(
@@ -508,6 +533,27 @@ fun MainScreen(
                                     onSignedOut = { onLogOut("session_expired") },
                                 )
                         }
+                    }
+                }
+            }
+            payment?.let {
+                BackHandler { payment = null }
+                // Over Billing History: like the tabs' layer above, a tap on its empty parts must not reach the list.
+                Box(Modifier.fillMaxSize().pointerInput(Unit) {})
+                key(it) {
+                    ScopedViewModels {
+                        PaymentDetailsScreen(
+                            it.ref,
+                            it.source,
+                            onBack = { payment = null },
+                            // The details sit under this page, so it closes to show them (as the document viewer does).
+                            onAppointment = { visit ->
+                                payment = null
+                                page = null
+                                appointment = visit
+                            },
+                            onSignedOut = { onLogOut("session_expired") },
+                        )
                     }
                 }
             }
@@ -547,6 +593,22 @@ fun MainScreen(
                             },
                             onSignedOut = { onLogOut("session_expired") },
                         )
+                    }
+                }
+            }
+            refundTray?.let { link ->
+                link.notification?.let { n ->
+                    NotificationTraySheet(
+                        n,
+                        link,
+                        getCurrentInstant(),
+                        homeState.fullName,
+                        onClose = { refundTray = null },
+                        onCheckIn = {},
+                    ) {
+                        Analytics.track(AnalyticsEvent.NotificationActionTapped(n.kind, it.routedTo()))
+                        refundTray = null
+                        follow(it)
                     }
                 }
             }

@@ -62,3 +62,25 @@ PDF (with its xref table) served as bytes (`Reply.bytes`). Inbox item 9611 is BE
 carry `paymentBadge = PAID` and a service title; `payments/methods` sends `providerName`.
 
 Screens: billing-history.md, payment-details.md, refund-notification.md.
+
+## Wiring (`MainScreen`, `ProfileScreen`)
+
+- Profile → Settings → Billing History (`profile_row_tapped(billing_history)`) is a page inside Profile; Back returns
+  to Profile.
+- Payment Details is an overlay in `MainScreen`, over the pages and under the document viewer, opened with a new
+  `PaymentTarget(ref, source)` each time (not a data class), so it always loads again. "From Appointment" closes
+  Payment Details and the page, then opens the visit; Back lands on the tab.
+- The inbox tray's "View payment" closes the inbox and opens Payment Details (`source = notification`). A refund push
+  closes what is open and shows the inbox item's tray over the tab (`refundTray`); "View payment" then opens Payment
+  Details. A push whose item is not found opens the inbox. `PushViewModel.signedOut` logs out like the tabs' 401s.
+
+## Not built
+
+- A link from an appointment to its payment (Appointment Details is unchanged).
+- Treatment plan and installment payments (D19: appointment payments only).
+- Card-route refund texts beyond the three reserved ones (seen only in previews and screenshots).
+- Any time of day for a payment or a refund.
+- Receipt links (`PROVIDER_LINK`): only an uploaded `FILE` downloads.
+- Reading the inbox item's `refund` object or `paymentRefundId`.
+
+Tried in unit tests, previews and screenshots only; the demo-mode walk on a device (Android and iOS) is the owner's.

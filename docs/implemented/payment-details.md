@@ -2,7 +2,7 @@
 
 One payment of the patient: `ui/billing/PaymentDetailsScreen.kt`, `PaymentDetailsViewModel.kt`,
 `PaymentDetailsUiState.kt`. Opened from Billing History and from the refund notification (`source` =
-`billing_history` / `notification`); the wiring is PAT-5. The shared pieces are in billing.md.
+`billing_history` / `notification`); the wiring is in billing.md, as are the shared pieces.
 
 ## Loading
 

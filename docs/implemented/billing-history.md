@@ -1,8 +1,8 @@
 # Billing History
 
 Profile → Billing History (finance plan PAT-2): the patient's appointment payments, newest first, as the server orders
-them. Built on billing.md's model, repository and `PaymentCard`. **Tried in previews and tests only until PAT-5** wires
-the Profile row and Payment Details.
+them. Built on billing.md's model, repository and `PaymentCard`. Opened from the Profile row; a row opens Payment
+Details (wiring in billing.md). Tried in previews and tests only.
 
 Files: `ui/billing/BillingHistoryUiState.kt`, `BillingHistoryViewModel.kt`, `BillingHistoryScreen.kt`; previews
 `androidMain/.../ui/billing/BillingPreviews.kt`; tests `BillingHistoryViewModelTest`, `BillingScreenshotTest`

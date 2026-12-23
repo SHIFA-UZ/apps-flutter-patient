@@ -65,10 +65,13 @@ Poll GET /api/patients/me/appointments/{id}  until status leaves PENDING_PAYMENT
 
 ```json
 [
-  { "provider": "CLICK",  "amountMinor": 30000000, "currency": "UZS" },
-  { "provider": "STRIPE", "amountMinor": 30000000, "currency": "UZS" }
+  { "provider": "CLICK",  "amountMinor": 30000000, "currency": "UZS", "providerName": "Click" },
+  { "provider": "STRIPE", "amountMinor": 30000000, "currency": "UZS", "providerName": "Stripe" }
 ]
 ```
+
+- `providerName` (finance BE-R2, never null): the brand name to print. The patient app prints it and falls back to a name
+  built from `provider` for an older backend.
 
 - **Empty list** → service is free or pay-later. Skip the payment sheet.
 - Always send `locationId` for in-clinic bookings — price can differ per location.
@@ -200,7 +203,7 @@ Returned by booking, `GET /api/patients/me/appointments` and `GET /api/patients/
   - `DELETE /api/patients/me/appointments/{id}` → `409` with `message: "APPOINTMENT_LOCKED_24H"`
   - Booking with `rescheduleAppointmentId` pointing at a locked visit → same `409`
 - Hide/disable the buttons using `canCancel` / `canReschedule`; show a "Contact the clinic to change this visit" hint when `isLocked24h` is true.
-- Cancelling a **paid** visit is allowed (outside 24 h) and sets `refundRequired = true`. Show "Refund will be processed by the clinic".
+- Cancelling a **paid** visit is allowed (outside 24 h) and sets `refundRequired = true`. The patient app shows "Refund will be processed by the clinic" only on a visit that is still open and upcoming (and on the checkout page of a dead booking); a cancelled visit shows no payment information. After the cancel the text appears on the payment's own page instead (section 10).
 - Cancelling a `PENDING_PAYMENT` visit releases the slot. If the patient then pays anyway on the open checkout page, the backend flags `refundRequired = true`. Since 2026-10-30 an **unpaid** `PENDING_PAYMENT` visit can be cancelled inside the 24 h window too (`canCancel` is true for it): closing the checkout must not leave a booking behind. The lock keeps protecting confirmed and paid visits.
 
 ---
@@ -249,3 +252,23 @@ All errors use `{ "error": <code>, "message": "<text>", "status": <code> }`.
 - On update, omitting `paymentType` keeps the current value.
 - `isFreeConsultation: true` + `paymentType: "PAY_LATER"` → `400 A free consultation cannot be pay-later`. Hide the selector when "Free" is on.
 - Hint in UI: pay-later services cannot be booked as video.
+
+---
+
+## 10. Billing history, payment details and refunds (patient app, finance 2026-12)
+
+Routes and shapes: `docs/kmp-spec/15-api-reference.md` $4–$6 and §5.13; what the app builds: `docs/implemented/billing.md`.
+
+- `GET /api/patients/me/payments?page=&size=&filter=ALL|PAYMENTS|REFUNDS` lists the patient's appointment payments,
+  newest first, failed attempts included, one row per payment. `GET …/{ref}` adds the refunds and the receipt;
+  `GET …/{ref}/receipt` streams the clinic's uploaded file. `ref` is `PAY-n`.
+- A clinic refund sets the payment to `PARTIALLY_REFUNDED` or `REFUNDED`. Once no payment of the visit has money left,
+  the appointment answers carry `paymentStatus = "REFUNDED"` and `paymentBadge = null`. The checkout page treats `REFUNDED` as final: it stops
+  polling, closes and never cancels the booking.
+- `refundDue` on a payment: the visit's `refundRequired` is set and this payment still holds money. Payment Details then
+  shows "Refund will be processed by the clinic."
+- Each refund sends `PAYMENT_REFUND_ISSUED` (inbox item and push, with `paymentRef`). The app's tray shows the inbox
+  item's text and the payment; "View payment" opens Payment Details. A push tap shows only the patient's own inbox item,
+  found by `notificationId`.
+- Release order: backend first. A backend without the routes answers 404; Billing History then says "not available
+  yet".

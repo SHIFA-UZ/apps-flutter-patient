@@ -288,13 +288,16 @@ Token required on `/public/doctors/**` (backend 2026-12-03, UIT B03): D1–D5 an
 | B12 | POST | `/patients/me/forms/{formId}/submit-signature` | ✔ | `bookings_repository.dart:146` | Sign the patient form |
 | B13 | GET | `/patients/me/treatment-plans/{planId}` | ✔ | `features/bookings/presentation/screens/treatment_plan_summary_screen.dart:37` | Treatment plan with lines and installments. Called directly from the UI with no repository. |
 
-### 2.5 Payments (3)
+### 2.5 Payments (6)
 
 | # | Method | Path | Auth | Call site | Purpose |
 |---|---|---|---|---|---|
 | $1 | POST | `/payments/consultation/checkout` | ✔ | `bookings_repository.dart:159` | Create a hosted checkout for an appointment (Click or Stripe) |
 | $2 | POST | `/payments/treatment-plan/checkout` | ✔ | `bookings_repository.dart:173` | Create a hosted checkout for a treatment plan or installment |
 | $3 | GET | `/payments/{paymentId}` | ✔ | `bookings_repository.dart:184` | Poll payment status |
+| $4 | GET | `/patients/me/payments` | ✔ | `PaymentsRepository.getPayments` | Billing History: one page of the patient's payments (finance BE-R6) |
+| $5 | GET | `/patients/me/payments/{ref}` | ✔ | `PaymentsRepository.getPayment` | Payment Details: one payment with its refunds and receipt |
+| $6 | GET | `/patients/me/payments/{ref}/receipt` | ✔ | `PaymentsRepository.getReceipt` | The clinic's uploaded receipt file |
 
 The client intercepts `…/api/payments/checkout/success` and `…/api/payments/checkout/cancel` inside the WebView but never requests them (§3.5).
 
@@ -339,7 +342,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 | # | Method | Path | Auth | Call site | Purpose |
 |---|---|---|---|---|---|
 | N1 | GET | `/notifications` | ✔ | `notifications_repository.dart:12` | In-app notification list |
-| N1a | GET | `/notifications/page` | ✔ | `NotificationsRepository.getNotificationsPage` | One page of N1 (§1.8), newest first; the inbox uses it |
+| N1a | GET | `/notifications/page` | ✔ | `NotificationsRepository.getNotificationsPage` | One page of N1 (§1.8), newest first; the inbox uses it (and a tapped refund push, page 0) |
 | N2 | GET | `/notifications/unread/count` | ✔ | `notifications_repository.dart:27` | Bell badge count |
 | N3 | PUT | `/notifications/{id}/read` | ✔ | `notifications_repository.dart:37`, `:46` | Mark one read; the id may be an int or a string |
 | N4 | PUT | `/notifications/read-all` | ✔ | `notifications_repository.dart:55` | Mark all read |
@@ -364,7 +367,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 |---|---|---|---|---|---|
 | G1 | GET | `/public/config` | ✘ | `core/network/public_backend_config.dart:33`, `core/services/google_geocoding_service.dart:36` | Feature flags and the Maps key. Effectively never called in default builds (§3.12). |
 
-**Total: 67 distinct backend method+path combinations** (Auth 10, Profile/account 7, Doctors 5, Bookings 13, Payments 3, Video 1, Chat 7, Documents 3, Tasks 4, Notifications 6, Copilot 7, Config 1). Two of them are dead: A3 and X6. The dynamic F4 download is not counted.
+**Total: 70 distinct backend method+path combinations** (Auth 10, Profile/account 7, Doctors 5, Bookings 13, Payments 6, Video 1, Chat 7, Documents 3, Tasks 4, Notifications 6, Copilot 7, Config 1). Two of them are dead: A3 and X6. The dynamic F4 download is not counted.
 
 ---
 
@@ -791,6 +794,40 @@ The payment gateways are **Click.uz**, the primary one for UZS, and **Stripe**, 
 - **Res 200**: `{ "status": "PAID" | "PENDING" | "..." }`. The value is compared case-insensitively against `PAID` only.
 - Polling errors are ignored.
 
+#### $4 `GET /patients/me/payments` (KMP, finance 2026-12)
+- **Caller**: Billing History (`BillingHistoryViewModel`).
+- **Query**: `page` (≥ 0, default 0), `size` (1–50, default 20; the app sends 20), `filter` = `ALL` (default) |
+  `PAYMENTS` (no refund) | `REFUNDS` (at least one refund). `filter` is case-sensitive; a bad `filter`, `page` or
+  `size` is 400.
+- **Res 200**: `{ "content": [Payment row (§5.13)], "last": bool, "number", "size", "totalElements", "totalPages" }`.
+  Newest first by `occurredAt`, one row per payment (failed attempts too). The app pages by `content` and `last`.
+  Only appointment-linked payments (D19).
+
+#### $5 `GET /patients/me/payments/{ref}`
+- **Caller**: Payment Details (`PaymentDetailsViewModel`), opened from Billing History or the refund notification.
+- `ref` is `PAY-` plus 1–18 digits; the backend also takes `pay-12`, `#PAY-12` and `12` (not `#12`). The app sends
+  `PAY-n` only and asks nothing for another value.
+- **Res 200**: the row's fields plus `paidAt`, `payeeName`, `doctorId`, `appointmentStartAt`, `refunds`, `receipt`
+  (§5.13).
+
+#### $6 `GET /patients/me/payments/{ref}/receipt`
+- **Caller**: Payment Details → Download, only when `receipt.kind == "FILE"`.
+- **Res 200**: the file's bytes. `Content-Type` = the stored type; `Content-Disposition: attachment;
+  filename="receipt-PAY-<n>.<ext>"` (the extension of the stored file); `Cache-Control: no-store, private`. The app ignores type and name and saves the bytes only
+  when they start with a PDF, JPEG or PNG signature, as `receipt-PAY-n.<ext>`.
+
+**Errors, $4–$6:** 401 without a token (the app signs out); 403 for a non-patient role; 404 `Payment not found` for
+an unknown ref and for another patient's payment; 404 `Receipt not found` when the payment has no file (every app
+payment); 400 for a bad `filter`, `page` or `size`. **Missing route:** a backend before the finance release answers
+404: Billing History ($4) says "not available yet", Payment Details ($5) "This payment could not be found". Only 404
+is handled that way; on $4 and $5 a 405 or 500 is a normal failure with Retry. Any $6 failure other than 401 shows
+`errorOpeningDocument` over the page.
+
+#### `GET /payments/methods` (BOOK-04)
+- Each item carries `providerName` (never null since finance BE-R2): the brand name to print. The Confirm Payment tray
+  prints it; a name built from `provider` is the fallback for an older backend. Full shape:
+  `docs/MOBILE_BOOKING_PAYMENT.md` §2.1.
+
 #### Checkout WebView protocol (shared by all payment screens)
 1. Load `checkoutUrl`. JavaScript is unrestricted.
 2. Poll $3 **every 3 seconds**. When `status` is `PAID`, show "payment completed" and navigate to `/bookings/{appointmentId}`, or back to the plan.
@@ -948,7 +985,8 @@ The payment gateways are **Click.uz**, the primary one for UZS, and **Stripe**, 
 - **Res 200**: `[Notification…]` (§5.10). A non-array response yields `[]`.
 
 #### N1a `GET /notifications/page`
-- **Caller**: `NotificationsViewModel.load` (page 0) and `loadMore` (the next page at the end of the list).
+- **Caller**: `NotificationsViewModel.load` (page 0) and `loadMore` (the next page at the end of the list);
+  `PushViewModel` reads page 0 for a tapped `PAYMENT_REFUND_ISSUED` push (§4.9, §5.10).
 - **Query**: `page` (0-based), `size` (20).
 - **Res 200**: Spring `Page` (§1.8) of §5.10 items under `content`, newest first; `last` ends the loading. A bare array
   is read as the only page.
@@ -1166,6 +1204,12 @@ filter, tap → the visit. Cancellation pushes and inbox rows may carry `cancelR
 data; on the row itself or under its `data`); the app's text then adds the reason phrase and the note. With a reason the
 backend writes the push's own title and body in the patient's language (the background push shows those).
 
+**KMP app, finance (2026-12):** a `PAYMENT_REFUND_ISSUED` push carries `type`, `title`, `message`,
+`notificationId`, `paymentRef`, `appointmentId` (and `id`, `createdAt`, `appointmentStartAt`). The app uses only
+`type` and `notificationId`: it reads N1a page 0 with the signed-in patient's token, finds the item with that id and
+type, and shows that item's tray (§5.10). Not found, no id or a failed call: the inbox opens. Nothing from the push
+(text or `paymentRef`) is shown or followed. A 401 on that call signs out.
+
 `type` values handled: `APPOINTMENT_SCHEDULED`, `APPOINTMENT_CONFIRMED`, `APPOINTMENT_CANCELLED`, `APPOINTMENT_CHANGED`, `APPOINTMENT_REMINDER`, `APPOINTMENT_UPCOMING`, `APPOINTMENT_SOON`, `APPOINTMENT_CLOSE`, `APPOINTMENT_ASSIGNED`, `NEW_APPOINTMENT`, `APPOINTMENT_BOOKED_BY_PATIENT`, `APPOINTMENT_CANCELLED_BY_PATIENT`, `APPOINTMENT_RESCHEDULED_BY_PATIENT`, `SIGNATURE_REQUESTED`, `AI_VISIT_SUMMARY_READY`, `AI_SCRIBE_READY`, `CONSULTATION_PAYMENT_REMINDER`, `CONSULTATION_PAYMENT_DUE_24H`, `CONSULTATION_PAYMENT_DUE_6H`, `CONSULTATION_PAYMENT_DUE_1H`, `TREATMENT_PLAN_PAYMENT_REMINDER`, `TREATMENT_PLAN_UPDATED`, `INSTALLMENT_DUE_SOON`, `INSTALLMENT_DUE_TODAY`, `INSTALLMENT_OVERDUE`, `INSTALLMENT_SCHEDULE_CREATED`, `PROPHYLAXIS_REMINDER`, `NEW_DOCUMENT`, `DOCUMENT`, `DOCUMENT_ACCESS_REQUEST`, `DOCUMENT_ACCESS_APPROVED`, `DOCUMENT_ACCESS_REJECTED`, `NEW_MESSAGE`, `CHAT_MESSAGE`, `TASK_ASSIGNED`, `TASK_REMINDER`, `TASK_CANCELLED`, `TASK_COMPLETED`.
 
 Routing summary:
@@ -1336,6 +1380,15 @@ UserSearchResult (C5): `{ id, name, photoUrl?, isDoctor (default true), email?, 
 ```
 A notification is read when `readAt` is non-null. There is no `isRead` field.
 
+**`PAYMENT_REFUND_ISSUED`** (KMP, finance BE-R7): a clinic refund. The item also carries `paymentRef` (`PAY-n`),
+`paymentRefundId` (Long) and `refund` = `{ amountMinor, currency, route ("CLINIC"; reserved "CARD"), providerName
+(null for a clinic payment), payeeName, reasonCode (VISIT_CANCELLED, SERVICE_NOT_PROVIDED, OVERCHARGE, else null) }`;
+`refund` is null on every other type. On the refund item `patientName` is null, there is no `doctorName`, and
+`refund.currency`, `route` and `payeeName` may be `""`. `title` and `message` are the backend's sentences (en, ru,
+uz, de). The app reads only `paymentRef` (top level, `payment_ref`, or under `data`; must match `PAY-<digits>`) and
+only on this type: the tray shows the title, message and the payment from $5, and "View payment" opens Payment
+Details. `paymentRefundId` and `refund` are not read.
+
 ### 5.11 RemoteCareTask and TaskCheckIn (`core/models/task_model.dart`), from T1-T3
 ```jsonc
 // RemoteCareTask
@@ -1357,6 +1410,31 @@ A notification is read when `readAt` is non-null. There is no `isRead` field.
   "notes"?: string, "completedAt"?: "ISO" }
 ```
 
+### 5.13 Payment (KMP, from $4 and $5)
+```jsonc
+// Row ($4 content[]); every key is present, null ones as null
+{ "ref": "PAY-12", "status": "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED" | "FAILED" /*reserved REFUND_PENDING*/,
+  "channel": "APP" | "CLINIC", "amountMinor": long, "refundedMinor": long, "currency": "UZS",
+  "occurredAt": "ISO" /*not read*/, "paidOn": "yyyy-MM-dd" /*the clinic's day, Asia/Tashkent without a clinic*/,
+  "providerCode": string|null /*APP only*/, "providerName": string|null /*APP only*/,
+  "clinicMethod": "CASH" | "CARD_EXTERNAL" | "TRANSFER" | null /*CLINIC only*/,
+  "serviceTitle": string|null, "appointmentId": long, "isVideo": bool|null,
+  "doctorName": string|null, "clinicName": string|null, "doctorPhotoUrl": string|null /*absolute*/,
+  "refundDue": bool /*the visit's refund flag and money still held*/, "hasReceipt": bool /*not read*/ }
+
+// Detail ($5) = row + these
+{ "paidAt": "ISO"|null, "payeeName": string|null, "doctorId": long|null, "appointmentStartAt": "ISO"|null /*not read*/,
+  "refunds": [ { "id": long, "amountMinor": long, "currency": string, "route": "CLINIC" /*reserved CARD*/,
+                 "status": "REFUNDED" /*reserved REQUESTED, IN_TRANSIT, FAILED*/, "refundedAt": "ISO" /*not read*/,
+                 "refundedOn": "yyyy-MM-dd", "reasonCode": "VISIT_CANCELLED" | "SERVICE_NOT_PROVIDED" | "OVERCHARGE" | null,
+                 "expectedDaysMin": null, "expectedDaysMax": null } ] /*oldest first*/,
+  "receipt": { "kind": "FILE" /*reserved PROVIDER_LINK*/, "fileName", "contentType", "sizeBytes" } | null }
+```
+App rules: a row without an integer amount, a 3-letter currency or a `PAY-<digits>` ref is dropped (a detail like that
+is a load failure); a refund is shown only with its own amount above 0 and its own currency, and only when `REFUNDED`
+(or the reserved `IN_TRANSIT`). Dates only: `paidOn` and `refundedOn`, read as dates; no instant is read. Only a
+clinic payment can have a receipt.
+
 ### 5.12 Other payloads
 The remaining shapes are documented inline in their endpoint sections:
 
@@ -1366,6 +1444,7 @@ The remaining shapes are documented inline in their endpoint sections:
 | VisitSummary / Ask | B9, B10 |
 | TreatmentPlan | B13 |
 | Checkout / PaymentStatus | $1-$3 |
+| Payment (Billing History) | §5.13 |
 | VideoToken | V1 |
 | DeleteAccountChallenge | P5 |
 | CheckIdentifier | A2 |
