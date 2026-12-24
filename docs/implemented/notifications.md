@@ -20,18 +20,20 @@
 - Button labels come from 13 §6.3 ("View appointment", "View document", "Open task", "Open bookings"), not Figma's placeholder copy. No arrow icon (Figma).
 - A task tray whose task is open (not COMPLETED or CANCELLED) leads with **Submit Check in** (Figma `1703:16483`), with Open task as the secondary button. It closes the tray and opens the check-in tray over the inbox (Figma `1891:22050`, the task page's tray): today's PENDING check-in only, so a finished day never reopens as another day's form. Success shows "Check-in submitted successfully" on the inbox and reloads My Tasks and Home. Nothing pending today, or T3 failing, opens the task page instead, whose calendar reaches the other days.
 - Not built:
-  - Buttons for payment, installment, treatment plan and 025-2 form signing. Those screens don't exist yet, so the tray shows only the message. Chat items open the chat (see messages.md).
+  - Buttons for payment reminders, installment, treatment plan and 025-2 form signing. Those screens don't exist yet, so the tray shows only the message. Chat items open the chat (see messages.md).
   - Approve and reject for access requests (NOTIF-02); the tray shows the document only.
   - The 280 max-height scroll for long messages.
+- A refund (`PAYMENT_REFUND_ISSUED`) shows its payment and "View payment", from the inbox and from a push: see [refund-notification.md](refund-notification.md).
 - Not tried on a device: mark read and mark all read (production data).
 
 ## Push (NOTIF-03, NOTIF-04)
 
 - Android: `ShifaMessagingService` (Firebase Messaging, BOM in the catalog). iOS: `AppDelegate.swift` with the `FirebaseMessaging` Swift package, `iosApp.entitlements` (`aps-environment`), and the `remote-notification` background mode. They hand the token, taps and arrivals to the shared `Push` object (Android directly, iOS through `PushBridge.kt`).
-- `PushViewModel` lives with the signed-in shell. It sends P7 with the token, and again on each refresh; logout sends `""` (AuthRepository). A refresh while the app is closed is sent on the next open.
+- `PushViewModel` lives with the signed-in shell. It sends P7 with the token, and again on each refresh; logout sends `""` (AuthRepository) and clears the app's delivered pushes from the shade (`clearDeliveredPushes`:
+  Android `cancelAll`, iOS `removeAllDeliveredNotifications`), so the next account cannot read them. A refresh while the app is closed is sent on the next open.
 - `PushSetup()` runs once signed in (13 §11.3): Android 13+ asks for `POST_NOTIFICATIONS` and creates `shifa_patient_channel` with its localized name; iOS asks for alert, badge and sound. The token is registered either way, so a later grant works.
 - Background and closed: the OS draws the backend's English text (13 §3.2). On Android the manifest sets the channel, the "S" icon and the brand color. Foreground: Android posts a notification on the channel (tray id = server id), and iOS shows the banner. Both use the backend's text and refresh the bell.
-- Tap: the data (`AppNotification.fromPush`, with `entityId` mapped by type, 13 §6.2) is marked read with N3 when the id is a number. Then it routes like the tray's button, and everything open is closed first, like Flutter's `go`. Types without a route open the inbox. Taps that cold-start the app wait for sign-in. Android reads the data from the launch intent's extras (`singleTop`, so a tap on a running app arrives in `onNewIntent`).
+- Tap: the data (`AppNotification.fromPush`, with `entityId` mapped by type, 13 §6.2) is marked read with N3 when the id is a number. Ids are `Long` everywhere (the backend's are 64-bit: N1, the push data, N3, the demo backend); Android's tray id is the id folded into an Int (`Long.hashCode`, the same number below 2^31). Then it routes like the tray's button, and everything open is closed first, like Flutter's `go`. Types without a route open the inbox. Taps that cold-start the app wait for sign-in. Android reads the data from the launch intent's extras (`singleTop`, so a tap on a running app arrives in `onNewIntent`).
 - Not built:
   - Localized foreground text (Flutter had it); localized background text needs the backend ([backend-improvements.md](../backend-improvements.md) #1).
   - Cancelling the tray notification on mark read (13 §11.8).

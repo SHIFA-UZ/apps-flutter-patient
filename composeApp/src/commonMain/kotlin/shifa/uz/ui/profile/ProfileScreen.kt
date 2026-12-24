@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.accountTitle
+import shifa.composeapp.generated.resources.billingHistory
 import shifa.composeapp.generated.resources.cancel
 import shifa.composeapp.generated.resources.changePassword
 import shifa.composeapp.generated.resources.delete
@@ -53,6 +54,7 @@ import shifa.composeapp.generated.resources.editProfile
 import shifa.composeapp.generated.resources.ic_bar_chart_24
 import shifa.composeapp.generated.resources.ic_camera_8
 import shifa.composeapp.generated.resources.ic_clock_16
+import shifa.composeapp.generated.resources.ic_credit_card_24
 import shifa.composeapp.generated.resources.ic_globe_24
 import shifa.composeapp.generated.resources.ic_log_out_24
 import shifa.composeapp.generated.resources.ic_refresh_cw_24
@@ -76,6 +78,7 @@ import shifa.uz.data.analytics.AnalyticsEvent
 import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.model.PatientProfile
 import shifa.uz.data.storage.AppLanguage
+import shifa.uz.ui.billing.BillingHistoryScreen
 import shifa.uz.ui.debug.DebugScreen
 import shifa.uz.ui.navigation.ScopedViewModels
 import shifa.uz.ui.register.MessagePopUp
@@ -103,7 +106,7 @@ import shifa.uz.utils.isDebugBuild
 import shifa.uz.utils.rememberImagePickerLauncher
 import shifa.uz.utils.rememberInAppBrowser
 
-private enum class ProfilePage { Edit, ChangePassword, Debug }
+private enum class ProfilePage { Edit, ChangePassword, Billing, Debug }
 
 // The site reads its language from `?lang=`, else guesses it from the visitor's IP.
 private const val PRIVACY_URL = "https://shifa.uz/?lang="
@@ -117,6 +120,8 @@ fun ProfileScreen(
     onAccountDeleted: () -> Unit,
     onProfileChanged: (PatientProfile) -> Unit,
     onSignedOut: () -> Unit = onLogOut, // P1 answered 401 (events.md §3: `session_expired`, not `profile`)
+    onPayment: (ref: String) -> Unit,
+    startOnBilling: Boolean = false, // back from a visit opened through a payment of Billing History
     viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
 ) {
     val state by viewModel.state.collectAsState()
@@ -133,7 +138,7 @@ fun ProfileScreen(
     }
     val pickPhoto = rememberImagePickerLauncher(viewModel::uploadPhoto)
     val openUrl = rememberInAppBrowser()
-    var page by rememberSaveable { mutableStateOf<ProfilePage?>(null) }
+    var page by rememberSaveable { mutableStateOf(ProfilePage.Billing.takeIf { startOnBilling }) }
     ProfileContent(
         state,
         onBack = onBack,
@@ -149,6 +154,7 @@ fun ProfileScreen(
             }
         },
         onDebug = { row("debug") { page = ProfilePage.Debug } }.takeIf { isDebugBuild },
+        onBilling = { row("billing_history") { page = ProfilePage.Billing } },
         onLogOut = { row("logout") { viewModel.showDialog(ProfileDialog.LogOut) } },
         onDeleteAccount = { row("delete_account") { viewModel.showDialog(ProfileDialog.DeleteAccount) } },
         onShareUsageData = viewModel::setShareUsageData,
@@ -191,6 +197,7 @@ fun ProfileScreen(
                             viewModel.onPasswordChanged()
                             close()
                         })
+                    ProfilePage.Billing -> BillingHistoryScreen(close, onPayment, onSignedOut)
                     ProfilePage.Debug -> DebugScreen(onBack = close)
                 }
             }
@@ -236,6 +243,7 @@ internal fun ProfileContent(
     onLogOut: () -> Unit,
     onDeleteAccount: () -> Unit,
     onDebug: (() -> Unit)? = null, // debug builds only
+    onBilling: () -> Unit = {},
     onShareUsageData: (Boolean) -> Unit = {},
     onNoticeGone: () -> Unit = {},
 ) {
@@ -277,6 +285,11 @@ internal fun ProfileContent(
                                     stringResource(Res.string.changePassword),
                                     onChangePassword,
                                     icon = Res.drawable.ic_refresh_cw_24,
+                                )
+                                ShifaSettingsItem(
+                                    stringResource(Res.string.billingHistory),
+                                    onBilling,
+                                    icon = Res.drawable.ic_credit_card_24,
                                 )
                                 ShifaSettingsItem(
                                     stringResource(Res.string.privacy),

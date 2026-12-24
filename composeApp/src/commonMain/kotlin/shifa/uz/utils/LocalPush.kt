@@ -8,3 +8,6 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 expect fun rememberLocalPush(): (title: String, body: String, data: Map<String, String>) -> Boolean
+
+/** Sign-out: the app's pushes leave the shade, as they belong to the account that left. */
+expect fun clearDeliveredPushes()

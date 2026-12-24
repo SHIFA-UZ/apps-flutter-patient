@@ -94,6 +94,8 @@ from `MainScreen` when `tab` changes; a tab shown again after an overlay closes 
 | `edit_profile` | `EditProfileScreen` | - |
 | `change_password` | `ChangePasswordScreen` | - |
 | `delete_account` | `DeleteAccountScreen` | - |
+| `billing_history` | `BillingHistoryScreen` (Profile → Billing History) | - |
+| `payment_details` | `PaymentDetailsScreen` | `source`: `billing_history` / `notification` |
 
 Trays and dialogs aren't screens; their events below cover them (the Confirm Payment tray, the check-in tray, the
 review tray, the signature pad, the upload pop-up, the language dialog, the cancel / logout / delete confirms).
@@ -155,7 +157,7 @@ review tray, the signature pad, the upload pop-up, the language dialog, the canc
 | `booking_abandoned` | Create Booking closes without booking | `step_reached`: `opened` / `service` / `date` / `slot` / `payment_methods` / `checkout`, `seconds_on_page`, `is_reschedule` | - | `CreateBookingScreen.onBack` → ViewModel |
 | `appointment_details_viewed` | the details open | `state`, `is_video`, `payment_badge`, `can_cancel`, `can_reschedule`, `locked_24h`, `source`: `home` / `upcoming` / `bookings_past` / `notification` / `push` / `document_viewer` | - | `AppointmentDetailsViewModel` init |
 | `appointment_details_toggled` | the collapsible details card | `open`, `screen`: `details` / `reschedule` / `live_appointment` | - | `AppointmentDetailsViewModel.toggleDetails`, `RescheduleScreen`, `LiveAppointmentViewModel.toggleDetails` |
-| `retry_tapped` | a Retry button after a failed load | `screen`: `doctor_profile` / `document_viewer` / `messages` / `notifications` | - | the screen's `onRetry` |
+| `retry_tapped` | a Retry button after a failed load | `screen`: `doctor_profile` / `document_viewer` / `messages` / `notifications` / `billing_history` / `payment_details` | - | the screen's `onRetry` |
 | `appointment_cancel_started` | Cancel opens its confirm | `hours_ahead` | - | `AppointmentDetailsViewModel.askCancel` |
 | `appointment_cancelled` | B5 succeeds | `hours_ahead`, `is_video`, `was_paid` | - | `AppointmentDetailsViewModel.cancel` |
 | `appointment_cancel_failed` | B5 fails | `reason`: `locked_24h` / `network` / `server` | - | `AppointmentDetailsViewModel.cancel` |
@@ -193,7 +195,7 @@ amount (privacy.md §2).
 | `payment_methods_closed` | the tray closes without Pay | `had_provider` | - | `CreateBookingViewModel.closeMethods` |
 | `payment_checkout_opened` | B3 returns `PENDING_PAYMENT` with a `checkoutUrl`; the payment page opens | `provider`, `hold_seconds` (to `holdExpiresAt`), `amount_bucket`, `currency`, `is_video` | - | `CreateBookingViewModel.submit` |
 | `payment_checkout_failed` | Pay's B3 fails (nothing booked, the tray stays) | `provider`, `reason`: `provider_disabled` / `provider_unavailable` / `slot_taken` / `slot_past` / `currency` / `network` / `server` | - | `CreateBookingViewModel.submit` |
-| `payment_check_tapped` | the page's Complete Payment button asks B4 | `result`: `paid` / `pending` / `failed`, `seconds_open` | - | `PaymentViewModel.check` |
+| `payment_check_tapped` | the page's Complete Payment button asks B4 | `result`: `paid` / `pending` / `failed` / `refunded`, `seconds_open` | - | `PaymentViewModel.check` |
 | `payment_redirect_seen` | the WebView lands on `/payments/checkout/success` or `/cancel` | `page`: `success` / `cancel`, `provider` | - | `PaymentScreen` → ViewModel |
 | `payment_completed` | B4 (poll, check, redirect or the close-time check) says PAID, or B3 itself returned PAID with no checkout (`via = immediate`) | `provider`, `seconds_to_pay` (checkout opened → PAID; 0 for `immediate`), `via`: `poll` / `check` / `redirect` / `close_check` / `immediate`, `amount_bucket`, `currency`, `payment_kind` (always `pay_now`, so `booking_done` can break down by it), `is_video`, `days_ahead`, `hour_of_day`, `source` | everything `booking_completed` sets (`has_booked = true`, `last_visit_type`, `bookings_count` +1, set once `first_booking_at`) plus `has_paid = true`, `last_payment_provider`, `payments_count` (+1), set once `first_payment_at` | `PaymentViewModel.refresh` / `CreateBookingViewModel.submit` / `onPaymentClosed` |
 | `payment_book_again_tapped` | Book again on the failed / expired payment page | `reason` (as `payment_failed`) | - | `PaymentScreen` → `CreateBookingViewModel.onPaymentDone` |
@@ -203,6 +205,21 @@ amount (privacy.md §2).
 
 `booking_completed` is **not** sent for pay-now bookings; `payment_completed` is their outcome, which is why it
 carries and sets everything `booking_completed` does. The booking funnel in dashboards.md §2 unions the two.
+
+### 5.1 Billing history and payment details
+
+No payment ref, exact amount, doctor or service name ever travels: amounts only as `amount_bucket` + `currency`.
+
+| Event | When | Properties | Sets | Where |
+|---|---|---|---|---|
+| `billing_history_viewed` | the first page loads (once per opening) | `count`, `has_more` | - | `BillingHistoryViewModel` |
+| `billing_history_failed` | a page fails | `reason` (`analyticsReason()`; `not_found` = the route is missing on this backend) | - | `BillingHistoryViewModel` |
+| `billing_filter_selected` | a chip | `filter`: `all` / `payments` / `refunds` | - | `BillingHistoryViewModel.select` |
+| `payment_details_viewed` | a payment loads | `status`: `paid` / `refund_pending` / `refunded` / `partly_refunded` / `failed` / `other`, `channel`: `app` / `clinic` / `other`, `provider` (lowercased code, or none), `amount_bucket`, `currency`, `has_refund`, `has_receipt`, `source`: `billing_history` / `notification` | - | `PaymentDetailsViewModel` |
+| `payment_details_failed` | the payment fails to load | `reason` | - | `PaymentDetailsViewModel` |
+| `payment_receipt_saved` | Download saved the receipt | `file_type`: `pdf` / `image` | - | `PaymentDetailsViewModel.receipt` |
+| `payment_receipt_failed` | Download failed | `reason`: `analyticsReason()` / `unsupported` (not a PDF or an image) / `save` (the phone could not write it) | - | `PaymentDetailsViewModel.receipt` |
+| `payment_appointment_opened` | From Appointment's card | - | - | `PaymentDetailsScreen` |
 
 ## 6. The live visit, video call and signing
 
@@ -306,7 +323,8 @@ Never the question, the reply or the transcript (privacy.md §3).
 `type` is the backend's type code (`TASK_REMINDER`, `APPOINTMENT_REMINDER`, `CONSULTATION_PAYMENT_DUE_24H`,
 `NEW_MESSAGE`, `NEW_DOCUMENT`, `SIGNATURE_REQUESTED`, `AI_VISIT_SUMMARY_READY`…), never the title or message.
 `routed_to` is where the tap landed: `appointment` / `live_appointment` / `document` / `documents_tab` / `task` /
-`tasks_list` / `chat` / `messages_tab` / `bookings_tab` / `inbox` (no link). A tap while signed out is kept in
+`tasks_list` / `chat` / `messages_tab` / `bookings_tab` / `payment` (a `PAYMENT_REFUND_ISSUED` item: its payment) /
+`inbox` (no link). A tap while signed out is kept in
 `Push.opened` and routed after login; it's sent then with `was_signed_out = true`.
 
 | Event | When | Properties | Sets | Where |
@@ -329,7 +347,7 @@ Never the question, the reply or the transcript (privacy.md §3).
 | Event | When | Properties | Sets | Where |
 |---|---|---|---|---|
 | `profile_refreshed` | pull to refresh | - | - | `ProfileViewModel.load` |
-| `profile_row_tapped` | a settings or account row | `row`: `edit_profile` / `change_password` / `language` / `privacy` / `debug` / `delete_account` / `logout` | - | `ProfileScreen` |
+| `profile_row_tapped` | a settings or account row | `row`: `edit_profile` / `change_password` / `language` / `privacy` / `debug` / `delete_account` / `logout` / `billing_history` | - | `ProfileScreen` |
 | `language_changed` | a new language is saved | `from`, `to`, `source`: `profile` / `edit_profile` | `language` (profile property) | `ProfileViewModel.selectLanguage` / `EditProfileViewModel.save` |
 | `profile_updated` | Edit profile's P2 succeeds | `fields`: list of changed field *names* (`first_name`, `last_name`, `phone`, `birth_date`, `gender`, `address`, `street_address`, `language`) | profile properties re-identified | `EditProfileViewModel.save` |
 | `profile_update_failed` | P2 fails or validation refuses | `reason`: `validation` / `network` / `server`, `field` (validation) | - | `EditProfileViewModel.save` |
@@ -449,6 +467,9 @@ control, this table gets a row in the same PR.
 | Notifications | Chips, pull to refresh, Retry, scroll (paging), card, tray button, Mark all read | `notification_filter_selected`, `notifications_refreshed`, `retry_tapped(notifications)`, `notifications_page_loaded`, `notification_opened`, `notification_action_tapped` / `notification_link_missing`, `notifications_all_read` |
 | Push (OS) | Permission prompt, arrival, tap | `push_permission_result`, `push_received`, `push_opened` |
 | Profile | Pull to refresh, every row, avatar camera | `profile_refreshed`, `profile_row_tapped`, `profile_photo_updated` / `profile_photo_failed` |
+| Billing History | Chips, pull to refresh, Retry, scroll (paging), row | `billing_filter_selected`, `billing_history_viewed` / `billing_history_failed`, `retry_tapped(billing_history)`, row → `payment_details_viewed` |
+| Payment Details | Retry, Download, From Appointment | `retry_tapped(payment_details)`, `payment_receipt_saved` / `payment_receipt_failed`, `payment_appointment_opened` |
+| Refund notification tray | View payment | `notification_action_tapped(routed_to = payment)` |
 | | Language dialog | `language_changed` |
 | | Log out → confirm | `logged_out(profile)` |
 | | Share usage data switch | `analytics_opted_out` / `analytics_opted_in` |

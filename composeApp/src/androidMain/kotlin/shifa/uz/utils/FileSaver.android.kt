@@ -2,11 +2,14 @@ package shifa.uz.utils
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
 
@@ -30,8 +33,27 @@ actual class FileSaver {
                 saveFileLegacy(ctx, fileName, fileBytes)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            // No stack trace: on Android 7-9 the exception can hold the file's path (a receipt's name is its PAY-n).
             Result.failure(e)
+        }
+    }
+
+    // Android 10+ saved a MediaStore URI; older ones a path in the app's Downloads, shared through the FileProvider.
+    actual fun openFile(saved: String): Result<Unit> {
+        val ctx = context ?: return Result.failure(Exception("Context not available"))
+        return runCatching {
+            val uri =
+                if (saved.startsWith("content:")) {
+                    Uri.parse(saved)
+                } else {
+                    FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", File(saved))
+                }
+            // No app for the type: ActivityNotFoundException, a failure.
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, ctx.contentResolver.getType(uri) ?: getMimeType(saved))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            )
         }
     }
 
@@ -53,13 +75,19 @@ actual class FileSaver {
                 contentValues,
             ) ?: return Result.failure(Exception("Failed to create file"))
 
-        context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-            outputStream.write(fileBytes)
+        val written =
+            runCatching {
+                val stream = context.contentResolver.openOutputStream(uri) ?: error("Failed to open file")
+                stream.use { it.write(fileBytes) }
+                contentValues.clear()
+                contentValues.put(MediaStore.Downloads.IS_PENDING, 0)
+                check(context.contentResolver.update(uri, contentValues, null, null) > 0) { "Failed to publish file" }
+            }
+        // Not opened, not written or not published: no empty or hidden entry is left behind, and it is not "saved".
+        written.exceptionOrNull()?.let {
+            context.contentResolver.delete(uri, null, null)
+            return Result.failure(it)
         }
-
-        contentValues.clear()
-        contentValues.put(MediaStore.Downloads.IS_PENDING, 0)
-        context.contentResolver.update(uri, contentValues, null, null)
 
         return Result.success(uri.toString())
     }

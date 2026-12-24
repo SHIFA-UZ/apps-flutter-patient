@@ -40,6 +40,7 @@ object ApiConfig {
         const val VIDEO_TOKEN = "video/token"
         const val PAYMENT_METHODS = "payments/methods"
         const val CONSULTATION_CHECKOUT = "payments/consultation/checkout"
+        const val PAYMENTS = "patients/me/payments"
 
         fun doctor(id: String) = "public/doctors/$id"
 
@@ -53,7 +54,7 @@ object ApiConfig {
 
         fun doctorReviews(id: String) = "public/doctors/$id/reviews"
 
-        fun notificationRead(id: Int) = "notifications/$id/read"
+        fun notificationRead(id: Long) = "notifications/$id/read"
 
         fun doctorLocations(id: String) = "public/doctors/$id/locations"
 
@@ -66,6 +67,10 @@ object ApiConfig {
         fun conversation(id: String) = "patients/me/messages/conversations/$id"
 
         fun conversationRead(id: String) = "patients/me/messages/conversations/$id/read"
+
+        fun payment(ref: String) = "patients/me/payments/$ref"
+
+        fun paymentReceipt(ref: String) = "patients/me/payments/$ref/receipt"
     }
 
     // 01 §4.2: sent without a token. A request matches when its path ends with one of these.

@@ -6,6 +6,7 @@ import shifa.composeapp.generated.resources.*
 import shifa.uz.data.model.AppNotification
 import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.PatientDocument
+import shifa.uz.data.model.Payment
 import shifa.uz.data.model.RemoteCareTask
 
 /** 13 §4.1, matched on the uppercased type. Figma's order, then Payments (not in Figma). */
@@ -50,6 +51,16 @@ sealed interface NotificationLink {
     ) : NotificationLink
 
     data object ToMessages : NotificationLink
+
+    /**
+     * PAYMENT_REFUND_ISSUED: Payment Details of [ref]. [payment] is the tray's card. [notification] is set for a
+     * tapped push: the inbox item loaded for it, whose tray shows first. Never the push's own data.
+     */
+    data class ToPayment(
+        val ref: String,
+        val payment: Payment? = null,
+        val notification: AppNotification? = null,
+    ) : NotificationLink
 }
 
 /**
@@ -156,4 +167,5 @@ fun NotificationLink.routedTo(): String =
         is NotificationLink.ToChat -> "chat"
         NotificationLink.ToMessages -> "messages_tab"
         NotificationLink.ToBookings -> "bookings_tab"
+        is NotificationLink.ToPayment -> "payment"
     }

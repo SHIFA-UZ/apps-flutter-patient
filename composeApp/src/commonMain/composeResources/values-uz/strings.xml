@@ -908,6 +908,21 @@
         <item>noyabr</item>
         <item>dekabr</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>Yanvar</item>
+        <item>Fevral</item>
+        <item>Mart</item>
+        <item>Aprel</item>
+        <item>May</item>
+        <item>Iyun</item>
+        <item>Iyul</item>
+        <item>Avgust</item>
+        <item>Sentabr</item>
+        <item>Oktabr</item>
+        <item>Noyabr</item>
+        <item>Dekabr</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>yan</item>
         <item>fev</item>
@@ -989,4 +1004,41 @@
     <string name="continuePayment">To'lovni davom ettirish</string>
     <string name="messageStillSending">Oldingi xabar hali yuborilmoqda. Birozdan so'ng qayta urinib ko'ring.</string>
     <string name="errorIdentifierConflict">Bu telefon raqami va email turli akkauntlarga tegishli. Ularni tekshiring yoki bittasini bo'sh qoldiring.</string>
+    <string name="billingHistory">To'lovlar tarixi</string>
+    <string name="paymentDetails">To'lov tafsilotlari</string>
+    <string name="billingFilterRefunds">Qaytarishlar</string>
+    <string name="billingEmptyTitle">Hozircha to'lovlar yo'q</string>
+    <string name="billingEmptyBody">Qabullaringiz uchun to'lovlar shu yerda ko'rinadi.</string>
+    <string name="billingEmptyRefunds">Qaytarishlar yo'q</string>
+    <string name="billingEmptyRefundsBody">To'lovlaringiz bo'yicha qaytarilgan pullar shu yerda ko'rinadi.</string>
+    <string name="billingEmptyPayments">Qaytarishsiz to'lovlar yo'q</string>
+    <string name="billingEmptyPaymentsBody">Qaytarishi bor to'lovlar «Qaytarishlar» bo'limida.</string>
+    <string name="billingUnavailable">To'lovlar tarixi hozircha mavjud emas. Keyinroq qayta urinib ko'ring.</string>
+    <string name="paymentStatusPaid">To'langan</string>
+    <string name="paymentStatusRefundPending">Qaytarish yo'lda</string>
+    <string name="paymentStatusRefunded">Qaytarilgan</string>
+    <string name="paymentStatusPartlyRefunded">Qisman qaytarilgan</string>
+    <string name="paymentStatusFailed">Amalga oshmadi</string>
+    <string name="paymentRowFailed">To'lov amalga oshmadi</string>
+    <string name="paymentAmountRefunded">%1$s qaytarildi</string>
+    <string name="paymentMethodCash">Klinikada naqd pul</string>
+    <string name="paymentMethodCardAtClinic">Klinikada karta orqali</string>
+    <string name="paymentMethodTransfer">Bank o'tkazmasi</string>
+    <string name="paymentMethodClinic">Klinikada to'langan</string>
+    <string name="paymentMethodOnline">Onlayn to'lov</string>
+    <string name="paymentId">To'lov ID</string>
+    <string name="paidOn">To'langan sana</string>
+    <string name="refundReason">Qaytarish sababi</string>
+    <string name="refundReasonVisitCancelled">Qabul bekor qilindi</string>
+    <string name="refundReasonServiceNotProvided">Xizmat ko'rsatilmadi</string>
+    <string name="refundReasonOvercharge">Ortiqcha to'lov tuzatildi</string>
+    <string name="refundBannerOnItsWay">Pul %1$s kartangizga qaytarilmoqda.</string>
+    <string name="refundBannerCard">%1$s kartangizga qaytarildi.</string>
+    <string name="refundBannerClinic">Klinika bu pulni sizga bevosita qaytardi.</string>
+    <string name="paymentNotFound">Bu to'lov topilmadi.</string>
+    <string name="receiptSaved">Chek saqlandi</string>
+    <string name="receiptOpen">Ochish</string>
+    <string name="downloadReceipt">Chekni yuklab olish</string>
+    <string name="receiptUnsupported">Bu chek PDF yoki rasm emas, shuning uchun uni saqlab bo'lmaydi.</string>
+    <string name="notificationActionViewPayment">To'lovni ko'rish</string>
 </resources>

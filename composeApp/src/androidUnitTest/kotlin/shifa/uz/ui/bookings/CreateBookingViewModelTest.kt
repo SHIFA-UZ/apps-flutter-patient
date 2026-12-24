@@ -142,6 +142,38 @@ class CreateBookingViewModelTest {
         }
 
     @Test
+    fun `closing the payment page of a refunded booking cancels nothing`() =
+        runTest {
+            wheneverBlocking { bookings.getPaymentMethods(any(), anyOrNull()) } doReturn
+                Result.success(listOf(PaymentMethod(provider = "CLICK", amountMinor = 10_000_000, currency = "UZS")))
+            val held =
+                Appointment(
+                    id = "9",
+                    startAt = first.startAt,
+                    status = Appointment.PENDING_PAYMENT,
+                    paymentStatus = "PENDING",
+                    payment = PaymentCheckout("880", "CLICK", "https://pay/880"),
+                )
+            wheneverBlocking { bookings.book(any()) } doReturn Result.success(held)
+            // Paid, then refunded in full before the page saw it.
+            wheneverBlocking { bookings.getAppointment("9") } doReturn
+                Result.success(held.copy(status = "CONFIRMED", paymentStatus = Appointment.REFUNDED, payment = null))
+            open()
+            classToTest.onServiceChange("7")
+            classToTest.book()
+            advanceUntilIdle()
+            classToTest.pay()
+            advanceUntilIdle()
+            assertThat(state.pending).isEqualTo(held)
+            classToTest.onPaymentClosed()
+            advanceUntilIdle()
+
+            verifyBlocking(bookings) { getAppointment("9") }
+            verifyBlocking(bookings, never()) { cancel(any()) }
+            assertThat(state.pending).isNull()
+        }
+
+    @Test
     fun `a reschedule that fails its checks is a reschedule failure`() =
         runTest {
             wheneverBlocking { bookings.getSlots("42", LocalDate(2026, 9, 30), null) } doReturn
@@ -512,7 +544,7 @@ class CreateBookingViewModelTest {
             open()
             classToTest.onServiceChange("9")
             assertThat(state.isPayInClinic).isTrue()
-            assertThat(state.price).isEqualTo("90000.00 UZS")
+            assertThat(state.price).isEqualTo("90\u00A0000 UZS")
             classToTest.booked.test {
                 classToTest.book()
                 assertThat(awaitItem()).isFalse()

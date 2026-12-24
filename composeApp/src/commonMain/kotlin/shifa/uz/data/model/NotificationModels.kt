@@ -33,7 +33,7 @@ data class UnreadCount(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AppNotification(
-    val id: Int,
+    val id: Long, // the backend's 64-bit id
     val title: String,
     val message: String,
     val type: String,
@@ -47,6 +47,7 @@ data class AppNotification(
     @JsonNames("doctor_name") private val doctorName: String? = null,
     @JsonNames("cancel_reason_code") private val cancelReasonCode: String? = null,
     @SerialName("cancelNote") @JsonNames("cancel_note") private val cancelNoteText: String? = null,
+    @JsonNames("payment_ref") private val paymentRef: String? = null,
     private val data: JsonObject? = null,
 ) {
     // kotlinx-datetime 0.5 has no Instant serializer on iOS. A bad date throws, so items() skips the item.
@@ -61,11 +62,23 @@ data class AppNotification(
     val form get() = patientFormId ?: data.string("patientFormId", "patient_form_id")
     val doctor get() = doctorName ?: data.string("doctorName", "doctor_name")
 
+    /** BE-R7: the refunded payment's `PAY-n`; any other value is absent (`Payment.REF`). */
+    val payment get() =
+        (
+            paymentRef ?: data.string(
+                "paymentRef",
+                "payment_ref",
+            )
+        )?.trim()?.removePrefix("#")?.takeIf(Payment.REF::matches)
+    val isRefund get() = kind == REFUND_ISSUED
+
     // A cancellation's reason and the doctor's note, when the backend sends them (the row, its `data`, or push data).
     val cancelReason get() = cancelReasonCode?.ifBlank { null } ?: data.string("cancelReasonCode", "cancel_reason_code")
     val cancelNote get() = cancelNoteText?.ifBlank { null } ?: data.string("cancelNote", "cancel_note")
 
     companion object {
+        const val REFUND_ISSUED = "PAYMENT_REFUND_ISSUED"
+
         /**
          * 13 §6.2: a push's data as an item, to route its tap. The id is `notificationId` or `id` (0 when it isn't a
          * number); `entityId` stands in for the type's own id, and `createdAt` defaults to now.
@@ -78,7 +91,7 @@ data class AppNotification(
                     ?.let { key -> data["entityId"]?.let { mapOf(key.value to it) } }
                     .orEmpty()
             return AppNotification(
-                id = (data["notificationId"] ?: data["id"])?.toIntOrNull() ?: 0,
+                id = (data["notificationId"] ?: data["id"])?.toLongOrNull() ?: 0,
                 title = data["title"].orEmpty(),
                 message = data["message"].orEmpty(),
                 type = type,

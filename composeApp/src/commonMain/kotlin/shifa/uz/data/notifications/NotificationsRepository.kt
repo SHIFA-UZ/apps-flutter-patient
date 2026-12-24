@@ -63,7 +63,7 @@ class NotificationsRepository(
         }.map { it.count }
 
     /** N3, no body. The response is ignored. */
-    suspend fun markRead(id: Int): Result<Unit> =
+    suspend fun markRead(id: Long): Result<Unit> =
         apiCall<String>(FAILED_TO_MARK_READ) { client.put(ApiConfig.Endpoints.notificationRead(id)) }.map {}
 
     /** N4, no body. */

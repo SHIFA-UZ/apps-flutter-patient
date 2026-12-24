@@ -27,8 +27,11 @@ class ShifaMessagingService : FirebaseMessagingService() {
         if (!TokenStorage().isLoggedIn()) return
         val data = message.data
         Push.arrived.tryEmit(data["type"])
-        // Tray id = server id (13 §11.8).
-        val id = (data["notificationId"] ?: data["id"])?.toIntOrNull() ?: System.currentTimeMillis().toInt()
+        // Tray id = server id (13 §11.8), folded into the Int Android takes (the same number for an id below 2^31).
+        // ponytail: ids 2^32 apart share a tray entry (the later replaces the earlier); a per-id map if that matters.
+        val id =
+            (data["notificationId"] ?: data["id"])?.toLongOrNull()?.hashCode()
+                ?: System.currentTimeMillis().toInt()
         showPush(id, message.notification?.title ?: data["title"], message.notification?.body ?: data["message"], data)
     }
 }

@@ -531,7 +531,7 @@ See sections 3.2, 3.3 and 3.4. All of them use the AppBar title `completePayment
   - `treatmentPlanServicesHeading`: a card of lines, each showing title, `treatmentPlanQuantityShort(qty)`, `treatmentPlanDiscountLine(money)` if the discount is > 0, the line total, and a status chip.
   - `treatmentPlanInstallmentsHeading`: per plan, a card with `treatmentPlanInstallmentPlanLabel`, a status chip, the total, and item rows (`treatmentPlanItemDue(dueDate)`, `#sequenceNumber`, amount, status, pay button).
   - `treatmentPlanNotesLabel` + notes.
-- Money: `(minor / 100).toStringAsFixed(2) + " " + currency` (`:62`), e.g. `150000.00 UZS`. There is no thousands separator.
+- Money: `(minor / 100).toStringAsFixed(2) + " " + currency` (`:62`), e.g. `150000.00 UZS`. There is no thousands separator. (Flutter. The KMP app prints the server's format, `moneyText`: "150 000 UZS", decimals only when not zero; FIN-P2, 2026-12-24.)
 - **All status strings are shown raw** (not localized).
 
 ### 4.6 Other screens

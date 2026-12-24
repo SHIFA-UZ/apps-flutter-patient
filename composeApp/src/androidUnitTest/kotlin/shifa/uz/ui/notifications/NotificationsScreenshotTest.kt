@@ -45,4 +45,9 @@ class NotificationsScreenshotTest {
     fun taskTray() {
         captureRoboImage("screenshots/NotificationTray_task.png") { NotificationTaskTrayPreview() }
     }
+
+    @Test
+    fun refundTray() {
+        captureRoboImage("screenshots/NotificationTray_refund.png") { NotificationRefundTrayPreview() }
+    }
 }

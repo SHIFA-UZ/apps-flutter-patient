@@ -349,7 +349,7 @@ Loaded content, in order:
   - If `serviceItems` is non-empty → a 2-column `GridView` (spacing 12/12, aspect 1.25). Each card: `medical_services` icon (#17C3B2, 22), title (2 lines, w600), spacer, price label (#17C3B2 w700):
     - `isFreeConsultation` → `translate('consultationServiceFreeBadge')`
     - no prices → `translate('priceNotSet')`. **This key does not exist in any language**, so the literal text `priceNotSet` is displayed.
-    - otherwise the first price → `"${(amountMinor/100).toStringAsFixed(2)} ${currency}"`, always 2 decimals (e.g. `"150000.00 UZS"`).
+    - otherwise the first price → `"${(amountMinor/100).toStringAsFixed(2)} ${currency}"`, always 2 decimals (e.g. `"150000.00 UZS"`). (Flutter. The KMP app: "150 000 UZS", `moneyText`, FIN-P2.)
   - Tapping a service → modal bottom sheet: title 18 w700, description (if non-blank), then **every** price, one per line, in the same 2-decimal format.
   - Else, if the legacy `services: List<String>` is non-empty → one card per string (icon + text 14 w500).
   - Else → `translate('noServicesAvailable')`.

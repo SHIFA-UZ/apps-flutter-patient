@@ -454,6 +454,7 @@ Title and message keys come from `NotificationLocalization.getTitleForType` / `g
 | `TASK_COMPLETED` | `taskCompletedTitle` | `taskCompletedMessage` | `/tasks` | `/tasks` |
 | `NEW_DOCUMENT`, `DOCUMENT` | `newDocumentTitle` | `newDocumentMessage` | `/documents/{id}` | `/documents/{documentId}` |
 | anything else (`GENERAL`, …) | backend `title` (or `defaultNotificationTitle` if empty). If the backend title contains "signature", the signature keys are used instead | backend `message` | `data.route` (a `/` is prepended if missing), else `/notifications` | `/bookings/{appointmentId}` if appointmentId and no documentId; `/documents/{documentId}` if documentId; else null |
+| `PAYMENT_REFUND_ISSUED` (KMP only, finance 2026-12; Flutter never had it) | backend `title` | backend `message` | KMP: the tray of the patient's own inbox item, found by the push's `notificationId` (else the inbox); see `docs/implemented/refund-notification.md` | KMP: tray with the payment card and "View payment" → Payment Details (`paymentRef`, `PAY-<1 to 18 digits>`) |
 | local `video_join_ready` | (set by caller) | (set by caller) | `data.route` = `/bookings/{id}/video` | n/a |
 | local `visit_summary_checklist_reminder` | (set by caller) | checklist item | `data.route` = `/bookings/{id}/visit-summary` | n/a |
 

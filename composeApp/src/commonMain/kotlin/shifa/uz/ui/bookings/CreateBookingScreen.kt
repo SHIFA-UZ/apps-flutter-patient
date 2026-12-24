@@ -64,8 +64,6 @@ import shifa.composeapp.generated.resources.ic_check_12
 import shifa.composeapp.generated.resources.ic_check_16
 import shifa.composeapp.generated.resources.ic_info_16
 import shifa.composeapp.generated.resources.ic_paperclip_16
-import shifa.composeapp.generated.resources.img_click_logo
-import shifa.composeapp.generated.resources.img_stripe_logo
 import shifa.composeapp.generated.resources.months
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.noAvailableTimeSlots
@@ -110,6 +108,7 @@ import shifa.uz.ui.widgets.ShifaSubHeader
 import shifa.uz.ui.widgets.ShifaSwitch
 import shifa.uz.ui.widgets.ShifaTray
 import shifa.uz.ui.widgets.TrackScreen
+import shifa.uz.ui.widgets.providerLogo
 import shifa.uz.utils.formatShortDate
 import shifa.uz.utils.formatTime
 import shifa.uz.utils.formatVisit
@@ -379,7 +378,7 @@ private fun NoServicesBanner() =
     )
 
 /**
- * The visit's services, "Title (300000.00 UZS)" or "Title — Free" (Figma "Check up (price)"), or the warning when
+ * The visit's services, "Title (300 000 UZS)" or "Title — Free" (Figma "Check up (price)"), or the warning when
  * video has none. A pay-later one says it's paid at the clinic (Figma 1823:16350).
  */
 @Composable
@@ -469,12 +468,7 @@ internal fun ConfirmPaymentTray(
             it.name,
             it.price,
             Modifier.fillMaxWidth(),
-            logo =
-                when (it.provider) {
-                    "CLICK" -> Res.drawable.img_click_logo
-                    "STRIPE" -> Res.drawable.img_stripe_logo
-                    else -> null
-                },
+            logo = providerLogo(it.provider),
             selected = methods.size > 1 && it.provider == state.provider,
             onClick = { onProvider(it.provider) }.takeIf { methods.size > 1 },
         )

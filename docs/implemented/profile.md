@@ -2,8 +2,9 @@
 
 ## Profile (`ui/profile/ProfileScreen.kt`, PROF-01/02/07)
 
-- Figma: `1703:16707`. Opened from the header avatar (the Account page). It shows the profile card (avatar with a camera badge, name, phone, email), Edit Profile, Settings (Language, Change Password, Privacy) and Account (Log Out, Delete my Account). Pull to refresh reloads P1. A 401 on P1 logs out.
+- Figma: `1703:16707`. Opened from the header avatar (the Account page). It shows the profile card (avatar with a camera badge, name, phone, email), Edit Profile, Settings (Language, Change Password, Billing History, Privacy) and Account (Log Out, Delete my Account). Pull to refresh reloads P1. A 401 on P1 logs out.
 - No version footer: Figma has none.
+- Billing History (finance, `profile_row_tapped(billing_history)`) opens as a page inside Profile, like Edit and Change Password; Back returns to Profile. A payment row opens Payment Details over it (an overlay in `MainScreen`, so a notification can open it too). See [billing-history.md](billing-history.md), [payment-details.md](payment-details.md).
 - No App Lock row: app lock (LOCK-01..03) is dropped (the user's call, 2026-10-19), though Figma has the row. Privacy opens `https://shifa.uz/#privacy` in an in-app browser (`rememberInAppBrowser`: a Custom Tab on Android, `SFSafariViewController` on iOS); it did nothing in Flutter.
 - The dialogs have no Figma frame and use the pop-up widget. Language is a radio list, Log out and Delete my account are confirms.
 - Language (CORE-04): the choice is saved locally (`app_language`, `LanguageStorage`), then P2 `{language}` tells the backend (errors ignored). The saved choice wins, then the system language, then English. The server's language never overrides the local one, which differs from Flutter (14 §3.1). `ProvideAppLocale` switches the resources at runtime: `Locale.setDefault` + configuration on Android, `AppleLanguages` on iOS. The iOS switch hasn't been tried on a device.

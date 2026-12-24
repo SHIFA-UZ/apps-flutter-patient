@@ -42,8 +42,10 @@ import shifa.uz.data.model.AppNotification
 import shifa.uz.data.model.Appointment
 import shifa.uz.data.model.Page
 import shifa.uz.data.model.PatientDocument
+import shifa.uz.data.model.Payment
 import shifa.uz.data.model.RemoteCareTask
 import shifa.uz.data.notifications.NotificationsRepository
+import shifa.uz.data.payments.PaymentsRepository
 import shifa.uz.data.tasks.TasksRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,6 +55,7 @@ class NotificationsViewModelTest {
     private val bookings = mock<BookingsRepository>()
     private val documents = mock<DocumentsRepository>()
     private val tasks = mock<TasksRepository>()
+    private val payments = mock<PaymentsRepository>()
 
     private val reminder =
         AppNotification(1, "", "", "appointment_reminder", "2026-09-28T08:00:00Z", appointmentId = "a1")
@@ -63,6 +66,17 @@ class NotificationsViewModelTest {
     private val appointment = Appointment(id = "a1")
     private val file = PatientDocument("d1", fileUrl = "https://f/1")
     private val care = RemoteCareTask(id = "t1", startDate = "2026-09-20")
+    private val paid = Payment("PAY-7", Payment.REFUNDED, amountMinor = 100, currency = "UZS")
+    private val refund =
+        AppNotification(
+            10,
+            "Refund issued",
+            "m",
+            "PAYMENT_REFUND_ISSUED",
+            "2026-09-28T08:00:00Z",
+            appointmentId = "a1",
+            paymentRef = "PAY-7",
+        )
     private val tracker = RecordingTracker()
     private val now = Instant.parse("2026-09-28T09:00:00Z")
     private lateinit var classToTest: NotificationsViewModel
@@ -76,6 +90,7 @@ class NotificationsViewModelTest {
         wheneverBlocking { bookings.getAppointments() } doReturn Result.success(listOf(appointment))
         wheneverBlocking { documents.getDocuments() } doReturn Result.success(listOf(file))
         wheneverBlocking { tasks.getMyTasks() } doReturn Result.success(listOf(care))
+        wheneverBlocking { payments.getPayment(any()) } doReturn Result.success(paid)
     }
 
     @After
@@ -123,7 +138,7 @@ class NotificationsViewModelTest {
     private val state get() = classToTest.state.value
 
     private fun TestScope.open() {
-        classToTest = NotificationsViewModel(notifications, bookings, documents, tasks, tracker) { now }
+        classToTest = NotificationsViewModel(notifications, bookings, documents, tasks, payments, tracker) { now }
         advanceUntilIdle()
     }
 
@@ -156,7 +171,7 @@ class NotificationsViewModelTest {
                 tap(reminder)
                 awaitItem()
             }
-            assertThat(state.notifications!!.first { it.id == 1 }.isRead).isTrue()
+            assertThat(state.notifications!!.first { it.id == 1L }.isRead).isTrue()
             assertThat(state.selected).isEqualTo(reminder)
 
             tap(read)
@@ -218,10 +233,98 @@ class NotificationsViewModelTest {
             val payment =
                 AppNotification(9, "", "", "CONSULTATION_PAYMENT_DUE_1H", "2026-09-28T08:00:00Z", appointmentId = "a1")
             assertThat(tap(payment)).isNull()
+            // A payment reminder with a payment reference is still not routed.
+            assertThat(tap(payment.copy(id = 10, type = "CONSULTATION_PAYMENT_DUE_24H", paymentRef = "PAY-7"))).isNull()
             verifyBlocking(bookings, never()) { getAppointments() }
+            verifyBlocking(payments, never()) { getPayment(any()) }
 
             classToTest.close()
             assertThat(state.selected).isNull()
+        }
+
+    @Test
+    fun `a refund notification links its payment and shows its card`() =
+        runTest {
+            open()
+
+            assertThat(tap(refund)).isEqualTo(NotificationLink.ToPayment("PAY-7", paid))
+            verifyBlocking(payments) { getPayment("PAY-7") }
+            verifyBlocking(bookings, never()) { getAppointments() }
+        }
+
+    @Test
+    fun `a refund's button shows at once, and reopening it drops the older lookup`() =
+        runTest {
+            val older = CompletableDeferred<Result<Payment>>()
+            val newer = paid.copy(refundedMinor = 100)
+            wheneverBlocking { payments.getPayment(any()) }
+                .doSuspendableAnswer { older.await() }
+                .thenReturn(Result.success(newer))
+            open()
+            classToTest.open(refund)
+            runCurrent()
+            assertThat(state.link).isEqualTo(NotificationLink.ToPayment("PAY-7")) // before the payment is there
+
+            classToTest.close()
+            assertThat(tap(refund)).isEqualTo(NotificationLink.ToPayment("PAY-7", newer))
+            older.complete(Result.success(paid))
+            advanceUntilIdle()
+
+            assertThat(state.link).isEqualTo(NotificationLink.ToPayment("PAY-7", newer))
+        }
+
+    @Test
+    fun `a payment that fails to load still links, without a card`() =
+        runTest {
+            wheneverBlocking { payments.getPayment(any()) } doReturn
+                Result.failure(ApiException.NetworkError(NETWORK_ERROR))
+            open()
+
+            assertThat(tap(refund)).isEqualTo(NotificationLink.ToPayment("PAY-7"))
+        }
+
+    @Test
+    fun `a 401 from the payment lookup signs out`() =
+        runTest {
+            wheneverBlocking { payments.getPayment(any()) } doReturn
+                Result.failure(ApiException.Unauthorized("Unauthorized"))
+            open()
+
+            classToTest.signedOut.test {
+                assertThat(tap(refund)).isEqualTo(NotificationLink.ToPayment("PAY-7"))
+                awaitItem()
+            }
+        }
+
+    @Test
+    fun `a payment reference must be PAY and digits`() {
+        fun ref(json: String) =
+            apiJson.decodeFromString<AppNotification>(
+                """{"id":1,"title":"t","message":"m","type":"PAYMENT_REFUND_ISSUED","createdAt":"2026-09-28T07:00:00Z",
+                    $json}""",
+            ).payment
+        assertThat(ref(""""paymentRef":"PAY-7"""")).isEqualTo("PAY-7")
+        assertThat(ref(""""payment_ref":"PAY-7"""")).isEqualTo("PAY-7")
+        assertThat(ref(""""data":{"paymentRef":"PAY-7"}""")).isEqualTo("PAY-7")
+        assertThat(ref(""""paymentRef":"#PAY-7"""")).isEqualTo("PAY-7")
+        assertThat(ref(""""paymentRef":" PAY-7 """")).isEqualTo("PAY-7")
+        listOf("", "7", "pay-7", "PAY-", "PAY-7/receipt", "../appointments/5", "PAY-" + "9".repeat(19)).forEach {
+            assertThat(ref(""""paymentRef":"$it"""")).isNull()
+        }
+        assertThat(AppNotification.fromPush(mapOf("type" to "PAYMENT_REFUND_ISSUED", "paymentRef" to "PAY-7")).payment)
+            .isEqualTo("PAY-7")
+    }
+
+    @Test
+    fun `only the refund type is routed to a payment`() =
+        runTest {
+            open()
+
+            val confirmed = refund.copy(id = 11, type = "APPOINTMENT_CONFIRMED")
+            assertThat(tap(confirmed)).isEqualTo(NotificationLink.ToAppointment(appointment))
+            val badRef = refund.copy(id = 12, paymentRef = "PAY-7/receipt")
+            assertThat(tap(badRef)).isEqualTo(NotificationLink.ToAppointment(appointment))
+            verifyBlocking(payments, never()) { getPayment(any()) }
         }
 
     @Test
@@ -339,7 +442,7 @@ class NotificationsViewModelTest {
             advanceUntilIdle()
 
             assertThat(state.isMarkingRead).isFalse()
-            assertThat(state.notifications!!.map { it.id }).containsExactly(4, 3, 1, 2).inOrder()
+            assertThat(state.notifications!!.map { it.id }).containsExactly(4L, 3L, 1L, 2L).inOrder()
             assertThat(state.notifications!!.all { it.isRead }).isTrue()
             verifyBlocking(notifications, times(1)) { getNotificationsPage(eq(1), any()) }
             verifyBlocking(notifications, times(1)) { getNotificationsPage(eq(0), any()) }
@@ -349,7 +452,7 @@ class NotificationsViewModelTest {
     @Test
     fun `Mark all read waits for the first list`() =
         runTest {
-            classToTest = NotificationsViewModel(notifications, bookings, documents, tasks)
+            classToTest = NotificationsViewModel(notifications, bookings, documents, tasks, payments)
             classToTest.markAllRead() // before the first page is in: ignored, the list still loads
             advanceUntilIdle()
 
@@ -377,7 +480,7 @@ class NotificationsViewModelTest {
         runTest {
             wheneverBlocking { notifications.getNotificationsPage(any(), any()) } doReturn
                 Result.failure(ApiException.Unauthorized("Unauthorized"))
-            classToTest = NotificationsViewModel(notifications, bookings, documents, tasks)
+            classToTest = NotificationsViewModel(notifications, bookings, documents, tasks, payments)
 
             classToTest.signedOut.test {
                 advanceUntilIdle()

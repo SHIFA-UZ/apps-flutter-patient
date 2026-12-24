@@ -58,6 +58,9 @@ data class Appointment(
 
     val isPayInClinic get() = paymentBadge == PAY_IN_CLINIC || paymentStatus == PAY_IN_CLINIC
 
+    /** Paid, then refunded in full by the clinic. Final for the checkout page; the visit itself stays as it is. */
+    val isRefunded get() = paymentStatus == REFUNDED
+
     val isAwaitingPayment get() = status == PENDING_PAYMENT
 
     /** The pay-now booking died: its hold ran out, or the provider declined (the slot is free again). */
@@ -95,6 +98,7 @@ data class Appointment(
     companion object {
         const val PAID = "PAID"
         const val PAY_IN_CLINIC = "PAY_IN_CLINIC"
+        const val REFUNDED = "REFUNDED"
         const val PENDING_PAYMENT = "PENDING_PAYMENT"
         const val EXPIRED = "EXPIRED"
         const val PAYMENT_FAILED = "PAYMENT_FAILED"
@@ -139,12 +143,20 @@ data class PaymentMethod(
     val provider: String = "",
     val amountMinor: Long = 0,
     val currency: String = "",
+    val providerName: String? = null, // the backend's brand name (D17); older backends leave it out
 ) {
     val price get() = moneyText(amountMinor, currency)
 
-    /** CLICK → Click, STRIPE → Stripe. */
-    val name get() = provider.lowercase().replaceFirstChar { it.uppercase() }
+    /** The backend's [providerName]; without one, made from the code: CLICK → Click, STRIPE → Stripe. */
+    val name get() = providerDisplayName(providerName, provider).orEmpty()
 }
+
+/** A provider's name: the backend's [name] (D17), else one made from the [code] (CLICK → Click), else null. */
+fun providerDisplayName(
+    name: String?,
+    code: String?,
+) = name?.takeIf { it.isNotBlank() }
+    ?: code?.takeIf { it.isNotBlank() }?.lowercase()?.replaceFirstChar { it.uppercase() }
 
 /** D2's [doctor], else the card's copy from the appointment (until D2 loads, or if it fails). */
 fun Appointment.shownDoctor(doctor: Doctor?) =

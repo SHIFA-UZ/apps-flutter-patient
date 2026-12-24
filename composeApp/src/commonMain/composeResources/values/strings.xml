@@ -908,6 +908,21 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>Jan</item>
         <item>Feb</item>
@@ -989,4 +1004,41 @@
     <string name="continuePayment">Continue payment</string>
     <string name="messageStillSending">The previous message is still being sent. Try again in a moment.</string>
     <string name="errorIdentifierConflict">This phone number and email belong to different accounts. Check them, or leave one of them empty.</string>
+    <string name="billingHistory">Billing History</string>
+    <string name="paymentDetails">Payment Details</string>
+    <string name="billingFilterRefunds">Refunds</string>
+    <string name="billingEmptyTitle">No payments yet</string>
+    <string name="billingEmptyBody">Payments for your appointments will appear here.</string>
+    <string name="billingEmptyRefunds">No refunds</string>
+    <string name="billingEmptyRefundsBody">Refunds for your payments will appear here.</string>
+    <string name="billingEmptyPayments">No payments without a refund</string>
+    <string name="billingEmptyPaymentsBody">Payments with a refund are under Refunds.</string>
+    <string name="billingUnavailable">Billing history is not available yet. Please try again later.</string>
+    <string name="paymentStatusPaid">Paid</string>
+    <string name="paymentStatusRefundPending">Refund on its way</string>
+    <string name="paymentStatusRefunded">Refunded</string>
+    <string name="paymentStatusPartlyRefunded">Partly refunded</string>
+    <string name="paymentStatusFailed">Failed</string>
+    <string name="paymentRowFailed">Payment failed</string>
+    <string name="paymentAmountRefunded">%1$s refunded</string>
+    <string name="paymentMethodCash">Cash at the clinic</string>
+    <string name="paymentMethodCardAtClinic">Card at the clinic</string>
+    <string name="paymentMethodTransfer">Bank transfer</string>
+    <string name="paymentMethodClinic">Paid at the clinic</string>
+    <string name="paymentMethodOnline">Online payment</string>
+    <string name="paymentId">Payment ID</string>
+    <string name="paidOn">Paid on</string>
+    <string name="refundReason">Reason for refund</string>
+    <string name="refundReasonVisitCancelled">Visit cancelled</string>
+    <string name="refundReasonServiceNotProvided">Service not provided</string>
+    <string name="refundReasonOvercharge">Overcharge corrected</string>
+    <string name="refundBannerOnItsWay">Refund on its way to your %1$s card.</string>
+    <string name="refundBannerCard">Refunded to your %1$s card.</string>
+    <string name="refundBannerClinic">The clinic returned this refund to you directly.</string>
+    <string name="paymentNotFound">This payment could not be found.</string>
+    <string name="receiptSaved">Receipt saved</string>
+    <string name="receiptOpen">Open</string>
+    <string name="downloadReceipt">Download receipt</string>
+    <string name="receiptUnsupported">This receipt is not a PDF or an image, so it cannot be saved.</string>
+    <string name="notificationActionViewPayment">View payment</string>
 </resources>

@@ -32,6 +32,8 @@ enum class AnalyticsScreen(val id: String) {
     EditProfile("edit_profile"),
     ChangePassword("change_password"),
     DeleteAccount("delete_account"),
+    BillingHistory("billing_history"),
+    PaymentDetails("payment_details"),
 }
 
 /** An enum constant as an analytics value: `NewPassword` → `new_password`, `MyDoctors` → `my_doctors`. */

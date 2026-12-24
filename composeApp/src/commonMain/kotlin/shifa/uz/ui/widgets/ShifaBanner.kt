@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -60,7 +61,7 @@ enum class ShifaBannerType(
 /**
  * Inline feedback (errors, lockout, notices). No Figma component: styled like the feedback
  * notification. The Flutter app uses SnackBars; here errors stay until the next edit, and [Banners]
- * lets a success notice go after a few seconds.
+ * lets a success notice go after a few seconds. [actions] sit at the end (a saved receipt's Open and close).
  */
 @Composable
 fun ShifaBanner(
@@ -68,6 +69,7 @@ fun ShifaBanner(
     icon: DrawableResource,
     type: ShifaBannerType,
     modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier
@@ -80,7 +82,8 @@ fun ShifaBanner(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = type.tint)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = ShifaColors.Text.Primary)
+        Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = ShifaColors.Text.Primary)
+        actions()
     }
 }
 

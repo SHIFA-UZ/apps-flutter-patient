@@ -57,6 +57,7 @@ import shifa.composeapp.generated.resources.minuteAgo
 import shifa.composeapp.generated.resources.minutesAgo
 import shifa.composeapp.generated.resources.monthsShort
 import shifa.composeapp.generated.resources.noNotifications
+import shifa.composeapp.generated.resources.notificationActionViewPayment
 import shifa.composeapp.generated.resources.notificationEmptyBody
 import shifa.composeapp.generated.resources.notificationEmptyFilter
 import shifa.composeapp.generated.resources.notificationEmptyFilterHint
@@ -74,6 +75,7 @@ import shifa.uz.data.analytics.AnalyticsScreen
 import shifa.uz.data.analytics.analyticsName
 import shifa.uz.data.model.AppNotification
 import shifa.uz.data.model.RemoteCareTask
+import shifa.uz.ui.billing.PaymentCard
 import shifa.uz.ui.bookings.cancelText
 import shifa.uz.ui.documents.DocumentDisplayCard
 import shifa.uz.ui.home.TaskCard
@@ -83,13 +85,13 @@ import shifa.uz.ui.tasks.TaskCheckInTray
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaSize
 import shifa.uz.ui.theme.ShifaSpacing
-import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.theme.lineBox
 import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.LocalCardOnSurface
 import shifa.uz.ui.widgets.ShifaCardSkeleton
 import shifa.uz.ui.widgets.ShifaCarousel
 import shifa.uz.ui.widgets.ShifaChip
+import shifa.uz.ui.widgets.ShifaGroupHeader
 import shifa.uz.ui.widgets.ShifaListSkeleton
 import shifa.uz.ui.widgets.ShifaMessageNotification
 import shifa.uz.ui.widgets.ShifaNotification
@@ -106,8 +108,9 @@ import shifa.uz.utils.getCurrentInstant
 
 /**
  * 13 §4.1-4.2 (NOTIF-01), Figma 1703:15201 (inbox) and its trays 1703:15698 (appointment), 1703:16143 (document),
- * 1703:16483 (task). [onLink] follows the tray's button; the page closes first, like Flutter's `go`. An open task's
- * Submit Check in opens the due check-in's tray here (1891:22050); [onCheckInSubmitted] refreshes the lists.
+ * 1703:16483 (task); a refund's tray shows its payment card and "View payment". [onLink] follows the tray's
+ * button; the page closes first, like Flutter's `go`. An open task's Submit Check in opens the due check-in's tray
+ * here (1891:22050); [onCheckInSubmitted] refreshes the lists.
  * Unread titles are brand (Figma has no unread look). ponytail: the ⋮ has no Figma, so it isn't built.
  */
 @Composable
@@ -313,21 +316,17 @@ internal fun DayHeader(
     day: LocalDate,
     today: LocalDate,
 ) {
-    val style = ShifaTextStyles.profileName() // Figma: Bold 16/16
-    Text(
+    ShifaGroupHeader(
         when (day.daysUntil(today)) {
             0 -> stringResource(Res.string.today)
             1 -> stringResource(Res.string.yesterday)
             else -> "${stringArrayResource(Res.array.monthsShort)[day.monthNumber - 1]} ${day.dayOfMonth}"
         },
-        Modifier.fillMaxWidth().lineBox(style),
-        style = style,
-        color = ShifaColors.Text.Primary,
     )
 }
 
 @Composable
-private fun Empty(
+internal fun Empty(
     title: StringResource,
     body: StringResource,
 ) {
@@ -340,9 +339,10 @@ private fun Empty(
     )
 }
 
+/** The tray as a sheet: the inbox's, and (from MainScreen) a refund push's, whose item is loaded from the inbox. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NotificationTraySheet(
+internal fun NotificationTraySheet(
     notification: AppNotification,
     link: NotificationLink?,
     now: Instant,
@@ -359,13 +359,16 @@ private fun NotificationTraySheet(
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0) },
     ) {
-        NotificationTray(notification, link, now, patientName, onClose, onCheckIn, onLink)
+        // Taller than the screen (a large font, a long message): it scrolls instead of being cut.
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            NotificationTray(notification, link, now, patientName, onClose, onCheckIn, onLink)
+        }
     }
 }
 
 /**
  * Figma notification-appointment / -document / -task: the message, the linked card and its button. An open task's
- * tray leads with Submit Check in.
+ * tray leads with Submit Check in. A refund's card is its payment, left out when that failed to load.
  */
 @Composable
 internal fun NotificationTray(
@@ -390,10 +393,18 @@ internal fun NotificationTray(
                     is NotificationLink.ToDocument ->
                         DocumentDisplayCard(it.document, it.document.isUploadedBy(patientName), open)
                     is NotificationLink.ToTask -> TaskCard(it.task, now, open)
+                    is NotificationLink.ToPayment -> it.payment?.let { p -> PaymentCard(p, onClick = { open() }) }
                     else -> {}
                 }
             }
-            val label = stringResource(actionLabel(notification.kind))
+            val label =
+                stringResource(
+                    if (it is NotificationLink.ToPayment) {
+                        Res.string.notificationActionViewPayment
+                    } else {
+                        actionLabel(notification.kind)
+                    },
+                )
             if (it is NotificationLink.ToTask && it.task.isOpen) {
                 ShifaPrimaryButton(
                     stringResource(Res.string.submitCheckIn),

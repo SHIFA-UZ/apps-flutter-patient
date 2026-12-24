@@ -29,13 +29,19 @@ data class PaymentUiState(
             (parseInstant(appointment.holdExpiresAt) ?: parseInstant(appointment.payment?.expiresAt))
                 ?.let { (it - now).coerceAtLeast(Duration.ZERO) }
 
-    /** The booking ended without a visit (§2.4, §7); null while it's pending or once it's paid. */
+    /** The booking ended without a visit (§2.4, §7); null while it's pending, once it's paid, and once refunded. */
     val failure
         get() =
             when {
-                !appointment.isPaymentDead -> null
+                !appointment.isPaymentDead || appointment.isRefunded -> null
                 appointment.isPaid || appointment.refundRequired -> Res.string.paymentRefundSlotTaken
                 appointment.status == Appointment.EXPIRED -> Res.string.paymentExpiredSlotReleased
                 else -> Res.string.paymentFailedSlotReleased
             }
 }
+
+/**
+ * The checkout page closes by itself: paid, or refunded in full (final whatever its status says: a late payment on an
+ * expired or failed hold can be refunded too; nothing is cancelled). A dead booking waits for Book again.
+ */
+internal val Appointment.closesCheckout get() = isRefunded || (isPaid && !isPaymentDead)

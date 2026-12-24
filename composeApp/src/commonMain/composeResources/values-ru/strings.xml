@@ -910,6 +910,21 @@
         <item>ноября</item>
         <item>декабря</item>
     </string-array>
+    <!-- A month on its own, as a heading ("December 2026"); months is the date form ("23 December"). -->
+    <string-array name="monthsStandalone">
+        <item>Январь</item>
+        <item>Февраль</item>
+        <item>Март</item>
+        <item>Апрель</item>
+        <item>Май</item>
+        <item>Июнь</item>
+        <item>Июль</item>
+        <item>Август</item>
+        <item>Сентябрь</item>
+        <item>Октябрь</item>
+        <item>Ноябрь</item>
+        <item>Декабрь</item>
+    </string-array>
     <string-array name="monthsShort">
         <item>янв</item>
         <item>фев</item>
@@ -991,4 +1006,41 @@
     <string name="continuePayment">Продолжить оплату</string>
     <string name="messageStillSending">Предыдущее сообщение ещё отправляется. Повторите через мгновение.</string>
     <string name="errorIdentifierConflict">Этот номер телефона и email принадлежат разным аккаунтам. Проверьте их или оставьте одно поле пустым.</string>
+    <string name="billingHistory">История платежей</string>
+    <string name="paymentDetails">Детали платежа</string>
+    <string name="billingFilterRefunds">Возвраты</string>
+    <string name="billingEmptyTitle">Платежей пока нет</string>
+    <string name="billingEmptyBody">Здесь появятся платежи за ваши приёмы.</string>
+    <string name="billingEmptyRefunds">Возвратов нет</string>
+    <string name="billingEmptyRefundsBody">Здесь появятся возвраты по вашим платежам.</string>
+    <string name="billingEmptyPayments">Нет платежей без возврата</string>
+    <string name="billingEmptyPaymentsBody">Платежи с возвратом — в разделе «Возвраты».</string>
+    <string name="billingUnavailable">История платежей пока недоступна. Попробуйте позже.</string>
+    <string name="paymentStatusPaid">Оплачено</string>
+    <string name="paymentStatusRefundPending">Возврат в пути</string>
+    <string name="paymentStatusRefunded">Возвращено</string>
+    <string name="paymentStatusPartlyRefunded">Частично возвращено</string>
+    <string name="paymentStatusFailed">Не прошёл</string>
+    <string name="paymentRowFailed">Платёж не прошёл</string>
+    <string name="paymentAmountRefunded">Возвращено %1$s</string>
+    <string name="paymentMethodCash">Наличными в клинике</string>
+    <string name="paymentMethodCardAtClinic">Картой в клинике</string>
+    <string name="paymentMethodTransfer">Банковский перевод</string>
+    <string name="paymentMethodClinic">Оплачено в клинике</string>
+    <string name="paymentMethodOnline">Онлайн-оплата</string>
+    <string name="paymentId">ID платежа</string>
+    <string name="paidOn">Дата оплаты</string>
+    <string name="refundReason">Причина возврата</string>
+    <string name="refundReasonVisitCancelled">Приём отменён</string>
+    <string name="refundReasonServiceNotProvided">Услуга не оказана</string>
+    <string name="refundReasonOvercharge">Переплата исправлена</string>
+    <string name="refundBannerOnItsWay">Возврат на вашу карту %1$s уже в пути.</string>
+    <string name="refundBannerCard">Возвращено на вашу карту %1$s.</string>
+    <string name="refundBannerClinic">Клиника вернула эти деньги вам напрямую.</string>
+    <string name="paymentNotFound">Этот платёж не найден.</string>
+    <string name="receiptSaved">Чек сохранён</string>
+    <string name="receiptOpen">Открыть</string>
+    <string name="downloadReceipt">Скачать чек</string>
+    <string name="receiptUnsupported">Этот чек не PDF и не изображение, поэтому его нельзя сохранить.</string>
+    <string name="notificationActionViewPayment">Открыть платёж</string>
 </resources>

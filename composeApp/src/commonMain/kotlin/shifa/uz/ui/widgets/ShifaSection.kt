@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.ic_arrow_right_16
@@ -22,6 +25,8 @@ import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
 import shifa.uz.ui.theme.ShifaRadius
 import shifa.uz.ui.theme.ShifaSpacing
+import shifa.uz.ui.theme.ShifaTextStyles
+import shifa.uz.ui.theme.lineBox
 
 // Figma names the background the section sits on: card-on-color = white on a coloured page, etc.
 enum class ShifaSectionType(internal val bg: Color, internal val border: Color? = null) {
@@ -87,4 +92,25 @@ fun ShifaSection(
         }
         content()
     }
+}
+
+/** A list group's title: a day in the inbox, a month in Billing History. Figma: Bold 16/16. */
+@Composable
+fun ShifaGroupHeader(text: String) {
+    val style = ShifaTextStyles.profileName()
+    Text(text, Modifier.fillMaxWidth().lineBox(style), style = style, color = ShifaColors.Text.Primary)
+}
+
+/** A bold label over its value (Live Appointment, Payment Details); one screen-reader stop. */
+@Composable
+fun ShifaDetailRow(
+    label: StringResource,
+    value: String,
+    style: TextStyle = MaterialTheme.typography.bodyLarge,
+) = Column(
+    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
+) {
+    Text(stringResource(label), style = ShifaTextStyles.profileName(), color = ShifaColors.Text.Primary)
+    Text(value, style = style, color = ShifaColors.Text.Primary)
 }

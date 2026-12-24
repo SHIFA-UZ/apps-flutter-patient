@@ -62,8 +62,10 @@ import shifa.composeapp.generated.resources.ic_verified_20
 import shifa.composeapp.generated.resources.ic_video_12
 import shifa.composeapp.generated.resources.ic_zap_16
 import shifa.composeapp.generated.resources.img_certificate
+import shifa.composeapp.generated.resources.img_click_logo
 import shifa.composeapp.generated.resources.img_documents
 import shifa.composeapp.generated.resources.img_shifa_ai_header
+import shifa.composeapp.generated.resources.img_stripe_logo
 import shifa.composeapp.generated.resources.verified
 import shifa.uz.ui.theme.ShifaColors
 import shifa.uz.ui.theme.ShifaDimens
@@ -109,6 +111,9 @@ enum class ShifaAppointmentStatus(
  * Figma past-appointment-card. Figma drops the [shadow] on a full-page list. [link]: a chevron instead of the status,
  * where the card leads to the visit (a document's From Appointment, 1921:23602). [statusLabel] names the status
  * badge for screen readers ("Cancelled"): [status] is only its colour.
+ * Not in Figma, for a payment row (Billing History): [amount] on its own line under the subtitle and [statusText]
+ * under the time. Both wrap and are never cut, so an amount is always readable in full; with either set, the name,
+ * subtitle and time wrap too (a payment row at a large font). [timeIcon]: the time line's icon.
  */
 @Composable
 fun ShifaPastAppointmentCard(
@@ -119,11 +124,26 @@ fun ShifaPastAppointmentCard(
     avatarUrl: String? = null,
     status: ShifaAppointmentStatus = ShifaAppointmentStatus.Successful,
     statusLabel: String? = null,
+    amount: String? = null,
+    statusText: String? = null,
     video: Boolean = false,
     shadow: Boolean = true,
     link: Boolean = false,
+    timeIcon: DrawableResource = Res.drawable.ic_clock_12,
     onClick: (() -> Unit)? = null,
-) = AppointmentCard(doctorName, subtitle, time, avatarUrl, video, modifier, onClick, shadow) {
+) = AppointmentCard(
+    doctorName,
+    subtitle,
+    time,
+    avatarUrl,
+    video,
+    modifier,
+    onClick,
+    shadow,
+    amount,
+    statusText,
+    timeIcon,
+) {
     Box(
         Modifier.size(ShifaSize.S28).background(if (link) ShifaColors.Bg.Canvas else status.bg, ShifaRadius.Full),
         contentAlignment = Alignment.Center,
@@ -271,7 +291,7 @@ fun ShifaCertificateCard(
 
 /**
  * Figma display-card, types service-collapsed / service-expanded (1670:13024, 1921:24533). [price] is preformatted,
- * e.g. "300000.00 UZS". With a [description], the chevron toggles it under the card ([expanded], [onToggle]); without
+ * e.g. "300 000 UZS". With a [description], the chevron toggles it under the card ([expanded], [onToggle]); without
  * one there's no chevron.
  */
 @Composable
@@ -326,16 +346,18 @@ fun ShifaDoctorServiceCard(
 /**
  * Figma display-card in the Confirm Payment tray (1876:18609): the provider and the amount, on a brand tile.
  * Not in Figma: the provider's [logo] on a neutral tile (the Figma dot stays for a provider without one), and the
- * brand border on the [selected] one, for a choice of several providers.
+ * brand border on the [selected] one, for a choice of several providers. [amountLines]: more than one lets a long
+ * amount wrap instead of being cut (Payment Details). A null [amount] leaves the line out (a failed attempt).
  */
 @Composable
 fun ShifaPaymentMethodCard(
     name: String,
-    amount: String,
+    amount: String?,
     modifier: Modifier = Modifier,
     logo: DrawableResource? = null,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
+    amountLines: Int = 1,
 ) = DisplayCard(
     name,
     modifier.then(
@@ -366,8 +388,16 @@ fun ShifaPaymentMethodCard(
     },
     trailing = {},
 ) {
-    CardBody(amount, ShifaColors.Text.Primary)
+    amount?.let { CardBody(it, ShifaColors.Text.Primary, maxLines = amountLines) }
 }
+
+/** The logo of a provider code the app knows (CLICK, STRIPE); null for any other (the dot or an icon then). */
+internal fun providerLogo(code: String?): DrawableResource? =
+    when (code) {
+        "CLICK" -> Res.drawable.img_click_logo
+        "STRIPE" -> Res.drawable.img_stripe_logo
+        else -> null
+    }
 
 /**
  * Figma display-card, types check-in (unchecked) and check-if-fill (checked: [form], the input + submit).
@@ -553,16 +583,27 @@ private fun AppointmentCard(
     modifier: Modifier,
     onClick: (() -> Unit)?,
     shadow: Boolean = true,
+    amount: String? = null,
+    statusText: String? = null,
+    timeIcon: DrawableResource = Res.drawable.ic_clock_12,
     trailing: @Composable () -> Unit,
 ) {
+    // A payment row's lines wrap instead of being cut; every other card keeps one line each.
+    val lines = if (amount != null || statusText != null) Int.MAX_VALUE else 1
     CardChrome(modifier, onClick, shadow = shadow) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             ShifaAvatar(avatarUrl, ShifaDimens.AppointmentAvatar)
             Spacer(Modifier.width(ShifaSpacing.Gap.Md))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs)) {
-                CardTitle(doctorName, style = ShifaTextStyles.profileName())
-                if (video) MetaRow(Res.drawable.ic_video_12, subtitle) else CardBody(subtitle)
-                MetaRow(Res.drawable.ic_clock_12, time)
+                CardTitle(doctorName, style = ShifaTextStyles.profileName(), maxLines = lines)
+                if (video) {
+                    MetaRow(Res.drawable.ic_video_12, subtitle, maxLines = lines)
+                } else {
+                    CardBody(subtitle, maxLines = lines)
+                }
+                amount?.let { CardBody(it, maxLines = Int.MAX_VALUE) }
+                MetaRow(timeIcon, time, maxLines = lines)
+                statusText?.let { CardBody(it, ShifaColors.Text.Secondary, maxLines = Int.MAX_VALUE) }
             }
             trailing()
         }
@@ -688,12 +729,13 @@ internal fun CardTitle(
     modifier: Modifier = Modifier,
     color: Color = ShifaColors.Text.Primary,
     style: TextStyle = MaterialTheme.typography.titleSmall,
+    maxLines: Int = 1,
 ) = Text(
     text,
     modifier.lineBox(style),
     style = style,
     color = color,
-    maxLines = 1,
+    maxLines = maxLines,
     overflow = TextOverflow.Ellipsis,
 )
 
@@ -719,6 +761,7 @@ internal fun MetaRow(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
     iconTint: Color = ShifaColors.Icon.Primary,
     color: Color = ShifaColors.Text.Primary,
+    maxLines: Int = 1,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs),
@@ -730,7 +773,7 @@ internal fun MetaRow(
             Modifier.lineBox(style),
             style = style,
             color = color,
-            maxLines = 1,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

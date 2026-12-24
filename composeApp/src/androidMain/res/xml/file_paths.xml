@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <cache-path name="camera" path="camera/" />
+    <!-- Receipts saved on Android 9 and below (FileSaver.saveFileLegacy), opened by a viewer app -->
+    <external-files-path name="downloads" path="Download/" />
 </paths>

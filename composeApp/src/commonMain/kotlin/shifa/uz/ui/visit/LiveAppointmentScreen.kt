@@ -31,10 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import shifa.composeapp.generated.resources.Res
@@ -73,6 +71,7 @@ import shifa.uz.ui.theme.ShifaSpacing
 import shifa.uz.ui.theme.ShifaTextStyles
 import shifa.uz.ui.widgets.Banners
 import shifa.uz.ui.widgets.ShifaActionButton
+import shifa.uz.ui.widgets.ShifaDetailRow
 import shifa.uz.ui.widgets.ShifaDocumentActionCard
 import shifa.uz.ui.widgets.ShifaPageElement
 import shifa.uz.ui.widgets.ShifaPageElementType
@@ -207,22 +206,15 @@ private fun Details(
     doctor: Doctor,
 ) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Sm)) {
     (appointment.doctorClinic ?: appointment.locationLabel ?: doctor.clinic)?.ifBlank { null }?.let {
-        DetailRow(Res.string.consultationInPerson, it)
+        ShifaDetailRow(Res.string.consultationInPerson, it)
     }
-    DetailRow(Res.string.videoConsultation, stringResource(if (appointment.isVideo) Res.string.yes else Res.string.no))
-    visitText(appointment)?.let { DetailRow(Res.string.dateAndTime, it, ShifaTextStyles.chatMessage()) }
-    placeText(appointment, doctor)?.let { DetailRow(Res.string.location, it, ShifaTextStyles.chatMessage()) }
-    appointment.reason?.trim()?.ifEmpty { null }?.let { DetailRow(Res.string.additionalNotes, it) }
-}
-
-@Composable
-private fun DetailRow(
-    label: StringResource,
-    value: String,
-    style: TextStyle = MaterialTheme.typography.bodyLarge,
-) = Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ShifaSpacing.Gap.Xs)) {
-    Text(stringResource(label), style = ShifaTextStyles.profileName(), color = ShifaColors.Text.Primary)
-    Text(value, style = style, color = ShifaColors.Text.Primary)
+    ShifaDetailRow(
+        Res.string.videoConsultation,
+        stringResource(if (appointment.isVideo) Res.string.yes else Res.string.no),
+    )
+    visitText(appointment)?.let { ShifaDetailRow(Res.string.dateAndTime, it, ShifaTextStyles.chatMessage()) }
+    placeText(appointment, doctor)?.let { ShifaDetailRow(Res.string.location, it, ShifaTextStyles.chatMessage()) }
+    appointment.reason?.trim()?.ifEmpty { null }?.let { ShifaDetailRow(Res.string.additionalNotes, it) }
 }
 
 @Composable

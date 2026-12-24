@@ -163,6 +163,8 @@ sequenceDiagram
    - `appLock`, icon `lock_outline_rounded` → `context.push('/account/app-lock')`
    - `changePassword`, icon `lock_reset_rounded` → `context.push('/account/change-password')`
    - `privacy`, icon `policy_rounded` → **`onTap: () {}` (no-op)**
+   - KMP only (finance 2026-12): `billingHistory`, card icon, between Change Password and Privacy → Billing History
+     (`docs/implemented/billing-history.md`); a row opens Payment Details.
 4. **Section `accountTitle`**: red icon, text and chevron.
    - `deleteAccount`, icon `delete_outline_rounded` → delete dialog (§3.1.3)
    - `logOut`, icon `logout_rounded` → logout dialog (§3.1.2)
