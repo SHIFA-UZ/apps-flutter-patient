@@ -21,6 +21,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -98,11 +99,22 @@ private enum class Page { Account, Notifications }
 
 private val STALE_AFTER = 1.minutes // shorter breaks (a picker, a permission dialog) reload nothing
 
-/** One opening of Payment Details. Not a data class: a new object each time, so the page loads the payment again. */
+/**
+ * One opening of Payment Details. Not a data class: a new object each time, so the page loads the payment again.
+ * [savedReceipt]: the file this opening saved, so a Download after a recreated activity opens it, not a second copy.
+ */
 private class PaymentTarget(
     val ref: String,
     val source: String,
+    var savedReceipt: String? = null,
 )
+
+// Kept over a recreated activity (a font-size change, process death), as the page under it is.
+private val PaymentTargetSaver =
+    Saver<PaymentTarget?, List<String>>(
+        save = { it?.let { target -> listOf(target.ref, target.source, target.savedReceipt.orEmpty()) } },
+        restore = { (ref, source, saved) -> PaymentTarget(ref, source, saved.ifEmpty { null }) },
+    )
 
 /** The signed-in shell (02): tabs under the floating nav bar, pages over it. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -139,7 +151,21 @@ fun MainScreen(
         var booking by remember { mutableStateOf<Doctor?>(null) }
         var rescheduling by remember { mutableStateOf<Appointment?>(null) }
         var chat by remember { mutableStateOf<ChatTarget?>(null) }
-        var payment by remember { mutableStateOf<PaymentTarget?>(null) }
+        var payment by rememberSaveable(stateSaver = PaymentTargetSaver) { mutableStateOf<PaymentTarget?>(null) }
+        // "From Appointment" in a payment opened from Billing History: Back from that visit opens them again.
+        var visitFromBilling by remember { mutableStateOf<Pair<Appointment, PaymentTarget>?>(null) }
+        var profileOnBilling by remember { mutableStateOf(false) }
+        LaunchedEffect(page) { if (page == null) profileOnBilling = false }
+        val closeVisit = {
+            val back = visitFromBilling?.takeIf { it.first === appointment }?.second
+            appointment = null
+            visitFromBilling = null
+            if (back != null) {
+                profileOnBilling = true
+                page = Page.Account
+                payment = back
+            }
+        }
         var refundTray by remember { mutableStateOf<NotificationLink.ToPayment?>(null) }
         // Every page that opens over the tabs (null when closed); a new one goes here.
         val openPages =
@@ -397,12 +423,12 @@ fun MainScreen(
                 }
             }
             appointment?.let {
-                BackHandler { appointment = null }
+                BackHandler { closeVisit() }
                 key(it) {
                     ScopedViewModels {
                         AppointmentDetailsScreen(
                             it,
-                            onBack = { appointment = null },
+                            onBack = closeVisit,
                             onDoctor = { doctor = it },
                             onReschedule = { rescheduling = it },
                             // Like a reschedule: on Bookings, where the "cancelled" notice shows (from Home it showed later).
@@ -521,6 +547,7 @@ fun MainScreen(
                                         onAccountDeleted = onAccountDeleted,
                                         onProfileChanged = home::onProfileChanged,
                                         onPayment = { payment = PaymentTarget(it, "billing_history") },
+                                        startOnBilling = profileOnBilling,
                                     )
                                 Page.Notifications ->
                                     NotificationsScreen(
@@ -548,9 +575,13 @@ fun MainScreen(
                         PaymentDetailsScreen(
                             it.ref,
                             it.source,
+                            savedReceipt = it.savedReceipt,
+                            onReceiptSaved = { saved -> it.savedReceipt = saved },
                             onBack = { payment = null },
-                            // The details sit under this page, so it closes to show them (as the document viewer does).
+                            // The details sit under this page, so it closes to show them (as the document viewer does);
+                            // from Billing History, Back from them opens it again; from a push or the inbox, the tab.
                             onAppointment = { visit ->
+                                if (it.source == "billing_history") visitFromBilling = visit to it
                                 payment = null
                                 page = null
                                 appointment = visit

@@ -53,7 +53,7 @@ class PushViewModelTest {
     private val paid = Payment("PAY-7", Payment.REFUNDED, amountMinor = 100, currency = "UZS")
     private val item =
         AppNotification(
-            7,
+            9_000_000_000_007, // past Int: the backend's ids are 64-bit
             "Refund issued",
             "Clinic refunded 1.00 UZS.",
             "PAYMENT_REFUND_ISSUED",
@@ -63,7 +63,7 @@ class PushViewModelTest {
     private val forged =
         mapOf(
             "type" to "PAYMENT_REFUND_ISSUED",
-            "notificationId" to "7",
+            "notificationId" to "9000000000007",
             "title" to "FORGED",
             "message" to "FORGED",
             "paymentRef" to "PAY-999",
@@ -130,7 +130,7 @@ class PushViewModelTest {
             classToTest.open.test {
                 opened.value = mapOf("id" to "5", "type" to "APPOINTMENT_REMINDER", "appointmentId" to "a1")
                 assertThat(awaitItem()).isEqualTo(NotificationLink.ToAppointment(appointment))
-                opened.value = mapOf("notificationId" to "6", "type" to "new-document", "entityId" to "d1")
+                opened.value = mapOf("notificationId" to "9000000000006", "type" to "new-document", "entityId" to "d1")
                 assertThat(awaitItem()).isEqualTo(NotificationLink.ToDocument(file))
                 opened.value = mapOf("type" to "TASK_ASSIGNED", "entityId" to "t1")
                 assertThat(awaitItem()).isEqualTo(NotificationLink.ToTask(care))
@@ -138,7 +138,7 @@ class PushViewModelTest {
             advanceUntilIdle()
 
             verifyBlocking(notifications) { markRead(5) }
-            verifyBlocking(notifications) { markRead(6) }
+            verifyBlocking(notifications) { markRead(9_000_000_000_006) }
             verifyBlocking(notifications, times(2)) { markRead(any()) }
             assertThat(opened.value).isNull()
         }
@@ -194,7 +194,7 @@ class PushViewModelTest {
     fun `a refund push without a notification id, or when the inbox fails to load, opens the inbox`() =
         runTest {
             classToTest.open.test {
-                opened.value = forged - "notificationId" + ("id" to "7") // `id` is not the pointer
+                opened.value = forged - "notificationId" + ("id" to "9000000000007") // `id` is not the pointer
                 assertThat(awaitItem()).isNull()
                 verifyBlocking(notifications, never()) { getNotificationsPage(any(), any()) }
 

@@ -294,7 +294,7 @@ class DemoBackendTest {
             val item =
                 Json.parseToJsonElement(client.get("notifications").bodyAsText()).jsonArray
                     .map { it.jsonObject }
-                    .single { it["id"].toString() == "9611" }
+                    .single { it["id"].toString() == "9000000009611" }
 
             assertThat(item["type"].toString()).isEqualTo("\"PAYMENT_REFUND_ISSUED\"")
             assertThat(item["appointmentId"]).isEqualTo(JsonPrimitive(9107))

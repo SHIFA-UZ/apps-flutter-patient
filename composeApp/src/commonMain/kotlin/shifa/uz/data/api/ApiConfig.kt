@@ -54,7 +54,7 @@ object ApiConfig {
 
         fun doctorReviews(id: String) = "public/doctors/$id/reviews"
 
-        fun notificationRead(id: Int) = "notifications/$id/read"
+        fun notificationRead(id: Long) = "notifications/$id/read"
 
         fun doctorLocations(id: String) = "public/doctors/$id/locations"
 

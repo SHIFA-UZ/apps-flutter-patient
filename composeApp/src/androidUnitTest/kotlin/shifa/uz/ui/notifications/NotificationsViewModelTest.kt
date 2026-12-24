@@ -171,7 +171,7 @@ class NotificationsViewModelTest {
                 tap(reminder)
                 awaitItem()
             }
-            assertThat(state.notifications!!.first { it.id == 1 }.isRead).isTrue()
+            assertThat(state.notifications!!.first { it.id == 1L }.isRead).isTrue()
             assertThat(state.selected).isEqualTo(reminder)
 
             tap(read)
@@ -442,7 +442,7 @@ class NotificationsViewModelTest {
             advanceUntilIdle()
 
             assertThat(state.isMarkingRead).isFalse()
-            assertThat(state.notifications!!.map { it.id }).containsExactly(4, 3, 1, 2).inOrder()
+            assertThat(state.notifications!!.map { it.id }).containsExactly(4L, 3L, 1L, 2L).inOrder()
             assertThat(state.notifications!!.all { it.isRead }).isTrue()
             verifyBlocking(notifications, times(1)) { getNotificationsPage(eq(1), any()) }
             verifyBlocking(notifications, times(1)) { getNotificationsPage(eq(0), any()) }

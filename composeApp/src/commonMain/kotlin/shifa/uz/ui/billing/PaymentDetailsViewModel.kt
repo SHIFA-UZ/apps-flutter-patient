@@ -38,8 +38,9 @@ class PaymentDetailsViewModel(
     private val payments: PaymentsRepository = PaymentsRepository(),
     private val bookings: BookingsRepository = BookingsRepository(),
     private val analytics: AnalyticsTracker = Analytics,
+    savedReceipt: String? = null, // kept by the shell over a recreated activity: Download still opens it
 ) : ViewModel() {
-    private val _state = MutableStateFlow(PaymentDetailsUiState())
+    private val _state = MutableStateFlow(PaymentDetailsUiState(savedReceipt = savedReceipt))
     val state: StateFlow<PaymentDetailsUiState> = _state.asStateFlow()
 
     private val _signedOut = Channel<Unit>(Channel.BUFFERED)
@@ -107,12 +108,16 @@ class PaymentDetailsViewModel(
 
     /**
      * Downloads the receipt and saves it as "receipt-PAY-n.<ext>". Only the bytes' signature decides: PDF, JPEG or
-     * PNG; the declared type and file name are never read.
+     * PNG; the declared type and file name are never read. Once saved, it opens that file instead ([openReceipt]).
      */
-    fun receipt(save: (fileName: String, bytes: ByteArray) -> Result<String>) {
+    fun receipt(
+        save: (fileName: String, bytes: ByteArray) -> Result<String>,
+        open: (saved: String) -> Result<Unit>,
+    ) {
         val s = _state.value
         val payment = s.payment ?: return
         if (!payment.hasReceipt || s.isGettingReceipt) return
+        if (s.savedReceipt != null) return openReceipt(open)
         update { copy(isGettingReceipt = true, error = null, notice = null) }
         viewModelScope.launch {
             val bytes =
@@ -124,12 +129,20 @@ class PaymentDetailsViewModel(
                 documentExtension(bytes, null, null)?.takeIf { it != "webp" }
                     ?: return@launch receiptFailed(Res.string.receiptUnsupported, "unsupported")
             // ponytail: writes on the caller's thread, as the document viewer; the bytes are already in memory.
-            if (save(safeFileName("receipt-${payment.ref}") + ".$extension", bytes).isFailure) {
-                return@launch receiptFailed(Res.string.errorSomethingWentWrong, "save")
-            }
+            val saved =
+                save(safeFileName("receipt-${payment.ref}") + ".$extension", bytes).getOrElse {
+                    return@launch receiptFailed(Res.string.errorSomethingWentWrong, "save")
+                }
             analytics.track(AnalyticsEvent.PaymentReceiptSaved(if (extension == "pdf") "pdf" else "image"))
-            update { copy(isGettingReceipt = false, notice = Res.string.receiptSaved) }
+            update { copy(isGettingReceipt = false, notice = Res.string.receiptSaved, savedReceipt = saved) }
         }
+    }
+
+    /** The banner's Open, and a second Download. No app for the file: the save failure's text. */
+    fun openReceipt(open: (saved: String) -> Result<Unit>) {
+        val saved = _state.value.savedReceipt ?: return
+        val failed = open(saved).isFailure
+        update { copy(notice = null, error = Res.string.errorSomethingWentWrong.takeIf { failed }) }
     }
 
     private fun receiptFailed(

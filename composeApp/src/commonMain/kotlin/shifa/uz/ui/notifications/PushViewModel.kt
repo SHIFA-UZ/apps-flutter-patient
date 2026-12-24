@@ -64,9 +64,9 @@ class PushViewModel(
             opened.filterNotNull().collect { data ->
                 opened.value = null
                 val n = AppNotification.fromPush(data)
-                // ponytail: a string id isn't marked read; N3 takes an Int (13 §3.3).
+                // ponytail: a string id isn't marked read; N3 takes a number (13 §3.3).
                 if (n.id > 0) launch { notifications.markRead(n.id).onSuccess { _stale.send(Unit) } }
-                val link = if (n.isRefund) refund(data["notificationId"]?.toIntOrNull() ?: 0) else links.of(n)
+                val link = if (n.isRefund) refund(data["notificationId"]?.toLongOrNull() ?: 0) else links.of(n)
                 analytics.track(AnalyticsEvent.PushOpened(data["type"], link?.routedTo() ?: "inbox"))
                 _open.send(link)
             }
@@ -79,7 +79,7 @@ class PushViewModel(
      * tray shows, and the item's own reference is what is looked up. Null opens the inbox.
      * ponytail: the first inbox page only (the 20 newest); an older item opens the inbox, where it is listed.
      */
-    private suspend fun refund(id: Int): NotificationLink? { // the push's `notificationId` only
+    private suspend fun refund(id: Long): NotificationLink? { // the push's `notificationId` only
         if (id <= 0) return null
         val item =
             notifications.getNotificationsPage(0)

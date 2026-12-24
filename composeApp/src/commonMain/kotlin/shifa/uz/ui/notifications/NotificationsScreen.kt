@@ -359,7 +359,10 @@ internal fun NotificationTraySheet(
         dragHandle = null,
         contentWindowInsets = { WindowInsets(0) },
     ) {
-        NotificationTray(notification, link, now, patientName, onClose, onCheckIn, onLink)
+        // Taller than the screen (a large font, a long message): it scrolls instead of being cut.
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            NotificationTray(notification, link, now, patientName, onClose, onCheckIn, onLink)
+        }
     }
 }
 

@@ -47,7 +47,7 @@ class PaymentsRepositoryTest {
             assertThat(request.url.parameters["size"]).isEqualTo("20")
             assertThat(request.url.parameters["filter"]).isEqualTo("REFUNDS")
             assertThat(page.items.map { it.ref }).containsExactly("PAY-12")
-            assertThat(page.items.single().amount).isEqualTo("150000.00 UZS")
+            assertThat(page.items.single().amount).isEqualTo("150\u00A0000 UZS")
             assertThat(page.last).isFalse()
         }
 
@@ -181,7 +181,7 @@ class PaymentsRepositoryTest {
             val payment = classToTest.getPayment("PAY-12").getOrThrow()
 
             assertThat(payment.refunds).hasSize(1)
-            assertThat(payment.shownRefunds.single().amount).isEqualTo("30000.00 UZS")
+            assertThat(payment.shownRefunds.single().amount).isEqualTo("30\u00A0000 UZS")
         }
 
     @Test

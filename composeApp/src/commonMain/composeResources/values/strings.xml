@@ -1037,6 +1037,7 @@
     <string name="refundBannerClinic">The clinic returned this refund to you directly.</string>
     <string name="paymentNotFound">This payment could not be found.</string>
     <string name="receiptSaved">Receipt saved</string>
+    <string name="receiptOpen">Open</string>
     <string name="downloadReceipt">Download receipt</string>
     <string name="receiptUnsupported">This receipt is not a PDF or an image, so it cannot be saved.</string>
     <string name="notificationActionViewPayment">View payment</string>

@@ -121,6 +121,7 @@ fun ProfileScreen(
     onProfileChanged: (PatientProfile) -> Unit,
     onSignedOut: () -> Unit = onLogOut, // P1 answered 401 (events.md §3: `session_expired`, not `profile`)
     onPayment: (ref: String) -> Unit,
+    startOnBilling: Boolean = false, // back from a visit opened through a payment of Billing History
     viewModel: ProfileViewModel = viewModel { ProfileViewModel() },
 ) {
     val state by viewModel.state.collectAsState()
@@ -137,7 +138,7 @@ fun ProfileScreen(
     }
     val pickPhoto = rememberImagePickerLauncher(viewModel::uploadPhoto)
     val openUrl = rememberInAppBrowser()
-    var page by rememberSaveable { mutableStateOf<ProfilePage?>(null) }
+    var page by rememberSaveable { mutableStateOf(ProfilePage.Billing.takeIf { startOnBilling }) }
     ProfileContent(
         state,
         onBack = onBack,

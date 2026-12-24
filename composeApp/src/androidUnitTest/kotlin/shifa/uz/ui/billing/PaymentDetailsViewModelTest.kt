@@ -94,12 +94,17 @@ class PaymentDetailsViewModelTest {
         advanceUntilIdle()
     }
 
+    private val opened = mutableListOf<String>()
+    private var openResult = Result.success(Unit)
+
+    private fun openFile(saved: String) = openResult.also { opened += saved }
+
     private fun TestScope.receiptOf(
         bytes: ByteArray,
         save: (String, ByteArray) -> Result<String>,
     ) {
         wheneverBlocking { payments.getReceipt("PAY-7") } doReturn Result.success(bytes)
-        classToTest.receipt(save)
+        classToTest.receipt(save, ::openFile)
         advanceUntilIdle()
     }
 
@@ -199,7 +204,7 @@ class PaymentDetailsViewModelTest {
             advanceUntilIdle()
             wheneverBlocking { payments.getReceipt("PAY-7") } doReturn unauthorized
             classToTest.signedOut.test {
-                classToTest.receipt { name, _ -> Result.success(name) }
+                classToTest.receipt({ name, _ -> Result.success(name) }, ::openFile)
                 advanceUntilIdle()
                 awaitItem()
             }
@@ -227,23 +232,23 @@ class PaymentDetailsViewModelTest {
                 ),
             )
             assertThat(viewed.properties).containsKey("amount_bucket")
-            assertThat(viewed.properties.values).containsNoneOf("PAY-7", "#PAY-7", 15_000_000L, "150000.00 UZS")
+            assertThat(viewed.properties.values).containsNoneOf("PAY-7", "#PAY-7", 15_000_000L, "150\u00A0000 UZS")
         }
 
     @Test
     fun `a PDF, a JPEG and a PNG receipt are saved under the payment's name, with the notice`() =
         runTest {
-            loaded()
             val names = mutableListOf<String>()
 
             listOf(pdf, jpeg, png).forEach { bytes ->
+                loaded() // a new opening: one save each
                 receiptOf(bytes) { name, saved ->
                     assertThat(saved).isEqualTo(bytes)
                     Result.success(name).also { names += name }
                 }
                 assertThat(state.notice).isEqualTo(Res.string.receiptSaved)
                 assertThat(state.error).isNull()
-                classToTest.clearNotice()
+                assertThat(state.savedReceipt).isEqualTo(names.last())
             }
 
             assertThat(names).containsExactly("receipt-PAY-7.pdf", "receipt-PAY-7.jpg", "receipt-PAY-7.png").inOrder()
@@ -278,7 +283,7 @@ class PaymentDetailsViewModelTest {
         runTest {
             listOf(PaymentReceipt("PROVIDER_LINK"), null).forEach {
                 loaded(paid.copy(receipt = it))
-                classToTest.receipt { name, _ -> Result.success(name) }
+                classToTest.receipt({ name, _ -> Result.success(name) }, ::openFile)
                 advanceUntilIdle()
             }
 
@@ -291,7 +296,7 @@ class PaymentDetailsViewModelTest {
             loaded()
             wheneverBlocking { payments.getReceipt("PAY-7") } doReturn
                 Result.failure(ApiException.NetworkError(NETWORK_ERROR))
-            classToTest.receipt { name, _ -> Result.success(name) }
+            classToTest.receipt({ name, _ -> Result.success(name) }, ::openFile)
             advanceUntilIdle()
             assertThat(state.error).isEqualTo(Res.string.errorNetworkConnection) // offline says offline
             assertThat(state.isGettingReceipt).isFalse()
@@ -310,9 +315,9 @@ class PaymentDetailsViewModelTest {
             loaded()
             wheneverBlocking { payments.getReceipt("PAY-7") } doReturn Result.success(pdf)
 
-            classToTest.receipt { name, _ -> Result.success(name) }
+            classToTest.receipt({ name, _ -> Result.success(name) }, ::openFile)
             assertThat(state.isGettingReceipt).isTrue()
-            classToTest.receipt { name, _ -> Result.success(name) }
+            classToTest.receipt({ name, _ -> Result.success(name) }, ::openFile)
             advanceUntilIdle()
 
             verifyBlocking(payments, times(1)) { getReceipt("PAY-7") }
@@ -356,9 +361,9 @@ class PaymentDetailsViewModelTest {
 
     @Test
     fun `a refund shows its amount and the server's date, and only the amount without one`() {
-        assertThat(refund().text()).isEqualTo("30000.00 UZS · 14.12.2026")
-        assertThat(refund(day = null).text()).isEqualTo("30000.00 UZS")
-        assertThat(refund(day = "2026-12-14T10:00:00Z").text()).isEqualTo("30000.00 UZS")
+        assertThat(refund().text()).isEqualTo("30\u00A0000 UZS · 14.12.2026")
+        assertThat(refund(day = null).text()).isEqualTo("30\u00A0000 UZS")
+        assertThat(refund(day = "2026-12-14T10:00:00Z").text()).isEqualTo("30\u00A0000 UZS")
     }
 
     @Test
@@ -380,6 +385,51 @@ class PaymentDetailsViewModelTest {
         assertThat(payment.shownRefunds).isEmpty()
         assertThat(payment.banner("Cash")?.text).isEqualTo(Res.string.paymentStatusRefunded)
     }
+
+    @Test
+    fun `a saved receipt opens from the banner and from a second Download, never saved twice`() =
+        runTest {
+            loaded()
+            var saves = 0
+            receiptOf(pdf) { _, _ -> Result.success("content://media/external/downloads/7").also { saves++ } }
+
+            classToTest.openReceipt(::openFile)
+            assertThat(state.notice).isNull() // used: the banner goes
+            classToTest.receipt({ _, _ -> Result.success("second").also { saves++ } }, ::openFile)
+            advanceUntilIdle()
+
+            assertThat(saves).isEqualTo(1)
+            verifyBlocking(payments, times(1)) { getReceipt("PAY-7") }
+            assertThat(opened).containsExactly(*Array(2) { "content://media/external/downloads/7" })
+            assertThat(state.error).isNull()
+        }
+
+    @Test
+    fun `a receipt saved before a recreated activity opens, it is not saved again`() =
+        runTest {
+            wheneverBlocking { payments.getPayment("PAY-7") } doReturn Result.success(paid)
+            classToTest =
+                PaymentDetailsViewModel("PAY-7", "billing_history", payments, bookings, tracker, savedReceipt = "kept")
+            advanceUntilIdle()
+
+            classToTest.receipt({ _, _ -> error("saved twice") }, ::openFile)
+
+            assertThat(opened).containsExactly("kept")
+            verifyBlocking(payments, never()) { getReceipt(any()) }
+        }
+
+    @Test
+    fun `no app for the saved receipt shows the failure text`() =
+        runTest {
+            loaded()
+            receiptOf(pdf) { name, _ -> Result.success(name) }
+            openResult = Result.failure(IllegalStateException("no activity"))
+
+            classToTest.openReceipt(::openFile)
+
+            assertThat(state.error).isEqualTo(Res.string.errorSomethingWentWrong)
+            assertThat(state.notice).isNull()
+        }
 
     @Test
     fun `a save that fails says so and never says saved`() =

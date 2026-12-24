@@ -1,6 +1,7 @@
 package shifa.uz.data.model
 
 import kotlinx.serialization.Serializable
+import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 
 /** D1/D2 (15 §5.3), the keys the app reads. Ids may come as numbers; the lenient JSON reads them into strings. */
@@ -123,15 +124,22 @@ data class DoctorPrice(
 }
 
 /**
- * Figma's "300000.00 UZS": always 2 decimals. Every `amountMinor` is in hundredths of the currency, UZS included
- * (tiyin): the doctor app stores a typed price × 100, Click is charged `amountMinor / 100` so'm and Stripe gets
- * `amountMinor` as its unit amount (15 §1.6). Until 2026-10-31 UZS was shown ×100 too large here, while the
- * provider charged the right amount.
+ * The server's own money text (`PaymentRefundNotifier.amountText`): the whole part in groups of three, joined by a
+ * no-break space so an amount never breaks inside, and two decimals only when they are not zero: "150 000 UZS",
+ * "10.50 USD", "0.49 UZS", "-1 000 UZS" (the owner chose this over Figma's "300000.00 UZS", 2026-12-24). Every
+ * `amountMinor` is in hundredths of the currency, UZS included (tiyin): the doctor app stores a typed price × 100,
+ * Click is charged `amountMinor / 100` so'm and Stripe gets `amountMinor` as its unit amount (15 §1.6). Until
+ * 2026-10-31 UZS was shown ×100 too large here, while the provider charged the right amount.
  */
 fun moneyText(
     amountMinor: Long,
     currency: String,
-): String = "${amountMinor / 100}.${(amountMinor % 100).toString().padStart(2, '0')} $currency".trim()
+): String {
+    val whole = (amountMinor / 100).absoluteValue.toString().reversed().chunked(3).joinToString("\u00A0").reversed()
+    val cents = (amountMinor % 100).absoluteValue
+    val sign = if (amountMinor < 0) "-" else ""
+    return "$sign$whole${if (cents == 0L) "" else "." + cents.toString().padStart(2, '0')} $currency".trim()
+}
 
 /** D3 item (15 §5.4), only the keys booking reads. */
 @Serializable

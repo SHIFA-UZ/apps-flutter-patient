@@ -1,7 +1,7 @@
 # Refund notification (`PAYMENT_REFUND_ISSUED`)
 
 Finance plan PAT-4, backend BE-R7. The inbox item and the push of a clinic refund open the refunded payment. Shared
-pieces (`ToPayment`, `PaymentCard`, the strings, the demo item 9611) are in billing.md.
+pieces (`ToPayment`, `PaymentCard`, the strings, the demo item 9000000009611) are in billing.md.
 
 ## Rules
 
@@ -32,7 +32,9 @@ item's `paymentRefundId` and `refund` object are not read.
 `PushViewModel.refund(id)`, with the push's `notificationId` only (not its `id`): the tap is still marked read (N3) as
 for every type, then the inbox item is loaded and
 linked by the same `NotificationLinks` rule; `open` emits `ToPayment(ref, payment, notification = the inbox item)`, or
-null for the inbox. MainScreen shows `NotificationTraySheet` (now internal) for it over the current tab. `PushOpened` tracks
+null for the inbox. MainScreen shows `NotificationTraySheet` (now internal) for it over the current tab; the sheet
+scrolls when its content is taller than the screen (a large font). The id is a `Long` (the backend's 64-bit ids;
+the demo's refund item is 9000000009611). `PushOpened` tracks
 `payment` or `inbox`. Only the first page (the 20 newest) is searched; an older item opens the inbox, where it is
 listed.
 

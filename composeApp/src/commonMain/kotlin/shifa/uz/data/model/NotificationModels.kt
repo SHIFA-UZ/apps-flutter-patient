@@ -33,7 +33,7 @@ data class UnreadCount(
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AppNotification(
-    val id: Int,
+    val id: Long, // the backend's 64-bit id
     val title: String,
     val message: String,
     val type: String,
@@ -91,7 +91,7 @@ data class AppNotification(
                     ?.let { key -> data["entityId"]?.let { mapOf(key.value to it) } }
                     .orEmpty()
             return AppNotification(
-                id = (data["notificationId"] ?: data["id"])?.toIntOrNull() ?: 0,
+                id = (data["notificationId"] ?: data["id"])?.toLongOrNull() ?: 0,
                 title = data["title"].orEmpty(),
                 message = data["message"].orEmpty(),
                 type = type,

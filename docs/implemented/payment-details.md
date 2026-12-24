@@ -15,12 +15,14 @@ One payment of the patient: `ui/billing/PaymentDetailsScreen.kt`, `PaymentDetail
 ## Page
 
 1. The doctor card (doctor, else clinic; not tappable).
-2. Section "Payment": the method card (`methodLabel()`, the amount wrapping on as many lines as it needs; logo by
-   provider code, the card icon for an app payment without a logo, the dot for a clinic payment) and one banner.
+2. Section "Payment": the method card (`methodLabel()`, the amount wrapping on as many lines as it needs, none for a
+   failed attempt, as the list row; logo by provider code, the card icon for an app payment without a logo, the dot
+   for a clinic payment) and one banner.
 3. Section "Payment Details", label/value pairs (each one screen-reader stop): Service (`serviceTitle`, when not
    blank), Payment ID (`#PAY-n`, not for a failed attempt), "Paid on" for paid, refund pending, refunded and partly
    refunded ("Date" for any other status), one pair per shown refund ("{amount} · dd.MM.yyyy", the refund's own amount and currency;
-   "Refund on its way" for the reserved `IN_TRANSIT`), the reason of the newest refund when it is one of the three codes.
+   "Refund on its way" for the reserved `IN_TRANSIT`), each followed by its own reason when it is one of the three
+   codes (`refunds[].reasonCode`, 15 §5.13).
 4. "From Appointment": the normal past-appointment card, eased in (`AnimatedVisibility`, as the document viewer). It keeps the visit's own start time in the practice zone;
    the dates-only rule covers payment and refund dates.
 5. "Download receipt" in the action tray, only for a receipt of kind `FILE`. A notice or an error scrolls the page to
@@ -51,6 +53,13 @@ folder on iOS). "Receipt saved" only when the saver succeeds; a failed save says
 download says the call's own error (offline says offline). A second tap
 while the receipt loads does nothing.
 
+"Receipt saved" stays (no timeout) with Open and a close button. Open, and any later Download while the page is
+open, opens the file saved (`savedReceipt`, what `FileSaver.saveFile` returned) instead of writing a second copy:
+`FileSaver.openFile`, on Android a view intent (the MediaStore URI on Android 10+, the FileProvider's
+`external-files-path` for Android 9 and below), on iOS the share sheet (preview, Files, Print, the apps that open
+it; anchored to the root view for an iPad popover). No app for the file: "Something went wrong", the save failure's
+text. A new opening of the page saves again. Owner decision 2026-12-24 (FIN-P2).
+
 ## Analytics
 
 Screen `payment_details` (`source`); `payment_details_viewed` (status, channel, provider code, amount bucket,
@@ -60,5 +69,14 @@ currency, has_refund, has_receipt, source; never the ref or the amount) / `payme
 
 ## Tests
 
-`PaymentDetailsViewModelTest`; goldens `PaymentDetails_paid`, `_refundedClinic`, `_refundOnItsWay`, `_refundDue`,
-`_failed`, `_unknown`, `_notFound`, `_error`, `_longAmount` (a 12-digit amount at twice the font size).
+`PaymentDetailsViewModelTest`; goldens `PaymentDetails_paid`, `_refundedClinic` (two refunds, each with its reason),
+`_refundOnItsWay`, `_refundDue`, `_receiptSaved`, `_failed`, `_unknown`, `_notFound`, `_error`, `_longAmount` (a
+12-digit amount at twice the font size).
+
+## Navigation
+
+The opened payment is kept with `rememberSaveable` (`PaymentTargetSaver` in `MainScreen`), so a recreated activity
+(font-size change, process death) shows it again over Billing History. "From Appointment" closes the page and Profile
+to show the visit; when the payment was opened from Billing History, Back from that visit opens Profile on Billing
+History (`ProfileScreen(startOnBilling)`) with the payment over it again (both load again); Back then returns to
+Billing History. From a push or the inbox, Back from the visit lands on the tab, as before.

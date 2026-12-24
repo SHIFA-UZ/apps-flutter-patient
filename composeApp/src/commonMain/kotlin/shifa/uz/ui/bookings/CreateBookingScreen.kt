@@ -378,7 +378,7 @@ private fun NoServicesBanner() =
     )
 
 /**
- * The visit's services, "Title (300000.00 UZS)" or "Title — Free" (Figma "Check up (price)"), or the warning when
+ * The visit's services, "Title (300 000 UZS)" or "Title — Free" (Figma "Check up (price)"), or the warning when
  * video has none. A pay-later one says it's paid at the clinic (Figma 1823:16350).
  */
 @Composable

@@ -184,7 +184,7 @@ class HomeRepositoriesTest {
 
             val page = NotificationsRepository(client).getNotificationsPage(2).getOrThrow()
 
-            assertThat(page.items.map { it.id }).containsExactly(1)
+            assertThat(page.items.map { it.id }).containsExactly(1L)
             assertThat(page.last).isFalse()
             assertThat(path).isEqualTo("/api/notifications/page")
             assertThat(engine.requestHistory.last().url.parameters["page"]).isEqualTo("2")
@@ -192,7 +192,7 @@ class HomeRepositoriesTest {
 
             replyJson("""[{"id":3,"title":"t","message":"m","type":"X","createdAt":"2026-09-28T08:00:00Z"}]""")
             val only = NotificationsRepository(client).getNotificationsPage(0).getOrThrow()
-            assertThat(only.items.map { it.id }).containsExactly(3)
+            assertThat(only.items.map { it.id }).containsExactly(3L)
             assertThat(only.last).isTrue()
         }
 
@@ -217,7 +217,7 @@ class HomeRepositoriesTest {
 
             val page = NotificationsRepository(client).getNotificationsPage(0).getOrThrow()
 
-            assertThat(page.items.map { it.id }).containsExactly(5)
+            assertThat(page.items.map { it.id }).containsExactly(5L)
             assertThat(page.last).isTrue()
             assertThat(engine.requestHistory.map { it.url.encodedPath })
                 .containsExactly("/api/notifications/page", "/api/notifications").inOrder()
@@ -248,7 +248,7 @@ class HomeRepositoriesTest {
 
             val list = NotificationsRepository(client).getNotifications().getOrThrow()
 
-            assertThat(list.map { it.id }).containsExactly(1, 3).inOrder()
+            assertThat(list.map { it.id }).containsExactly(1L, 3L).inOrder()
             assertThat(list[0].task).isEqualTo("7")
             assertThat(list[0].createdAt).isEqualTo(Instant.parse("2026-09-28T08:00:00Z"))
             assertThat(list[1].document).isEqualTo("d")

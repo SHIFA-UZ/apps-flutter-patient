@@ -1025,9 +1025,10 @@ class DemoBackend(
                     now - 2.hours,
                     "documentId" to "9701",
                 ),
-                // BE-R7: the refund of PAY-9001, with its payment and refund at the top level.
+                // BE-R7: the refund of PAY-9001, with its payment and refund at the top level. An id past Int: the
+                // backend's are 64-bit.
                 notification(
-                    9611,
+                    9_000_000_009_611,
                     "PAYMENT_REFUND_ISSUED",
                     "Refund issued",
                     "$DEMO_CLINIC refunded 150 000 UZS for Consultation. The clinic returned it to you directly.",
@@ -1054,7 +1055,7 @@ class DemoBackend(
             )
 
         private fun notification(
-            id: Int,
+            id: Long,
             type: String,
             title: String,
             message: String,

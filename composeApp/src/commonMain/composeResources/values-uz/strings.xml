@@ -1037,6 +1037,7 @@
     <string name="refundBannerClinic">Klinika bu pulni sizga bevosita qaytardi.</string>
     <string name="paymentNotFound">Bu to'lov topilmadi.</string>
     <string name="receiptSaved">Chek saqlandi</string>
+    <string name="receiptOpen">Ochish</string>
     <string name="downloadReceipt">Chekni yuklab olish</string>
     <string name="receiptUnsupported">Bu chek PDF yoki rasm emas, shuning uchun uni saqlab bo'lmaydi.</string>
     <string name="notificationActionViewPayment">To'lovni ko'rish</string>

@@ -1039,6 +1039,7 @@
     <string name="refundBannerClinic">Клиника вернула эти деньги вам напрямую.</string>
     <string name="paymentNotFound">Этот платёж не найден.</string>
     <string name="receiptSaved">Чек сохранён</string>
+    <string name="receiptOpen">Открыть</string>
     <string name="downloadReceipt">Скачать чек</string>
     <string name="receiptUnsupported">Этот чек не PDF и не изображение, поэтому его нельзя сохранить.</string>
     <string name="notificationActionViewPayment">Открыть платёж</string>

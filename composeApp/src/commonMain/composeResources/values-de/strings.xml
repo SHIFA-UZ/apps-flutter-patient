@@ -1037,6 +1037,7 @@
     <string name="refundBannerClinic">Die Praxis hat Ihnen diesen Betrag direkt erstattet.</string>
     <string name="paymentNotFound">Diese Zahlung wurde nicht gefunden.</string>
     <string name="receiptSaved">Beleg gespeichert</string>
+    <string name="receiptOpen">Öffnen</string>
     <string name="downloadReceipt">Beleg herunterladen</string>
     <string name="receiptUnsupported">Dieser Beleg ist weder PDF noch Bild und kann daher nicht gespeichert werden.</string>
     <string name="notificationActionViewPayment">Zahlung ansehen</string>

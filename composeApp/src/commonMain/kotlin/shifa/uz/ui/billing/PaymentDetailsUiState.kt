@@ -24,10 +24,13 @@ data class PaymentDetailsUiState(
     val notFound: Boolean = false,
     /** Without [payment] the page shows it with Retry; with it, a banner (the receipt failed). */
     val error: StringResource? = null,
+    /** "Receipt saved", with Open; it stays until closed or used. */
     val notice: StringResource? = null,
     /** The payment's visit; null leaves "From Appointment" out. */
     val appointment: Appointment? = null,
     val isGettingReceipt: Boolean = false,
+    /** What this opening saved ([shifa.uz.utils.FileSaver.saveFile]); Download opens it instead of a second copy. */
+    val savedReceipt: String? = null,
 )
 
 /** The refund banner: text key, its arguments and type. */

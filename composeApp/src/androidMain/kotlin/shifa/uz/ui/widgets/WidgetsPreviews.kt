@@ -32,6 +32,7 @@ import shifa.composeapp.generated.resources.ic_plus_18
 import shifa.composeapp.generated.resources.ic_plus_22
 import shifa.composeapp.generated.resources.ic_shield_24
 import shifa.composeapp.generated.resources.ic_trash_24
+import shifa.uz.data.model.moneyText
 import shifa.uz.ui.navigation.ShifaNavBar
 import shifa.uz.ui.navigation.ShifaTab
 import shifa.uz.ui.theme.ShifaColors
@@ -201,8 +202,8 @@ internal fun CardsPreview() =
         )
         ShifaDocumentCard("abc.pdf", "Added by Dr Azamat Rakhimov", "15.07.2026", onClick = {})
         ShifaCertificateCard("Certificate name", "15.07.2026", onClick = {})
-        ShifaDoctorServiceCard("Setting Page", "300000.00 UZS", description = INFO)
-        ShifaDoctorServiceCard("Setting Page", "300000.00 UZS", description = INFO, expanded = true)
+        ShifaDoctorServiceCard("Setting Page", moneyText(30_000_000, "UZS"), description = INFO)
+        ShifaDoctorServiceCard("Setting Page", moneyText(30_000_000, "UZS"), description = INFO, expanded = true)
         ShifaDoctorServiceCard("No description", "Free")
         ShifaCheckInCard("Date", "Time", false, {})
         ShifaCheckInCard("Date", "Time", true, {}) {

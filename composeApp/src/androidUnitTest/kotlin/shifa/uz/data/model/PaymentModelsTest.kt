@@ -72,14 +72,26 @@ class PaymentModelsTest {
 
     @Test
     fun `a refund prints its own currency, never the payment's`() {
-        assertThat(refund(currency = "USD").amount).isEqualTo("30000.00 USD")
+        assertThat(refund(currency = "USD").amount).isEqualTo("30\u00A0000 USD")
+    }
+
+    @Test
+    fun `money prints as the server does`() {
+        assertThat(moneyText(15_000_000, "UZS")).isEqualTo("150\u00A0000 UZS")
+        assertThat(moneyText(1_050, "USD")).isEqualTo("10.50 USD")
+        assertThat(moneyText(49, "UZS")).isEqualTo("0.49 UZS")
+        assertThat(moneyText(0, "UZS")).isEqualTo("0 UZS")
+        assertThat(moneyText(-100_000, "UZS")).isEqualTo("-1\u00A0000 UZS")
+        assertThat(moneyText(-49, "UZS")).isEqualTo("-0.49 UZS")
+        assertThat(moneyText(12_345_678_901_200, "UZS")).isEqualTo("123\u00A0456\u00A0789\u00A0012 UZS")
+        assertThat(moneyText(100, "")).isEqualTo("1")
     }
 
     @Test
     fun `the refunded amount is absent when missing or zero`() {
         assertThat(paid.refunded).isNull()
         assertThat(paid.copy(refundedMinor = 0).refunded).isNull()
-        assertThat(paid.copy(refundedMinor = 3_000_000).refunded).isEqualTo("30000.00 UZS")
+        assertThat(paid.copy(refundedMinor = 3_000_000).refunded).isEqualTo("30\u00A0000 UZS")
     }
 
     @Test

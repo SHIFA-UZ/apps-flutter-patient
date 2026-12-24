@@ -33,6 +33,11 @@ class PaymentDetailsScreenshotTest {
     }
 
     @Test
+    fun `receipt saved`() {
+        captureRoboImage("screenshots/PaymentDetails_receiptSaved.png") { PaymentDetailsReceiptSavedPreview() }
+    }
+
+    @Test
     fun failed() {
         captureRoboImage("screenshots/PaymentDetails_failed.png") { PaymentDetailsFailedPreview() }
     }

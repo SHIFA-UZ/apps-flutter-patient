@@ -291,7 +291,7 @@ fun ShifaCertificateCard(
 
 /**
  * Figma display-card, types service-collapsed / service-expanded (1670:13024, 1921:24533). [price] is preformatted,
- * e.g. "300000.00 UZS". With a [description], the chevron toggles it under the card ([expanded], [onToggle]); without
+ * e.g. "300 000 UZS". With a [description], the chevron toggles it under the card ([expanded], [onToggle]); without
  * one there's no chevron.
  */
 @Composable
@@ -347,12 +347,12 @@ fun ShifaDoctorServiceCard(
  * Figma display-card in the Confirm Payment tray (1876:18609): the provider and the amount, on a brand tile.
  * Not in Figma: the provider's [logo] on a neutral tile (the Figma dot stays for a provider without one), and the
  * brand border on the [selected] one, for a choice of several providers. [amountLines]: more than one lets a long
- * amount wrap instead of being cut (Payment Details).
+ * amount wrap instead of being cut (Payment Details). A null [amount] leaves the line out (a failed attempt).
  */
 @Composable
 fun ShifaPaymentMethodCard(
     name: String,
-    amount: String,
+    amount: String?,
     modifier: Modifier = Modifier,
     logo: DrawableResource? = null,
     selected: Boolean = false,
@@ -388,7 +388,7 @@ fun ShifaPaymentMethodCard(
     },
     trailing = {},
 ) {
-    CardBody(amount, ShifaColors.Text.Primary, maxLines = amountLines)
+    amount?.let { CardBody(it, ShifaColors.Text.Primary, maxLines = amountLines) }
 }
 
 /** The logo of a provider code the app knows (CLICK, STRIPE); null for any other (the dot or an icon then). */

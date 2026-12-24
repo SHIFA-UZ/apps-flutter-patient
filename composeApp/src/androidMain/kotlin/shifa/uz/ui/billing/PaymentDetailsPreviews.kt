@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import shifa.composeapp.generated.resources.Res
 import shifa.composeapp.generated.resources.errorNetworkConnection
+import shifa.composeapp.generated.resources.receiptSaved
 import shifa.uz.data.model.Payment
 import shifa.uz.data.model.PaymentReceipt
 import shifa.uz.data.model.PaymentRefund
@@ -32,11 +33,32 @@ private fun loaded(payment: Payment) = PaymentDetailsUiState(payment, isLoading 
 @Composable
 internal fun PaymentDetailsPaidPreview() = Details(loaded(samplePayments[0]))
 
-// Cash, partly refunded at the clinic: its date, the reason, and the receipt. Tall enough for the whole page.
-@Preview(widthDp = 393, heightDp = 1000)
+// Cash, refunded twice at the clinic: each refund with its date and its own reason, and the receipt. Tall enough
+// for the whole page.
+@Preview(widthDp = 393, heightDp = 1100)
 @Composable
 internal fun PaymentDetailsRefundedClinicPreview() =
-    Details(loaded(samplePayments[2].copy(clinicMethod = "CASH", receipt = PaymentReceipt(Payment.RECEIPT_FILE))))
+    Details(
+        loaded(
+            samplePayments[2].let {
+                it.copy(
+                    clinicMethod = "CASH",
+                    receipt = PaymentReceipt(Payment.RECEIPT_FILE),
+                    refundedMinor = 4_050_000,
+                    refunds =
+                        it.refunds +
+                            PaymentRefund(
+                                1_050_000,
+                                "UZS",
+                                Payment.ROUTE_CLINIC,
+                                Payment.REFUND_DONE,
+                                "2026-12-06",
+                                "SERVICE_NOT_PROVIDED",
+                            ),
+                )
+            },
+        ),
+    )
 
 // Reserved: the card route, on its way.
 @Preview(widthDp = 393, heightDp = 852)
@@ -58,6 +80,14 @@ internal fun PaymentDetailsRefundOnItsWayPreview() =
 @Composable
 internal fun PaymentDetailsRefundDuePreview() = Details(loaded(samplePayments[0].copy(refundDue = true)))
 
+// After Download: "Receipt saved" with Open and close; it stays until used or closed.
+@Preview(widthDp = 393, heightDp = 852)
+@Composable
+internal fun PaymentDetailsReceiptSavedPreview() =
+    Details(
+        loaded(samplePayments[1]).copy(notice = Res.string.receiptSaved, savedReceipt = "receipt-PAY-9009.pdf"),
+    )
+
 @Preview(widthDp = 393, heightDp = 852)
 @Composable
 internal fun PaymentDetailsFailedPreview() = Details(loaded(samplePayments[5]))
@@ -76,7 +106,8 @@ internal fun PaymentDetailsNotFoundPreview() = Details(PaymentDetailsUiState(isL
 internal fun PaymentDetailsErrorPreview() =
     Details(PaymentDetailsUiState(isLoading = false, error = Res.string.errorNetworkConnection))
 
-// 123456789012.00 UZS at twice the font size: the method card's amount wraps and stays whole.
+// "123 456 789 012 UZS" at twice the font size: the method card's amount stays whole (it wraps when it must; the
+// narrow-screen wrap is PaymentCard_largeFont).
 @Preview(widthDp = 393, heightDp = 852)
 @Composable
 internal fun PaymentDetailsLongAmountPreview() =

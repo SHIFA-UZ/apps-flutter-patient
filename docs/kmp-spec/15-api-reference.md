@@ -344,7 +344,7 @@ The client intercepts `…/api/payments/checkout/success` and `…/api/payments/
 | N1 | GET | `/notifications` | ✔ | `notifications_repository.dart:12` | In-app notification list |
 | N1a | GET | `/notifications/page` | ✔ | `NotificationsRepository.getNotificationsPage` | One page of N1 (§1.8), newest first; the inbox uses it (and a tapped refund push, page 0) |
 | N2 | GET | `/notifications/unread/count` | ✔ | `notifications_repository.dart:27` | Bell badge count |
-| N3 | PUT | `/notifications/{id}/read` | ✔ | `notifications_repository.dart:37`, `:46` | Mark one read; the id may be an int or a string |
+| N3 | PUT | `/notifications/{id}/read` | ✔ | `notifications_repository.dart:37`, `:46` | Mark one read; the id is the backend's 64-bit number (`Long` in the KMP app) |
 | N4 | PUT | `/notifications/read-all` | ✔ | `notifications_repository.dart:55` | Mark all read |
 | N5 | POST | `/document-access-requests/{requestId}/approve` | ✔ | `notifications_repository.dart:64` | Approve a doctor's access to a document |
 | N6 | POST | `/document-access-requests/{requestId}/reject` | ✔ | `notifications_repository.dart:73` | Reject it |
@@ -1000,7 +1000,7 @@ is handled that way; on $4 and $5 a 405 or 500 is a normal failure with Retry. A
 
 #### N3 `PUT /notifications/{id}/read`
 - **Callers**: `notifications_screen.dart:251`, `notification_tap_handler.dart:188-197`, `:291`, and after N5/N6.
-- The id is an int from N1, or a string (possibly a UUID) from the FCM `notificationId`/`id` field. The string form is sent verbatim in the path.
+- The id is the backend's 64-bit number (the app reads it as `Long`: N1's `id`, the push's `notificationId`/`id`). A push id that is not a number is not marked read.
 - **Req**: no body. **Res**: ignored.
 
 #### N4 `PUT /notifications/read-all`
@@ -1368,7 +1368,7 @@ UserSearchResult (C5): `{ id, name, photoUrl?, isDoctor (default true), email?, 
 
 ### 5.10 Notification (`core/models/notification_model.dart`), from N1
 ```jsonc
-{ "id": int /*req*/, "title": string /*req*/, "message": string /*req*/,
+{ "id": long /*req, 64-bit*/, "title": string /*req*/, "message": string /*req*/,
   "type": string /*req, see §4.9*/, "createdAt": "ISO" /*req*/, "readAt"?: "ISO",
   // each optional id accepted as camelCase, snake_case, or nested under "data":
   "appointmentId"?, "patientFormId"?, "taskId"?, "treatmentPlanId"?,

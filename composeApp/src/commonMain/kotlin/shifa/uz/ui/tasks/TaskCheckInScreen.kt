@@ -50,6 +50,7 @@ import shifa.composeapp.generated.resources.comment
 import shifa.composeapp.generated.resources.dueAt
 import shifa.composeapp.generated.resources.ic_check_16
 import shifa.composeapp.generated.resources.months
+import shifa.composeapp.generated.resources.monthsStandalone
 import shifa.composeapp.generated.resources.no
 import shifa.composeapp.generated.resources.submitCheckIn
 import shifa.composeapp.generated.resources.submitEntry
@@ -195,8 +196,10 @@ internal fun TaskCheckInContent(
                 val dates = monthGrid(state.month)
                 val first = state.firstMonth
                 val last = state.lastMonth
+                // A heading takes the standalone name ("Декабрь 2026"); the day tray the date form ("20 декабря").
+                val month = stringArrayResource(Res.array.monthsStandalone)[state.month.monthNumber - 1]
                 ShifaCalendarCard(
-                    "${stringArrayResource(Res.array.months)[state.month.monthNumber - 1]} ${state.month.year}",
+                    "$month ${state.month.year}",
                     dates.map { ShifaCalendarDay(it.dayOfMonth.toString(), dayState(state, it)) },
                     onDay = { onDay(dates[it]) },
                     onPrev = onPrev.takeIf { first != null && state.month > first },

@@ -13,7 +13,9 @@ attempts too.
   amount as 0). `isMoney` = an integer ≥ 0 and three ASCII letters. A row without money is dropped; a detail without
   money is a load failure. A refund is shown only with its own amount above 0 and its own currency
   (`PaymentRefund.hasMoney`) and only when `REFUNDED` (or the reserved `IN_TRANSIT`): `shownRefunds`. The payment's
-  currency is never used for a refund. Texts through `moneyText` ("150000.00 UZS"); nothing is added up in the app.
+  currency is never used for a refund. Texts through `moneyText`, the server's own format (owner decision 2026-12-24): the whole part grouped in threes with
+  a no-break space, the decimals only when not zero ("150 000 UZS", "10.50 USD", "0.49 UZS"); nothing is added up in
+  the app.
 - Reference rule: `Payment.REF` = `PAY-` and 1 to 18 digits (the backend's `parsePaymentRef` reads no more). A row with another ref is dropped; the repository asks for nothing
   else (a ref goes into the path). `shownId` = `#PAY-n`, none for a `FAILED` attempt.
 - Date rule: `paidOn` and `refundedOn` are the server's `YYYY-MM-DD` (the clinic's day), read with `LocalDate.parse`
@@ -67,7 +69,7 @@ partly refunded, overcharge, receipt PDF), `PAY-9004` (Payme, a provider without
 attempt for the same visit), `PAY-9002` (paid, visit cancelled by the doctor, `refundDue`), `PAY-9001` (refunded in
 full, visit `REFUNDED`). The list answers 400 for a bad `filter`, `page` or `size` like the backend; detail and
 receipt read `PAY-12`, `pay-12`, `#PAY-12` and `12`; an unknown ref is "Payment not found". The receipt is a small
-PDF (with its xref table) served as bytes (`Reply.bytes`). Inbox item 9611 is BE-R7's refund notification for `PAY-9001`. The paid visits
+PDF (with its xref table) served as bytes (`Reply.bytes`). Inbox item 9000000009611 (an id past Int) is BE-R7's refund notification for `PAY-9001`. The paid visits
 carry `paymentBadge = PAID` and a service title; `payments/methods` sends `providerName`.
 
 Screens: billing-history.md, payment-details.md, refund-notification.md.

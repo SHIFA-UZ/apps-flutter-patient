@@ -205,7 +205,7 @@ class DebugViewModelTest {
             advanceUntilIdle()
 
             val state = classToTest.state.value
-            assertThat(state.refund?.id).isEqualTo(7)
+            assertThat(state.refund?.id).isEqualTo(7L)
             assertThat(state.pushes.single { it.type == "PAYMENT_REFUND_ISSUED" }.data).containsExactly(
                 "type",
                 "PAYMENT_REFUND_ISSUED",

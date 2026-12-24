@@ -544,7 +544,7 @@ class CreateBookingViewModelTest {
             open()
             classToTest.onServiceChange("9")
             assertThat(state.isPayInClinic).isTrue()
-            assertThat(state.price).isEqualTo("90000.00 UZS")
+            assertThat(state.price).isEqualTo("90\u00A0000 UZS")
             classToTest.booked.test {
                 classToTest.book()
                 assertThat(awaitItem()).isFalse()
